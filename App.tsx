@@ -35,7 +35,11 @@ export default function App() {
 
   const handleAuthenticated = async (user: User) => {
     setCurrentUser(user);
-    setTasks(await storage.getTasks(user.id));
+    try {
+      setTasks(await storage.getTasks(user.id));
+    } catch {
+      Alert.alert('Error', 'No se pudieron descifrar tus tareas locales.');
+    }
   };
 
   const handleLogout = async () => {
