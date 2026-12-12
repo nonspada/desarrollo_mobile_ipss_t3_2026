@@ -1,135 +1,120 @@
-/**
- * Mocks oficiales/estándar: AsyncStorage en memoria (mock que trae el propio
- * paquete), expo-secure-store y expo-crypto con una implementación
- * determinística en JS (sin depender de módulos nativos).
- */
-jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
-);
+jest.mock('../src/config', () => ({
+  config: { supabaseUrl: 'https://demo.supabase.co', supabaseAnonKey: 'anon', importUrl: '' },
+}));
 
 jest.mock('expo-secure-store', () => {
   const store = new Map<string, string>();
   return {
-    setItemAsync: jest.fn(async (key: string, value: string) => {
-      store.set(key, value);
-    }),
+    __store: store,
+    setItemAsync: jest.fn(async (key: string, value: string) => void store.set(key, value)),
     getItemAsync: jest.fn(async (key: string) => store.get(key) ?? null),
-    deleteItemAsync: jest.fn(async (key: string) => {
-      store.delete(key);
-    }),
+    deleteItemAsync: jest.fn(async (key: string) => void store.delete(key)),
   };
 });
 
-jest.mock('expo-crypto', () => {
-  let uuidCounter = 0;
-  return {
-    CryptoDigestAlgorithm: { SHA256: 'SHA256' },
-    digestStringAsync: jest.fn(async (_algorithm: string, data: string) => `hashed:${data}`),
-    randomUUID: jest.fn(() => `uuid-${uuidCounter++}`),
-  };
-});
-
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as SecureStore from 'expo-secure-store';
 import * as auth from '../src/auth';
-import * as storage from '../src/storage';
 
-beforeEach(async () => {
-  await AsyncStorage.clear();
+const secureStore = (SecureStore as unknown as { __store: Map<string, string> }).__store;
+const fetchMock = jest.fn();
+globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+const reply = (status: number, body: unknown) =>
+  Promise.resolve({ ok: status < 400, status, text: async () => JSON.stringify(body) });
+const sessionBody = (token = 'access-1', expiresIn = 3600) => ({
+  access_token: token,
+  refresh_token: 'refresh-1',
+  expires_in: expiresIn,
+  user: { id: 'user-1', email: 'ana@example.com' },
 });
 
-describe('auth.register', () => {
-  it('crea un usuario con la contraseña hasheada, nunca en texto plano', async () => {
-    const user = await auth.register('Ana', 'secreta123');
-    expect(user.username).toBe('Ana');
-    expect(user.passwordHash).not.toBe('secreta123');
-    expect(user.passwordHash).toContain('hashed:');
-  });
-
-  it('rechaza username duplicado sin distinguir mayúsculas/minúsculas', async () => {
-    await auth.register('Ana', 'secreta123');
-    await expect(auth.register('ana', 'otra-clave')).rejects.toThrow('USERNAME_TAKEN');
-  });
+beforeEach(() => {
+  secureStore.clear();
+  fetchMock.mockReset();
 });
 
 describe('auth.login', () => {
-  it('autentica con credenciales válidas', async () => {
-    await auth.register('Ana', 'secreta123');
-    const user = await auth.login('Ana', 'secreta123');
-    expect(user.username).toBe('Ana');
+  it('stores the session only in SecureStore and never the password', async () => {
+    fetchMock.mockReturnValue(reply(200, sessionBody()));
+
+    const user = await auth.login(' Ana@Example.com ', 'secreta123');
+
+    expect(user).toEqual({ id: 'user-1', email: 'ana@example.com' });
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('https://demo.supabase.co/auth/v1/token?grant_type=password');
+    expect(JSON.parse(init.body)).toEqual({ email: 'ana@example.com', password: 'secreta123' });
+    const stored = [...secureStore.values()].join();
+    expect(stored).toContain('access-1');
+    expect(stored).not.toContain('secreta123');
   });
 
-  it('rechaza contraseña incorrecta con error genérico', async () => {
-    await auth.register('Ana', 'secreta123');
-    await expect(auth.login('Ana', 'incorrecta')).rejects.toThrow('INVALID_CREDENTIALS');
+  it('maps a 400 to a generic INVALID_CREDENTIALS error (no user enumeration)', async () => {
+    fetchMock.mockReturnValue(reply(400, { error_code: 'invalid_credentials' }));
+    await expect(auth.login('ana@example.com', 'wrongpass')).rejects.toThrow('INVALID_CREDENTIALS');
   });
 
-  it('rechaza usuario inexistente con el mismo error genérico (sin enumeración)', async () => {
-    await expect(auth.login('fantasma', 'cualquiera')).rejects.toThrow('INVALID_CREDENTIALS');
-  });
-});
-
-describe('auth.seedDefaultAdmin', () => {
-  it('crea la cuenta admin de ejemplo y permite loguearse con ella', async () => {
-    await auth.seedDefaultAdmin();
-
-    const user = await auth.login(auth.DEFAULT_ADMIN_USERNAME, auth.DEFAULT_ADMIN_PASSWORD);
-
-    expect(user.username).toBe(auth.DEFAULT_ADMIN_USERNAME);
-  });
-
-  it('es idempotente: no duplica la cuenta admin si ya existe', async () => {
-    await auth.seedDefaultAdmin();
-    await auth.seedDefaultAdmin();
-
-    const users = await storage.getUsers();
-    const admins = users.filter(
-      (candidate) => candidate.username.toLowerCase() === auth.DEFAULT_ADMIN_USERNAME
-    );
-    expect(admins).toHaveLength(1);
-  });
-
-  it('no inicia sesión automáticamente al sembrar la cuenta', async () => {
-    await auth.seedDefaultAdmin();
-    await expect(auth.restoreSession()).resolves.toBeNull();
+  it('validates input before hitting the network', async () => {
+    await expect(auth.login('not-an-email', 'secreta123')).rejects.toThrow('INVALID_EMAIL');
+    await expect(auth.login('ana@example.com', 'short')).rejects.toThrow('WEAK_PASSWORD');
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 
-describe('auth.restoreSession', () => {
-  it('devuelve null si no hay sesión guardada', async () => {
-    await expect(auth.restoreSession()).resolves.toBeNull();
+describe('auth.register', () => {
+  it('reports EMAIL_TAKEN for an existing account', async () => {
+    fetchMock.mockReturnValue(reply(422, { error_code: 'user_already_exists' }));
+    await expect(auth.register('ana@example.com', 'secreta123')).rejects.toThrow('EMAIL_TAKEN');
   });
 
-  it('restaura el usuario de la sesión activa', async () => {
-    const registered = await auth.register('Ana', 'secreta123');
-    const restored = await auth.restoreSession();
-    expect(restored?.id).toBe(registered.id);
-  });
-
-  it('limpia una sesión que apunta a un usuario que ya no existe', async () => {
-    await auth.register('Ana', 'secreta123');
-    await AsyncStorage.setItem('users', JSON.stringify([]));
-    await expect(auth.restoreSession()).resolves.toBeNull();
+  it('asks for email confirmation when Supabase returns no session', async () => {
+    fetchMock.mockReturnValue(reply(200, { id: 'user-1', email: 'ana@example.com' }));
+    await expect(auth.register('ana@example.com', 'secreta123')).rejects.toThrow('CONFIRM_EMAIL');
   });
 });
 
-describe('aislamiento de tareas por usuario (storage.ts)', () => {
-  it('namespacea las tareas por ownerId: un usuario nunca ve las del otro', async () => {
-    const userA = await auth.register('Ana', 'secreta123');
-    const userB = await auth.register('Beto', 'otraclave');
+describe('session handling', () => {
+  it('returns the cached token while it is fresh', async () => {
+    fetchMock.mockReturnValue(reply(200, sessionBody()));
+    await auth.login('ana@example.com', 'secreta123');
 
-    await storage.saveTasks(userA.id, [
-      { id: 't1', ownerId: userA.id, title: 'De Ana', description: '', photoUri: null, location: null, createdAt: '' },
-    ]);
-    await storage.saveTasks(userB.id, [
-      { id: 't2', ownerId: userB.id, title: 'De Beto', description: '', photoUri: null, location: null, createdAt: '' },
-    ]);
+    expect(await auth.getAccessToken()).toBe('access-1');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
 
-    const tasksA = await storage.getTasks(userA.id);
-    const tasksB = await storage.getTasks(userB.id);
+  it('refreshes an expiring token', async () => {
+    fetchMock.mockReturnValueOnce(reply(200, sessionBody('access-1', 10)));
+    await auth.login('ana@example.com', 'secreta123');
+    fetchMock.mockReturnValueOnce(reply(200, sessionBody('access-2')));
 
-    expect(tasksA).toHaveLength(1);
-    expect(tasksA[0].title).toBe('De Ana');
-    expect(tasksB).toHaveLength(1);
-    expect(tasksB[0].title).toBe('De Beto');
+    expect(await auth.getAccessToken()).toBe('access-2');
+    expect(fetchMock.mock.calls[1][0]).toContain('grant_type=refresh_token');
+  });
+
+  it('logs out when the refresh token is rejected (expired session)', async () => {
+    fetchMock.mockReturnValueOnce(reply(200, sessionBody('access-1', 10)));
+    await auth.login('ana@example.com', 'secreta123');
+    fetchMock.mockReturnValueOnce(reply(401, {}));
+
+    expect(await auth.restoreSession()).toBeNull();
+    expect(secureStore.size).toBe(0);
+  });
+
+  it('keeps the user signed in when offline with an expired token', async () => {
+    fetchMock.mockReturnValueOnce(reply(200, sessionBody('access-1', 10)));
+    await auth.login('ana@example.com', 'secreta123');
+    fetchMock.mockRejectedValueOnce(new TypeError('Network request failed'));
+
+    expect(await auth.restoreSession()).toEqual({ id: 'user-1', email: 'ana@example.com' });
+  });
+
+  it('logout clears the local session even if the server is unreachable', async () => {
+    fetchMock.mockReturnValueOnce(reply(200, sessionBody()));
+    await auth.login('ana@example.com', 'secreta123');
+    fetchMock.mockRejectedValueOnce(new TypeError('Network request failed'));
+
+    await auth.logout();
+
+    expect(secureStore.size).toBe(0);
+    expect(await auth.restoreSession()).toBeNull();
   });
 });

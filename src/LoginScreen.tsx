@@ -10,13 +10,22 @@ import {
   View,
 } from 'react-native';
 import * as auth from './auth';
-import { DEFAULT_ADMIN_PASSWORD, DEFAULT_ADMIN_USERNAME } from './auth';
 import { colors } from './theme';
 import type { User } from './types';
 
 interface Props {
   onAuthenticated: (user: User) => void;
 }
+
+const AUTH_ERRORS: Record<string, string> = {
+  INVALID_CREDENTIALS: 'Correo o contraseña incorrectos.',
+  INVALID_EMAIL: 'Ingresa un correo válido.',
+  WEAK_PASSWORD: 'La contraseña debe tener al menos 8 caracteres.',
+  EMAIL_TAKEN: 'Ese correo ya está registrado.',
+  CONFIRM_EMAIL: 'Revisa tu correo para confirmar la cuenta y luego inicia sesión.',
+  RATE_LIMITED: 'Demasiados intentos. Espera un momento.',
+  INSECURE_URL: 'Configuración insegura del servidor (se requiere HTTPS).',
+};
 
 export default function LoginScreen({ onAuthenticated }: Props) {
   const [mode, setMode] = useState<'login' | 'register'>('login');
@@ -38,11 +47,8 @@ export default function LoginScreen({ onAuthenticated }: Props) {
           : await auth.register(trimmedUsername, password);
       onAuthenticated(user);
     } catch (err) {
-      const message =
-        err instanceof Error && err.message === 'USERNAME_TAKEN'
-          ? 'Ese nombre de usuario ya existe.'
-          : 'Usuario o contraseña incorrectos.';
-      setError(message);
+      const code = err instanceof Error ? err.message : '';
+      setError(AUTH_ERRORS[code] ?? 'No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.');
     } finally {
       setLoading(false);
     }
@@ -63,14 +69,12 @@ export default function LoginScreen({ onAuthenticated }: Props) {
       </View>
       <Text style={styles.appTitle}>MyToDos</Text>
       <Text style={styles.title}>{mode === 'login' ? 'Iniciar sesión' : 'Crear cuenta'}</Text>
-      {mode === 'login' && (
-        <Text style={styles.hint}>
-          Cuenta de ejemplo: {DEFAULT_ADMIN_USERNAME} / {DEFAULT_ADMIN_PASSWORD}
-        </Text>
-      )}
       <TextInput
         style={styles.input}
-        placeholder="Usuario"
+        testID="login-email"
+        placeholder="Correo electrónico"
+        keyboardType="email-address"
+        autoComplete="email"
         autoCapitalize="none"
         autoCorrect={false}
         value={username}
@@ -79,6 +83,7 @@ export default function LoginScreen({ onAuthenticated }: Props) {
       <View style={styles.passwordRow}>
         <TextInput
           style={styles.passwordInput}
+          testID="login-password"
           placeholder="Contraseña"
           secureTextEntry={!showPassword}
           value={password}
@@ -92,7 +97,7 @@ export default function LoginScreen({ onAuthenticated }: Props) {
         </TouchableOpacity>
       </View>
       {error ? <Text style={styles.error}>{error}</Text> : null}
-      <TouchableOpacity style={styles.button} onPress={handleSubmit} disabled={loading}>
+      <TouchableOpacity testID="login-submit" style={styles.button} onPress={handleSubmit} disabled={loading}>
         {loading ? (
           <ActivityIndicator color={colors.white} />
         ) : (
@@ -144,12 +149,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 8,
     color: colors.text,
-  },
-  hint: {
-    textAlign: 'center',
-    color: colors.muted,
-    fontSize: 13,
-    marginBottom: 16,
   },
   input: {
     borderWidth: 1,

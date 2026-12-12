@@ -20,7 +20,6 @@ export default function App() {
   useEffect(() => {
     (async () => {
       try {
-        await auth.seedDefaultAdmin();
         const user = await auth.restoreSession();
         if (user) {
           setCurrentUser(user);

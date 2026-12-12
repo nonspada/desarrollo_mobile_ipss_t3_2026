@@ -1,11 +1,8 @@
 jest.mock('../src/auth', () => ({
-  seedDefaultAdmin: jest.fn().mockResolvedValue(undefined),
   restoreSession: jest.fn().mockResolvedValue(null),
   login: jest.fn(),
   register: jest.fn(),
   logout: jest.fn().mockResolvedValue(undefined),
-  DEFAULT_ADMIN_USERNAME: 'admin',
-  DEFAULT_ADMIN_PASSWORD: 'admin123',
 }));
 
 jest.mock('../src/storage', () => ({
@@ -20,13 +17,7 @@ import * as auth from '../src/auth';
 const mockedLogin = auth.login as jest.Mock;
 const mockedLogout = auth.logout as jest.Mock;
 
-const adminUser = {
-  id: 'admin-id',
-  username: 'admin',
-  passwordHash: 'x',
-  passwordSalt: 'y',
-  createdAt: '2024-01-01T00:00:00.000Z',
-};
+const adminUser = { id: 'admin-id', email: 'admin@example.com' };
 
 beforeEach(() => {
   mockedLogin.mockReset();
@@ -41,12 +32,12 @@ describe('App: login con admin + logout', () => {
 
     await view.findByText('Iniciar sesión');
 
-    await fireEvent.changeText(view.getByPlaceholderText('Usuario'), 'admin');
+    await fireEvent.changeText(view.getByPlaceholderText('Correo electrónico'), 'admin@example.com');
     await fireEvent.changeText(view.getByPlaceholderText('Contraseña'), 'admin123');
     await fireEvent.press(view.getByText('Entrar'));
 
     await view.findByText('Mis Tareas');
-    expect(mockedLogin).toHaveBeenCalledWith('admin', 'admin123');
+    expect(mockedLogin).toHaveBeenCalledWith('admin@example.com', 'admin123');
 
     await fireEvent.press(view.getByText('Cerrar sesión'));
 
@@ -60,7 +51,7 @@ describe('App: login con admin + logout', () => {
 
     const view = await render(<App />);
     await view.findByText('Iniciar sesión');
-    await fireEvent.changeText(view.getByPlaceholderText('Usuario'), 'admin');
+    await fireEvent.changeText(view.getByPlaceholderText('Correo electrónico'), 'admin@example.com');
     await fireEvent.changeText(view.getByPlaceholderText('Contraseña'), 'admin123');
     await fireEvent.press(view.getByText('Entrar'));
     await view.findByText('Mis Tareas');

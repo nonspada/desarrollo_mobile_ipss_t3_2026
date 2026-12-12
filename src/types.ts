@@ -1,9 +1,6 @@
 export interface User {
   id: string;
-  username: string;
-  passwordHash: string;
-  passwordSalt: string;
-  createdAt: string;
+  email: string;
 }
 
 export type TaskLocationStatus = 'granted' | 'denied' | 'unavailable' | 'low_accuracy';
