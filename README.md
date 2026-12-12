@@ -2,32 +2,37 @@
 
 | | |
 |---|---|
-| **Evaluación** | Sumativa n° 2 |
+| **Evaluación** | Sumativa n° 3 (rama `EV3`) |
 | **Alumno** | Patricio Aliste Salas |
 | **Profesor** | Boris Belmar Muñoz |
 
-Lista de tareas (To-Do) móvil y multiusuario: cada tarea puede llevar una foto tomada con la cámara del dispositivo y la ubicación GPS capturada en el momento de crearla.
+Lista de tareas (To-Do) móvil y multiusuario. Cada tarea puede llevar una foto (cámara o galería) y la ubicación GPS del momento en que se creó. Se sincroniza con una API REST (Supabase) y puede importar tareas desde una API externa.
 
-> **Sin backend:** todos los datos viven en el dispositivo (`AsyncStorage` + `expo-secure-store`). Desinstalar la app borra usuarios, tareas y fotos; no hay sincronización entre dispositivos.
+> **Backend:** Supabase, consumido con `fetch` (sin SDK), entrega la autenticación con JWT y la tabla `tasks` protegida con Row Level Security. La app funciona sin conexión: las tareas se guardan cifradas en el dispositivo y quedan como `pending` hasta la próxima sincronización.
 
 ## Funcionalidades
 
-- **Cuenta:** registro e inicio de sesión por usuario (nombre de usuario + contraseña); cerrar sesión vuelve al login sin reiniciar la app.
-- **Tareas:** crear con título, descripción, foto y ubicación; editar título/descripción; eliminar con confirmación.
-- **Cámara:** foto tomada con la cámara nativa del dispositivo (no desde galería), copiada a almacenamiento persistente de la app.
-- **GPS:** ubicación capturada al confirmar el alta de la tarea, con validación de precisión.
-- **Permisos just-in-time:** cámara y ubicación se piden recién al usarlas, nunca al abrir la app; si se deniegan o cancelan, la tarea se crea igual.
+- **Cuenta:** registro e inicio de sesión con email y contraseña en Supabase Auth. La sesión se renueva sola y, si no se puede renovar, se cierra. Cerrar sesión revoca el token y vuelve al login.
+- **Tareas:** crear con título, descripción, foto y ubicación; editar título, descripción y foto; eliminar con confirmación.
+- **Cámara y galería:** foto con la cámara nativa o elegida desde la galería (útil en emuladores sin cámara). Se comprime y se copia al almacenamiento permanente de la app.
+- **GPS:** se captura al guardar la tarea (latitud, longitud, precisión y hora) con un timeout de 8 s. Se muestra en el detalle de la tarea.
+- **Permisos just-in-time:** cámara, galería y ubicación se piden recién al usarlas. Si el usuario los deniega o bloquea, aparece "Permiso requerido" con el botón **"Abrir ajustes"**, y la tarea se crea igual.
+- **Sincronización REST:** "☁️ Sincronizar" sube las tareas pendientes. Cada tarea muestra si está `☁️ sincronizada` o `⏳ pendiente`, y hay un contador de pendientes y un mensaje cuando la red falla.
+- **Importación externa:** "⬇️ Importar" trae tareas desde una API REST configurable (por defecto JSONPlaceholder), las adapta al modelo `Task` y no duplica las que ya se importaron.
+- **Protección de datos:** tareas cifradas con AES-256-GCM (una clave por usuario en el Keystore/Keychain), tokens en `expo-secure-store`, solo HTTPS y entradas sanitizadas. Detalle en [`SECURITY_AUDIT.md`](SECURITY_AUDIT.md).
 
 ### Reglas principales
 
 | Regla | Definición |
 |---|---|
-| Aislamiento | Las tareas se guardan namespaced por usuario (`tasks:<userId>`); ninguna pantalla o consulta cruza usuarios |
-| Usuario único | `username` único, comparación case-insensitive; duplicado rechaza el registro |
-| Login sin enumeración | Credenciales inválidas → mensaje genérico, sin indicar si falló el usuario o la contraseña |
-| Estado de foto | Captura cancelada o permiso denegado → `photoUri: null`; la tarea se crea igual |
+| Aislamiento local | Tareas guardadas por usuario (`tasks:<userId>`) y cifradas con su propia clave: un usuario no puede descifrar las de otro |
+| Aislamiento remoto | RLS en Supabase (`auth.uid() = owner_id`): cada usuario solo lee y escribe sus filas |
+| Login sin enumeración | Credenciales inválidas → mensaje genérico, sin indicar si falló el email o la contraseña |
+| Estado de foto | Cancelación, permiso denegado o bloqueado, o error → la tarea se crea sin foto (`photoUri: null`) |
 | Estado de GPS | `granted` (≤ 50 m) · `low_accuracy` (> 50 m, coordenadas igual guardadas) · `denied` (permiso rechazado) · `unavailable` (timeout, error de hardware o lectura `(0,0)`) |
-| Edición | Título y descripción son editables; foto y ubicación quedan fijas desde el alta |
+| Estado de sincronización | `pending` al crear, editar o importar · `synced` solo si el servidor recibió exactamente esa versión (una edición durante la sincronización sigue `pending`) |
+| Importación sin duplicados | Cada tarea importada guarda `externalId = <host>:<id>`; se omiten repetidos e ítems inválidos |
+| Edición | Título, descripción y foto son editables; la ubicación queda fija desde el alta |
 
 El detalle está en [`docs/2_DOMAIN.md`](docs/2_DOMAIN.md).
 
@@ -40,22 +45,27 @@ El detalle está en [`docs/2_DOMAIN.md`](docs/2_DOMAIN.md).
 | UI | React | `19.3.0` |
 | Lenguaje | TypeScript (`strict`) | `6.0.3` |
 | Package manager | Yarn Berry (`nodeLinker: node-modules`) | `4.18.1` |
-| Cámara | `expo-image-picker` | `58.0.10` |
+| Cámara y galería | `expo-image-picker` | `58.0.10` |
 | Persistencia de foto | `expo-file-system` | `58.0.14` |
 | GPS | `expo-location` | `58.0.22` |
-| Hash de contraseña | `expo-crypto` | `58.0.8` |
-| Sesión segura | `expo-secure-store` | `58.0.3` |
-| Persistencia de usuarios/tareas | `@react-native-async-storage/async-storage` | `2.2.0` |
+| Cifrado AES-256-GCM y UUID | `expo-crypto` | `58.0.8` |
+| Tokens y claves de cifrado | `expo-secure-store` | `58.0.3` |
+| Persistencia de tareas (cifradas) | `@react-native-async-storage/async-storage` | `2.2.0` |
+| Cliente HTTP | `fetch` nativo (`src/api.ts`: solo HTTPS, timeout, errores tipados) | — |
+| Backend | Supabase Auth + PostgREST (sin SDK) | — |
 | Barra de estado | `expo-status-bar` | `58.0.4` |
-| Pruebas | `jest` + `jest-expo` + `@testing-library/react-native` | `30.5.2` / `58.0.15` / `14.1.0` |
+| Pruebas unitarias e integración | `jest` + `jest-expo` + `@testing-library/react-native` | `30.5.2` / `58.0.15` / `14.1.0` |
+| Pruebas E2E (proyecto aparte en `e2e/`) | Appium + UiAutomator2/XCUITest + WebdriverIO | `^4.1` / `^10.2` |
 
-Detalle y justificación de cada paquete en [`docs/3_STACK.md`](docs/3_STACK.md).
+EV3 no agrega dependencias a la app: la red usa `fetch` y el cifrado usa el módulo AES de `expo-crypto`, que ya estaba instalado. Detalle de cada paquete en [`docs/3_STACK.md`](docs/3_STACK.md).
 
 ## Requisitos
 
 - Node.js y Yarn Berry (`4.18.1`, fijado por `packageManager` en `package.json`; nunca `npm`/`pnpm`).
+- Un proyecto de **Supabase** (el plan gratuito basta) con [`supabase/schema.sql`](supabase/schema.sql) aplicado.
 - App **Expo Go** instalada en un teléfono Android o iPhone.
-- Para probar cámara y GPS conviene un **dispositivo físico**: el emulador de Android no siempre entrega cámara ni fix de GPS reales.
+- Para probar cámara y GPS conviene un **dispositivo físico**: el emulador de Android no siempre entrega cámara ni fix de GPS reales (la galería sirve como alternativa).
+- Para E2E: Android SDK con un emulador, JDK 17+ y un APK compilado (Appium no puede controlar Expo Go). Ver [`e2e/README.md`](e2e/README.md).
 
 ## Puesta en marcha
 
@@ -105,30 +115,63 @@ No hay ESLint configurado en el proyecto.
 | `TaskForm.test.tsx` | URI de la foto y GPS adjuntos a la tarea, "Abrir ajustes", cancelación, GPS denegado | `photos`, `location` |
 | `App.test.tsx` | login/logout, estados de sincronización (synced / error sin conexión) | `auth`, `storage`, `sync` |
 
-E2E con Appium + WebdriverIO: ver [`e2e/README.md`](e2e/README.md). Auditoría: [`SECURITY_AUDIT.md`](SECURITY_AUDIT.md).
+### Pruebas E2E (Appium + WebdriverIO)
 
-QA manual (no automatizable sin Detox/Maestro, fuera de alcance — ver [`docs/6_CIERRE.md`](docs/6_CIERRE.md)):
+Proyecto Yarn independiente en `e2e/`, para que Appium no entre al bundle de la app:
 
-1. Registrar un usuario, crear una tarea con foto + ubicación.
-2. Cerrar la app por completo (no solo segundo plano) y reabrir: la foto y la ubicación siguen ahí.
-3. Cerrar sesión, loguearse con otra cuenta: la lista de tareas está vacía o solo tiene las suyas.
-4. Denegar el permiso de cámara al crear una tarea: se crea sin foto, sin crash.
-5. Denegar el permiso de ubicación: se crea con badge "sin ubicación".
+```bash
+cd e2e && yarn install && yarn drivers   # instala UiAutomator2
+APP_PATH=../android/app/build/outputs/apk/release/app-release.apk \
+E2E_EMAIL=tester@example.com E2E_PASSWORD='********' yarn test
+```
+
+| Spec | Valida |
+|---|---|
+| `specs/tasks.e2e.ts` → GPS | Ubicación simulada con `driver.setGeoLocation`; la tarea se crea y muestra coordenadas y estado `pendiente` |
+| `specs/tasks.e2e.ts` → Cámara | Abre la cámara del sistema, toma la foto, aparece la vista previa y la tarea se guarda |
+| `specs/tasks.e2e.ts` → Sync | "Sincronizar" deja `0 pendientes` y no muestra errores |
+
+Los permisos se conceden automáticamente (`autoGrantPermissions`); los casos de permiso denegado se cubren en Jest. Las specs están configuradas pero **todavía no se ejecutan contra un emulador** (ver `docs/6_CIERRE.md`).
+
+### Seguridad
+
+La auditoría de dependencias (`yarn npm audit`), permisos nativos, secretos y almacenamiento local, con 12 escenarios de pentest y sus mitigaciones, está en [`SECURITY_AUDIT.md`](SECURITY_AUDIT.md).
+
+### QA manual
+
+1. Registrar un usuario y crear una tarea con foto y ubicación: se ven las coordenadas y la precisión.
+2. Cerrar la app por completo (no solo dejarla en segundo plano) y reabrir: la sesión, la foto y la ubicación siguen ahí.
+3. "Sincronizar" con conexión: la tarea pasa a `☁️ sincronizada`. En modo avión: aparece "Sin conexión con el servidor." y queda `⏳ pendiente`.
+4. "Importar" dos veces seguidas: la segunda vez dice "No hay tareas nuevas para importar."
+5. Cerrar sesión y entrar con otra cuenta: solo se ven las tareas de esa cuenta.
+6. Denegar o bloquear la cámara: aparece "Permiso requerido" → "Abrir ajustes", sin crash. Elegir una foto de la galería funciona.
+7. Denegar la ubicación: la tarea se crea con el badge "sin ubicación".
 
 ## Estructura
 
 ```
-App.tsx              # pantalla principal: sesión activa, lista de tareas y formulario
+App.tsx               # pantalla principal: sesión, lista, sincronizar/importar y formulario
 src/theme.ts          # paleta de colores pastel compartida
-src/types.ts          # tipos User, Task, TaskLocation
-src/auth.ts           # registro/login/logout/sesión + siembra de la cuenta de ejemplo
-src/storage.ts        # persistencia en AsyncStorage, namespaced por usuario
-src/photos.ts         # captura de foto (expo-image-picker) + copia persistente (expo-file-system)
-src/location.ts       # captura de GPS (expo-location) con validación de precisión
-src/LoginScreen.tsx   # login/registro
-src/TaskForm.tsx      # formulario de alta/edición (+ foto, + GPS en alta)
-src/TaskItem.tsx      # tarjeta de tarea (miniatura + badge de ubicación + editar/eliminar)
-__tests__/            # tests unitarios y de componente, con mocks de cámara, GPS y auth
+src/types.ts          # tipos User, Task (syncStatus, externalId), TaskLocation
+src/config.ts         # variables EXPO_PUBLIC_* (URL de Supabase, anon key, URL de importación)
+src/api.ts            # fetch JSON: solo HTTPS, timeout, ApiError
+src/auth.ts           # login/registro/logout con Supabase Auth, refresco de token en SecureStore
+src/crypto.ts         # AES-256-GCM con una clave por usuario (expo-crypto + SecureStore)
+src/storage.ts        # tareas cifradas en AsyncStorage, por usuario, con migración desde EV2
+src/sync.ts           # subida de pendientes, borrado remoto e importación externa sin duplicados
+src/sanitize.ts       # limpieza de texto y validación de email
+src/permissions.ts    # alerta "Permiso requerido" con el botón "Abrir ajustes"
+src/photos.ts         # cámara o galería (expo-image-picker) + copia persistente (expo-file-system)
+src/location.ts       # GPS (expo-location) con timeout y validación de precisión
+src/LoginScreen.tsx   # login/registro con email
+src/TaskForm.tsx      # formulario de alta/edición (foto, GPS en el alta)
+src/TaskItem.tsx      # tarjeta: miniatura, ubicación con coordenadas, estado de sincronización
+__tests__/            # Jest: auth, storage, sync, photos, location, TaskForm, App
+test-utils/           # mocks nativos deterministas (AES real de Node, SecureStore en memoria)
+e2e/                  # Appium + WebdriverIO (proyecto Yarn aparte)
+supabase/schema.sql   # tabla tasks + políticas RLS
+.env.example          # variables de entorno (copiar a .env, que no se versiona)
+SECURITY_AUDIT.md     # auditoría de seguridad y pentest
 docs/                 # documentación de producto y decisiones técnicas
 ```
 
@@ -143,11 +186,15 @@ Sin librería de navegación: solo dos pantallas (login y lista de tareas), resu
 | [`3_STACK.md`](docs/3_STACK.md) | Stack heredado, justificación de cada paquete nuevo y configuración nativa |
 | [`4_DESIGN.md`](docs/4_DESIGN.md) | Diagramas de componentes y flujos (login, alta de tarea con foto + GPS) |
 | [`5_MVP.md`](docs/5_MVP.md) | Historias de usuario, criterios de aceptación y matriz de estados de permisos |
-| [`6_CIERRE.md`](docs/6_CIERRE.md) | Estrategia de verificación, checklist de cierre, riesgos y trabajo futuro |
+| [`6_CIERRE.md`](docs/6_CIERRE.md) | Estrategia de verificación, checklist de cierre, riesgos, trabajo futuro y bitácora de EV3 |
+| [`SECURITY_AUDIT.md`](SECURITY_AUDIT.md) | Auditoría de dependencias, permisos, secretos y almacenamiento; escenarios de pentest |
+| [`e2e/README.md`](e2e/README.md) | Cómo compilar el APK y ejecutar las pruebas Appium |
 | [`AGENTS.md`](AGENTS.md) | Instrucciones para agentes de código que evolucionan este proyecto |
 | [`.omp/AGENTS.md`](.omp/AGENTS.md) | Convenciones del proyecto (package manager, estructura, verificación, git) |
 
 ## Demostración de la Aplicación
+
+> Capturas de EV2. Desde EV3 el login pide email (ya no existe la cuenta de ejemplo `admin`), y la lista muestra los botones Sincronizar/Importar, el botón Galería y el estado de sincronización de cada tarea.
 
 | | |
 |---|---|
@@ -164,8 +211,10 @@ Sin librería de navegación: solo dos pantallas (login y lista de tareas), resu
 
 ## Limitaciones
 
-- Sin backend remoto: desinstalar la app o perder el dispositivo borra usuarios, tareas y fotos. No hay sincronización entre dispositivos.
-- No hay recuperación de contraseña, verificación de email ni OAuth/SSO.
-- Una foto por tarea, sin edición ni recorte; no se puede subir desde la galería (solo cámara).
+- Borrar una tarea sin conexión no la elimina en el servidor (el borrado remoto es *best effort*).
+- Las fotos no se suben al servidor (solo los metadatos) y se guardan sin cifrar dentro del sandbox de la app.
+- La sincronización solo sube cambios: no descarga tareas creadas en otro dispositivo.
+- No hay recuperación de contraseña desde la app, OAuth/SSO ni certificate pinning.
+- Una foto por tarea, sin recorte.
 - La ubicación se guarda como coordenadas: no hay mapa embebido.
 - Umbral de precisión GPS (50 m) fijo en `location.ts`, no configurable desde la UI.
