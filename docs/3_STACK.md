@@ -13,7 +13,7 @@
 
 No se cambia versión de Expo/RN/React/TS ni el `nodeLinker`. Todo paquete nuevo se agrega
 con `npx expo install <pkg>` (resuelve la versión compatible con el SDK instalado), tal
-como indica `.omp/AGENTS.md`.
+como indica `AGENTS.md`.
 
 ## Paquetes nuevos (oficiales, mínimos necesarios)
 
@@ -26,7 +26,7 @@ como indica `.omp/AGENTS.md`.
 | `expo-secure-store` | 2 — sesión | Almacenamiento cifrado respaldado por Keychain (iOS) / Keystore (Android); guarda solo el `userId` de la sesión activa, nunca credenciales. |
 | `@react-native-async-storage/async-storage` | 2, 3, 4 — persistencia de usuarios/tareas | Paquete de referencia recomendado por la documentación de Expo/React Native para persistencia clave-valor no sensible (lista de usuarios con hash, tareas por usuario). Mantenido por la org `react-native-async-storage`, instalable vía `expo install`. |
 
-> Nota sobre `.omp/AGENTS.md`: ese archivo indica no agregar `AsyncStorage` "a menos que se
+> Nota sobre las convenciones heredadas (antes en `.omp/AGENTS.md`, del arnés OMP; hoy en `AGENTS.md`): ese archivo indicaba no agregar `AsyncStorage` "a menos que se
 > pida explícitamente". Los requerimientos 2–4 (multiusuario con aislamiento + fotos y
 > ubicación persistentes) exigen persistencia real entre reinicios y por usuario; sin
 > backend (explícitamente fuera de alcance), `AsyncStorage` es el mecanismo estándar. Se

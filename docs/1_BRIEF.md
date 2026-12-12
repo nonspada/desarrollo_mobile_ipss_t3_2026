@@ -4,7 +4,7 @@
 
 App móvil de lista de tareas (To-Do), actualmente de pantalla única, estado en memoria,
 sin backend ni persistencia. Stack base: **Expo (Expo Go) + React Native + TypeScript + Yarn 4 (Berry)**.
-Ver `.omp/AGENTS.md` para convenciones vigentes.
+Ver `AGENTS.md` para convenciones vigentes.
 
 ## Objetivo
 

@@ -189,8 +189,27 @@ Sin librería de navegación: solo dos pantallas (login y lista de tareas), resu
 | [`6_CIERRE.md`](docs/6_CIERRE.md) | Estrategia de verificación, checklist de cierre, riesgos, trabajo futuro y bitácora de EV3 |
 | [`SECURITY_AUDIT.md`](SECURITY_AUDIT.md) | Auditoría de dependencias, permisos, secretos y almacenamiento; escenarios de pentest |
 | [`e2e/README.md`](e2e/README.md) | Cómo compilar el APK y ejecutar las pruebas Appium |
-| [`AGENTS.md`](AGENTS.md) | Instrucciones para agentes de código que evolucionan este proyecto |
-| [`.omp/AGENTS.md`](.omp/AGENTS.md) | Convenciones del proyecto (package manager, estructura, verificación, git) |
+| [`AGENTS.md`](AGENTS.md) | Instrucciones y convenciones para cualquier agente de código (stack, estructura, decisiones, verificación, git) |
+| [`CLAUDE.md`](CLAUDE.md) | Punto de entrada de Claude Code: importa `AGENTS.md` y agrega reglas propias del arnés |
+| [`.claude/settings.json`](.claude/settings.json) | Permisos compartidos de Claude Code (comandos de verificación permitidos, lectura de `.env` bloqueada) |
+| [`.claude/skills/efficiency/SKILL.md`](.claude/skills/efficiency/SKILL.md) | Skill de uso eficiente de contexto (lecturas acotadas, diffs mínimos, salidas filtradas) |
+
+## Desarrollo asistido por IA
+
+EV1 y EV2 se desarrollaron con el arnés **OMP** (`.omp/AGENTS.md`). Desde EV3 se usa **Claude Code**: las convenciones de OMP se fusionaron en [`AGENTS.md`](AGENTS.md), [`CLAUDE.md`](CLAUDE.md) lo importa y agrega lo propio del arnés, y `.claude/` versiona solo los permisos compartidos y las skills (las notas personales y `settings.local.json` siguen ignorados por git).
+
+### Por qué los prompts y skills están en inglés
+
+Los archivos que lee el agente (`AGENTS.md`, `CLAUDE.md`, `SKILL.md`), el código, los comentarios y los commits están en **inglés**. La interfaz, este README, `docs/` y `SECURITY_AUDIT.md` siguen en **español**, porque los leen los usuarios y el evaluador.
+
+| Motivo | Detalle |
+|---|---|
+| Costo de contexto | Estos archivos se cargan en **cada** sesión y cada tarea. Los tokenizadores de los modelos están optimizados para inglés: el mismo texto en español suele ocupar más tokens, lo que deja menos espacio para el código y encarece cada interacción. |
+| Precisión de las instrucciones | Los términos técnicos (*hook*, *mock*, *lockfile*, *just-in-time*, *RLS*) se usan en inglés sin traducciones ambiguas, y los modelos siguen las instrucciones de forma más consistente en el idioma en que se entrenaron mayoritariamente. |
+| Coherencia con el código | Identificadores, APIs de Expo/React Native, mensajes de error de las herramientas y commits ya están en inglés: así el agente no mezcla idiomas al escribir código o mensajes de commit. |
+| Portabilidad | `AGENTS.md` es un estándar abierto que leen distintos agentes; en inglés lo puede usar cualquier herramienta o colaborador sin traducción. |
+
+La regla queda escrita en `AGENTS.md` y `CLAUDE.md`, para que cualquier agente mantenga en español los textos visibles para el usuario.
 
 ## Demostración de la Aplicación
 

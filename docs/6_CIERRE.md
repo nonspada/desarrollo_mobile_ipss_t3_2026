@@ -2,7 +2,7 @@
 
 ## Estrategia de verificación
 
-### Comandos obligatorios (de `.omp/AGENTS.md`, sin cambios)
+### Comandos obligatorios (de `AGENTS.md`, sin cambios)
 
 ```bash
 yarn tsc --noEmit
@@ -44,7 +44,7 @@ que las ramas de la matriz de `5_MVP.md` queden cubiertas explícitamente.
 - [ ] `app.json` con plugins/permisos de `3_STACK.md` aplicados.
 - [ ] `README.md` actualizado: nuevas dependencias, nuevo flujo de login, comando
       `yarn jest`.
-- [ ] `.omp/AGENTS.md` actualizado si cambia la excepción de AsyncStorage o la
+- [ ] `AGENTS.md` actualizado si cambia la excepción de AsyncStorage o la
       estructura de `src/`.
 
 ## Riesgos y limitaciones conocidas
