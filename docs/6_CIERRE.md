@@ -63,3 +63,27 @@ que las ramas de la matriz de `5_MVP.md` queden cubiertas explícitamente.
 - Biometría (`expo-local-authentication`) como segundo factor.
 - Mapa embebido mostrando la ubicación de la tarea.
 - Tests end-to-end con Detox/Maestro sobre Expo Go o dev build.
+
+---
+
+## EV3 — Periféricos, API REST, seguridad y E2E (rama `EV3`)
+
+| Hito | Estado | Commit |
+|---|---|---|
+| Cámara + galería como alternativa, foto también al editar, alerta "Abrir ajustes" en `denied`/`blocked`, detalle de coordenadas | ✅ | `72a44c7` |
+| Auth con Supabase (JWT, refresh, cierre forzado al expirar), HTTPS obligatorio, sanitización | ✅ | `2977359` |
+| Tareas cifradas en reposo con AES-256-GCM, una clave por usuario en SecureStore | ✅ | `1c3ba64` |
+| Sincronización REST (`synced`/`pending`) + importación externa sin duplicados | ✅ | `1ec9084` |
+| Tests de integración de `TaskForm` (URI adjunta, permiso bloqueado, GPS denegado) | ✅ | `462d1f1` |
+| Appium + WebdriverIO (`e2e/`) | ✅ Configurado; **no ejecutado** en este entorno (no hay emulador) | `73b360c` |
+| Auditoría de seguridad | ✅ Ver [`SECURITY_AUDIT.md`](../SECURITY_AUDIT.md) | — |
+
+**Decisiones:**
+- Supabase por `fetch` (sin `supabase-js`): cero dependencias nuevas en la app. AES viene de `expo-crypto`, que ya estaba instalado.
+- Se eliminó la cuenta local `admin/admin123` y el registro local: era una credencial por defecto conocida.
+- Las fotos no se suben al servidor (su ruta es local al dispositivo); solo se sincronizan los metadatos.
+- E2E en un proyecto Yarn separado para no contaminar el bundle ni el `node_modules` de la app.
+
+**Verificación:** `yarn tsc --noEmit` ✅ · `yarn expo export --platform android` ✅ · `yarn jest` 46/46 ✅.
+
+**Limitaciones nuevas:** borrado sin conexión no se propaga; fotos sin cifrar en disco; Expo Go no sirve para Appium (hace falta APK). Detalle en `SECURITY_AUDIT.md` §7.

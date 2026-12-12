@@ -15,8 +15,8 @@ App móvil de lista de tareas (To-Do). Stack: **Expo (Expo Go) + React Native + 
 - `src/types.ts` — tipos `User`, `Task`, `TaskLocation`.
 - `src/TaskForm.tsx`, `src/TaskItem.tsx`, `src/LoginScreen.tsx` — componentes planos, sin
   carpetas anidadas innecesarias.
-- `src/auth.ts` — registro/login/logout/sesión (hash de contraseña con `expo-crypto`,
-  sesión activa en `expo-secure-store`).
+- `src/auth.ts` — registro/login/logout/sesión contra Supabase Auth (JWT + refresh token
+  en `expo-secure-store`).
 - `src/storage.ts` — persistencia de usuarios y tareas en `AsyncStorage`, namespaced por
   `userId` (aislamiento estricto por usuario).
 - `src/photos.ts` — captura de foto (`expo-image-picker`) + copia persistente a
@@ -28,7 +28,8 @@ App móvil de lista de tareas (To-Do). Stack: **Expo (Expo Go) + React Native + 
 - Persistencia real vía `AsyncStorage`/`expo-secure-store`/`expo-file-system`: la
   excepción a "no agregar backend/API ni AsyncStorage" (YAGNI) quedó habilitada
   explícitamente por los requerimientos de autenticación multiusuario y fotos/ubicación
-  persistentes — documentado en `docs/3_STACK.md`. Sigue sin haber backend remoto.
+  persistentes — documentado en `docs/3_STACK.md`. Desde EV3 hay backend remoto (Supabase vía
+  `fetch`: `src/api.ts`, `src/auth.ts`, `src/sync.ts`); tareas cifradas con AES-GCM (`src/crypto.ts`).
 
 ## Verificación obligatoria tras cambios
 

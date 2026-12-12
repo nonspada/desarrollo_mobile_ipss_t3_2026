@@ -10,7 +10,8 @@
       "supportsTablet": true,
       "infoPlist": {
         "NSCameraUsageDescription": "Esta app usa la cámara para adjuntar fotos a tus tareas.",
-        "NSLocationWhenInUseUsageDescription": "Esta app usa tu ubicación para registrar dónde creaste cada tarea."
+        "NSLocationWhenInUseUsageDescription": "Esta app usa tu ubicación para registrar dónde creaste cada tarea.",
+        "NSPhotoLibraryUsageDescription": "Esta app usa tu galería para adjuntar fotos a tus tareas."
       }
     },
     "android": {
@@ -21,16 +22,31 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "permissions": ["CAMERA", "ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION"]
+      "permissions": [
+        "CAMERA",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ],
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     },
     "plugins": [
       [
         "expo-image-picker",
-        { "cameraPermission": "Esta app usa la cámara para adjuntar fotos a tus tareas." }
+        {
+          "cameraPermission": "Esta app usa la cámara para adjuntar fotos a tus tareas.",
+          "photosPermission": "Esta app usa tu galería para adjuntar fotos a tus tareas.",
+          "microphonePermission": false
+        }
       ],
       [
         "expo-location",
-        { "locationWhenInUsePermission": "Esta app usa tu ubicación para registrar dónde creaste cada tarea." }
+        {
+          "locationWhenInUsePermission": "Esta app usa tu ubicación para registrar dónde creaste cada tarea."
+        }
       ]
     ],
     "web": {

@@ -61,30 +61,29 @@ Detalle y justificación de cada paquete en [`docs/3_STACK.md`](docs/3_STACK.md)
 
 ```bash
 yarn install
+cp .env.example .env   # completar URL y anon key de Supabase
 yarn start
 ```
 
-Escanea el código QR con Expo Go. Al abrir la app por primera vez:
+Backend (una sola vez): crear un proyecto en Supabase, ejecutar [`supabase/schema.sql`](supabase/schema.sql) en el SQL editor (tabla `tasks` + RLS) y copiar la URL y la *anon key* a `.env`.
 
-1. Espera el spinner inicial (restaura la sesión y siembra la cuenta de ejemplo si no existe).
-2. Entra con la cuenta de ejemplo, o regístrate con un usuario nuevo.
-3. Agrega una tarea: toca "Tomar foto" y confirma los permisos de cámara/ubicación cuando el SO los pida (no se piden antes).
-4. Usa "Cerrar sesión" para volver al login y probar con otra cuenta.
+| Variable | Uso |
+|---|---|
+| `EXPO_PUBLIC_SUPABASE_URL` | Auth (`/auth/v1`) y sincronización (`/rest/v1/tasks`); debe ser HTTPS |
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Clave pública; la seguridad la da RLS. **Nunca** la `service_role` |
+| `EXPO_PUBLIC_IMPORT_URL` | API externa para "Importar" (por defecto JSONPlaceholder `/todos`) |
 
-Alternativas:
+Escanea el código QR con Expo Go:
+
+1. Regístrate con email + contraseña (mínimo 8 caracteres) o inicia sesión.
+2. Agrega una tarea: "📷 Cámara" o "🖼️ Galería" (los permisos se piden recién en ese momento). La ubicación se captura al guardar.
+3. "☁️ Sincronizar" sube las tareas pendientes; "⬇️ Importar" trae tareas de la API externa sin duplicarlas.
+4. "Cerrar sesión" revoca el token y vuelve al login.
 
 ```bash
 yarn android   # abre en emulador/dispositivo Android
 yarn ios       # abre en simulador iOS (requiere macOS)
 ```
-
-### Cuenta de ejemplo
-
-La primera vez que la app corre en un dispositivo se crea un usuario de ejemplo (`seedDefaultAdmin`, idempotente, no inicia sesión automáticamente) para poder entrar sin registrarse antes. La pantalla de login la muestra como recordatorio.
-
-| Usuario | Contraseña |
-|---|---|
-| `admin` | `admin123` |
 
 ## Calidad
 
@@ -98,10 +97,15 @@ No hay ESLint configurado en el proyecto.
 
 | Suite | Cubre | Mock clave |
 |---|---|---|
-| `auth.test.ts` | registro/duplicados, login válido/inválido (sin enumeración), restauración de sesión, siembra idempotente de la cuenta de ejemplo, aislamiento de tareas por `ownerId` | `AsyncStorage` en memoria, `expo-secure-store` |
-| `location.test.ts` | permiso denegado, precisión aceptable/baja, error de hardware, coordenadas `(0,0)` inválidas — ninguna rama lanza excepción | `expo-location` |
-| `photos.test.ts` | permiso denegado, cancelación, copia exitosa a ruta persistente, fallo de filesystem | `expo-image-picker`, `expo-file-system` |
-| `App.test.tsx` | login con la cuenta de ejemplo y cierre de sesión, incluida la regresión de que la UI no quede colgada si `logout()` falla del lado nativo | `auth`, `storage` |
+| `auth.test.ts` | login/registro con Supabase, errores genéricos, validación previa, refresco de token, sesión expirada, logout sin red | `fetch`, `expo-secure-store` |
+| `storage.test.ts` | aislamiento por usuario, cifrado AES-GCM en reposo, detección de manipulación, migración de EV2, orden de escrituras | AES real de Node, `AsyncStorage` |
+| `sync.test.ts` | upsert de pendientes, errores de red/servidor, importación con mapeo, deduplicación, sanitización, HTTPS obligatorio, timeout | `fetch` |
+| `location.test.ts` | permiso denegado, precisión aceptable/baja, error de hardware, coordenadas `(0,0)` | `expo-location` |
+| `photos.test.ts` | cámara/galería, denegado vs. bloqueado, cancelación, copia persistente comprimida, fallo de filesystem | `expo-image-picker`, `expo-file-system` |
+| `TaskForm.test.tsx` | URI de la foto y GPS adjuntos a la tarea, "Abrir ajustes", cancelación, GPS denegado | `photos`, `location` |
+| `App.test.tsx` | login/logout, estados de sincronización (synced / error sin conexión) | `auth`, `storage`, `sync` |
+
+E2E con Appium + WebdriverIO: ver [`e2e/README.md`](e2e/README.md). Auditoría: [`SECURITY_AUDIT.md`](SECURITY_AUDIT.md).
 
 QA manual (no automatizable sin Detox/Maestro, fuera de alcance — ver [`docs/6_CIERRE.md`](docs/6_CIERRE.md)):
 

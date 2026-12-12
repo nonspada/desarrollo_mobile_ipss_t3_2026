@@ -1,0 +1,104 @@
+# Auditoría de seguridad y pentest — EV3
+
+**Proyecto:** MyToDos (`desarrollo_mobile_ipss_t3_2026`) · **Rama:** `EV3` · **Fecha:** 2026-12-11
+**Alcance:** dependencias npm, permisos nativos, exposición de secretos, almacenamiento local, comunicación con APIs y autenticación.
+
+## 1. Resumen ejecutivo
+
+| Área | Estado EV2 | Estado EV3 |
+|---|---|---|
+| Autenticación | Local, hash SHA-256 de un solo paso guardado en AsyncStorage | Supabase Auth (JWT + refresh token), sin contraseñas en el dispositivo |
+| Sesión | `userId` en SecureStore | Tokens en SecureStore (Keychain / Android Keystore), refresco automático y cierre forzado si expira |
+| Datos locales | Tareas en JSON plano en AsyncStorage | Tareas cifradas con AES-256-GCM, una clave por usuario guardada en SecureStore |
+| Red | Sin red | Solo HTTPS (`assertHttps`), timeout de 10 s, errores tipados |
+| Entradas | Solo `trim()` | Se quitan caracteres de control, longitud limitada (`maxLength` y `sanitizeText`), email validado |
+| Aislamiento en servidor | — | RLS en Supabase (`supabase/schema.sql`): cada usuario solo ve sus filas |
+| Permisos | Cámara y ubicación | Se agrega galería; micrófono y overlay bloqueados; `allowBackup=false` |
+| Dependencias | Sin auditar | 41 → 30 avisos; los que quedan son de herramientas de build/test (ver §2) |
+
+## 2. Auditoría de dependencias (`yarn npm audit --all --recursive`)
+
+> El proyecto usa Yarn 4, así que se ejecutó `yarn npm audit`, que equivale a `npm audit`.
+
+**Mitigación aplicada:** `yarn up -R cross-spawn ws node-forge terser glob minimatch` actualizó en el lockfile las versiones transitivas a parches dentro de los mismos rangos semver, sin cambiar dependencias directas.
+
+| Paquete | Severidad | Origen | Estado |
+|---|---|---|---|
+| `cross-spawn` <7.1 | Crítica/alta | `@expo/spawn-async` (CLI) | ✅ Corregido (7.1.2) |
+| `ws` 7.x / 8.x (DoS por pong) | Alta | `react-native`, `@expo/cli` (servidor de desarrollo) | ✅ Corregido (7.5.15 / 8.23.2) |
+| `node-forge` ≤1.4.2 | Moderada/baja | `@expo/cli` | ✅ Corregido (1.4.4) |
+| `terser` <5.51.3 | Moderada | `metro-minify-terser` | ✅ Corregido |
+| `tar` <8 (22 avisos) | Alta | `node-gyp` ← `@parcel/watcher` (compilación nativa opcional) | ⚠️ Aceptado: exige un cambio de versión mayor dentro de `node-gyp`. Solo se usa en la máquina de desarrollo para extraer cabeceras de Node; no va en el APK ni procesa archivos de usuarios |
+| `glob`, `minimatch`, `inflight` | Moderada | `@expo/cli`, `jest`, `test-exclude` | ⚠️ Aceptado: herramientas de desarrollo, sin entrada controlada por un atacante |
+| `whatwg-encoding` (deprecado) | Moderada | `jsdom` (Jest) | ⚠️ Aceptado: solo en tests |
+
+**Conclusión:** ningún aviso que queda llega al bundle de la app (`expo export` solo incluye código de runtime). Se revisará al actualizar el SDK de Expo.
+
+## 3. Permisos nativos (`app.json` → `AndroidManifest.xml` / `Info.plist`)
+
+Verificado con `yarn expo config --type introspect`.
+
+| Permiso | Plataforma | Uso | Momento en que se pide |
+|---|---|---|---|
+| `CAMERA` / `NSCameraUsageDescription` | Ambas | Foto de la tarea | Al tocar "📷 Cámara" |
+| `READ_MEDIA_*` vía Photo Picker; `READ/WRITE_EXTERNAL_STORAGE` con `maxSdkVersion=32` | Android | Galería (alternativa a la cámara) | Al tocar "🖼️ Galería" |
+| `NSPhotoLibraryUsageDescription` | iOS | Galería | Al tocar "🖼️ Galería" |
+| `ACCESS_FINE/COARSE_LOCATION` / `NSLocationWhenInUseUsageDescription` | Ambas | Ubicación de la tarea | Al crear una tarea |
+| `INTERNET` | Android | Supabase / importación | — |
+| `RECORD_AUDIO` | Android | **Bloqueado** (`blockedPermissions`, `tools:node="remove"`): `expo-image-picker` lo agregaba para video, que no se usa | — |
+| `SYSTEM_ALERT_WINDOW` | Android | **Bloqueado**: solo lo usa el overlay de desarrollo | — |
+| `allowBackup=false` | Android | Evita que `adb backup` o el respaldo en la nube copien AsyncStorage y las fotos | — |
+
+**Observación pendiente:** el plugin `expo-location` agrega `NSLocationAlways*` con un texto genérico en inglés aunque la app nunca pide ubicación en segundo plano. No es explotable, pero debe revisarse antes de publicar en App Store.
+
+**Manejo de estados:** `denied` y `blocked` (`canAskAgain=false`) muestran "Permiso requerido" con el botón **"Abrir ajustes"** (`Linking.openSettings`). La tarea se guarda igual, sin foto o con ubicación degradada.
+
+## 4. Exposición de secretos
+
+| Verificación | Resultado |
+|---|---|
+| `.env` en `.gitignore` | ✅ `.env` y `.env*.local` ignorados; solo `.env.example` se versiona |
+| Historial git (`git log --all -p`) con patrones de JWT (`eyJhbGciOi`), `service_role`, claves privadas y API keys | ✅ Sin coincidencias reales |
+| Variables `EXPO_PUBLIC_*` | ⚠️ Quedan incrustadas en el bundle **por diseño**. Solo contienen la URL y la *anon key* de Supabase, que es pública; la protección la da RLS. **Nunca** poner la `service_role` key en `.env` |
+| Credenciales de prueba E2E | Se pasan como variables de entorno (`E2E_EMAIL`/`E2E_PASSWORD`) y no se versionan |
+| Usuario `admin/admin123` sembrado en EV2 | ✅ **Eliminado**: era una credencial por defecto conocida |
+
+## 5. Almacenamiento local
+
+| Dato | Dónde | Protección |
+|---|---|---|
+| Access/refresh token | SecureStore (`session.v2`) | Keychain (iOS) / SharedPreferences cifradas con Android Keystore |
+| Clave AES por usuario | SecureStore (`enc.key.<userId>`) | Igual que los tokens; nunca sale del dispositivo |
+| Tareas (título, descripción, coordenadas) | AsyncStorage (`tasks:<userId>`) | AES-256-GCM con IV aleatorio y tag de autenticación, prefijo `v1:` |
+| Fotos | `documentDirectory/photos/<userId>/` | Sandbox de la app; **no cifradas** (ver riesgos) |
+| Contraseñas | — | Ya no se guardan localmente (las maneja Supabase con bcrypt) |
+
+Las tareas en JSON plano de EV2 se leen una vez y se vuelven a cifrar en el siguiente guardado.
+
+## 6. Escenarios de prueba (pentest) y resultado
+
+| # | Escenario de ataque | Cómo se probó | Resultado |
+|---|---|---|---|
+| P1 | Leer tareas desde un volcado de AsyncStorage | `storage.test.ts` → "never writes task content in clear text" | ✅ Solo se ve el texto cifrado `v1:…` |
+| P2 | Modificar el texto cifrado | `storage.test.ts` → "detects tampering" (se invierte un byte) | ✅ GCM rechaza el descifrado |
+| P3 | Copiar las tareas de un usuario bajo la clave de otro | `storage.test.ts` → "cannot decrypt another user payload" | ✅ Falla el descifrado (claves distintas) |
+| P4 | Leer o editar tareas de otro usuario en el servidor | Políticas RLS `auth.uid() = owner_id` en `supabase/schema.sql`. Prueba manual (requiere un proyecto Supabase): `curl -H "apikey: $ANON" -H "Authorization: Bearer $JWT_A" "$URL/rest/v1/tasks?owner_id=eq.$ID_B"` | ⏳ Pendiente de ejecutar contra el backend real. Esperado: `[]`. Localmente lo cubre P3 |
+| P5 | Enumerar usuarios por los mensajes de login | `auth.test.ts` → el error 400 se convierte en `INVALID_CREDENTIALS` genérico | ✅ El mensaje es el mismo para usuario inexistente y contraseña incorrecta |
+| P6 | Usar un token expirado | `auth.test.ts` → refresco automático; si el refresh devuelve 401 se borra la sesión | ✅ Cierre de sesión forzado |
+| P7 | Bajar a HTTP o hacer MITM con una URL `http://` | `sync.test.ts` → "refuses plain HTTP sources" | ✅ `INSECURE_URL` sin llegar a la red. Además ATS (iOS) y Android (targetSdk ≥ 28) bloquean HTTP en claro por defecto en builds release |
+| P8 | Payload externo malicioso (caracteres de control, tipos inválidos, duplicados) | `sync.test.ts` → import sanitiza, descarta inválidos y deduplica por `externalId` | ✅ |
+| P9 | Una API lenta deja la app colgada | `sync.test.ts` → timeout de 10 s con `AbortController` | ✅ Muestra el error `TIMEOUT` y la tarea sigue `pending` |
+| P10 | La ruta local de la foto llega al servidor | `sync.test.ts` → el body del upsert no contiene `file://` | ✅ |
+| P11 | Inyección en el filtro de PostgREST al borrar | `deleteRemoteTask` usa `encodeURIComponent(id)` y RLS | ✅ |
+| P12 | Credenciales por defecto | Se eliminó `seedDefaultAdmin` | ✅ |
+
+Ejecutar: `yarn jest` (46 tests).
+
+## 7. Riesgos residuales y recomendaciones
+
+1. **Fotos sin cifrar en disco:** quedan dentro del sandbox de la app y no se respaldan (`allowBackup=false`), pero un dispositivo con root podría leerlas. *Mejora:* cifrarlas con la misma clave AES (afecta el rendimiento al mostrar miniaturas).
+2. **Borrado sin conexión:** si una tarea sincronizada se borra sin red, no se elimina en el servidor. *Mejora:* guardar una lista de borrados pendientes.
+3. **Sin certificate pinning:** se confía en las CA del sistema. *Mejora:* pinning con un dev build (no se puede en Expo Go).
+4. **Rate limiting:** depende de Supabase (se muestra el mensaje `RATE_LIMITED` en 429). Activar CAPTCHA en Supabase Auth en producción.
+5. **Dispositivo con root/jailbreak:** no se detecta. Fuera del alcance de EV3.
+6. **Confirmación de email:** recomendada en Supabase. La app ya maneja el estado `CONFIRM_EMAIL`.
