@@ -1,6 +1,6 @@
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors } from './theme';
-import type { Task, TaskLocationStatus } from './types';
+import type { Task, TaskLocation, TaskLocationStatus } from './types';
 
 interface Props {
   task: Task;
@@ -15,16 +15,25 @@ const LOCATION_BADGE: Record<TaskLocationStatus, string> = {
   unavailable: '📍 sin ubicación',
 };
 
+function formatLocation({ latitude, longitude, accuracyMeters, capturedAt }: TaskLocation): string | null {
+  if (latitude === null || longitude === null) return null;
+  const accuracy = accuracyMeters !== null ? ` ±${Math.round(accuracyMeters)} m` : '';
+  const time = capturedAt ? ` · ${new Date(capturedAt).toLocaleString()}` : '';
+  return `${latitude.toFixed(5)}, ${longitude.toFixed(5)}${accuracy}${time}`;
+}
+
 export default function TaskItem({ task, onEdit, onDelete }: Props) {
+  const coords = task.location ? formatLocation(task.location) : null;
   return (
-    <View style={styles.card}>
+    <View testID={`task-item-${task.id}`} style={styles.card}>
       {task.photoUri && <Image source={{ uri: task.photoUri }} style={styles.thumbnail} />}
       <View style={styles.textContainer}>
         <Text style={styles.title}>{task.title}</Text>
         {task.description ? <Text style={styles.description}>{task.description}</Text> : null}
         {task.location && (
-          <Text style={styles.locationBadge}>{LOCATION_BADGE[task.location.status]}</Text>
+          <Text testID="task-location" style={styles.locationBadge}>{LOCATION_BADGE[task.location.status]}</Text>
         )}
+        {coords && <Text style={styles.locationBadge}>{coords}</Text>}
       </View>
       <View style={styles.actions}>
         <TouchableOpacity onPress={() => onEdit(task)} style={styles.iconButton}>

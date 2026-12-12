@@ -1,6 +1,8 @@
 jest.mock('expo-image-picker', () => ({
   requestCameraPermissionsAsync: jest.fn(),
   launchCameraAsync: jest.fn(),
+  requestMediaLibraryPermissionsAsync: jest.fn(),
+  launchImageLibraryAsync: jest.fn(),
 }));
 
 jest.mock('expo-file-system', () => {
@@ -42,58 +44,67 @@ import * as FileSystem from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import { capturePhoto } from '../src/photos';
 
-const mockedRequestPermission = ImagePicker.requestCameraPermissionsAsync as jest.Mock;
-const mockedLaunchCamera = ImagePicker.launchCameraAsync as jest.Mock;
+const cameraPermission = ImagePicker.requestCameraPermissionsAsync as jest.Mock;
+const launchCamera = ImagePicker.launchCameraAsync as jest.Mock;
+const galleryPermission = ImagePicker.requestMediaLibraryPermissionsAsync as jest.Mock;
+const launchGallery = ImagePicker.launchImageLibraryAsync as jest.Mock;
+const photoAsset = { canceled: false, assets: [{ uri: 'file://cache/tmp-photo.jpg' }] };
 
 beforeEach(() => {
-  mockedRequestPermission.mockReset();
-  mockedLaunchCamera.mockReset();
+  jest.restoreAllMocks();
+  [cameraPermission, launchCamera, galleryPermission, launchGallery].forEach((mock) => mock.mockReset());
 });
 
 describe('capturePhoto', () => {
-  it('devuelve null si el permiso de cámara es denegado, sin abrir la cámara', async () => {
-    mockedRequestPermission.mockResolvedValue({ granted: false });
+  it('returns denied without opening the camera when permission is refused', async () => {
+    cameraPermission.mockResolvedValue({ granted: false, canAskAgain: true });
+
+    expect(await capturePhoto('user-1')).toEqual({ status: 'denied' });
+    expect(launchCamera).not.toHaveBeenCalled();
+  });
+
+  it('returns blocked when the OS will not ask again', async () => {
+    cameraPermission.mockResolvedValue({ granted: false, canAskAgain: false });
+
+    expect(await capturePhoto('user-1')).toEqual({ status: 'blocked' });
+  });
+
+  it('returns canceled when the user cancels', async () => {
+    cameraPermission.mockResolvedValue({ granted: true });
+    launchCamera.mockResolvedValue({ canceled: true, assets: null });
+
+    expect(await capturePhoto('user-1')).toEqual({ status: 'canceled' });
+  });
+
+  it('copies the photo to a persistent path namespaced by owner, compressed', async () => {
+    cameraPermission.mockResolvedValue({ granted: true });
+    launchCamera.mockResolvedValue(photoAsset);
 
     const result = await capturePhoto('user-1');
 
-    expect(result).toBeNull();
-    expect(mockedLaunchCamera).not.toHaveBeenCalled();
+    expect(result.status).toBe('ok');
+    expect(result.status === 'ok' && result.uri).toMatch(/^file:\/\/document\/photos\/user-1\/.+\.jpg$/);
+    expect(launchCamera).toHaveBeenCalledWith(expect.objectContaining({ quality: 0.5 }));
   });
 
-  it('devuelve null si el usuario cancela la captura', async () => {
-    mockedRequestPermission.mockResolvedValue({ granted: true });
-    mockedLaunchCamera.mockResolvedValue({ canceled: true, assets: null });
+  it('uses the gallery when requested (fallback without camera)', async () => {
+    galleryPermission.mockResolvedValue({ granted: true });
+    launchGallery.mockResolvedValue(photoAsset);
 
-    const result = await capturePhoto('user-1');
+    const result = await capturePhoto('user-1', 'gallery');
 
-    expect(result).toBeNull();
+    expect(result.status).toBe('ok');
+    expect(cameraPermission).not.toHaveBeenCalled();
+    expect(launchCamera).not.toHaveBeenCalled();
   });
 
-  it('copia la foto a un path persistente namespaced por ownerId', async () => {
-    mockedRequestPermission.mockResolvedValue({ granted: true });
-    mockedLaunchCamera.mockResolvedValue({
-      canceled: false,
-      assets: [{ uri: 'file://cache/tmp-photo.jpg' }],
-    });
-
-    const result = await capturePhoto('user-1');
-
-    expect(result).toContain('photos/user-1/');
-    expect(result).toMatch(/\.jpg$/);
-  });
-
-  it('nunca lanza si el filesystem falla: devuelve null', async () => {
-    mockedRequestPermission.mockResolvedValue({ granted: true });
-    mockedLaunchCamera.mockResolvedValue({
-      canceled: false,
-      assets: [{ uri: 'file://cache/tmp-photo.jpg' }],
-    });
+  it('never throws if the filesystem fails: returns error', async () => {
+    cameraPermission.mockResolvedValue({ granted: true });
+    launchCamera.mockResolvedValue(photoAsset);
     jest.spyOn(FileSystem.Directory.prototype, 'create').mockImplementation(() => {
       throw new Error('disk full');
     });
 
-    const result = await capturePhoto('user-1');
-
-    expect(result).toBeNull();
+    expect(await capturePhoto('user-1')).toEqual({ status: 'error' });
   });
 });

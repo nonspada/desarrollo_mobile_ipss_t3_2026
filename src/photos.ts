@@ -1,20 +1,36 @@
 import * as ImagePicker from 'expo-image-picker';
 import { Directory, File, Paths } from 'expo-file-system';
 
-/**
- * Abre la cámara nativa y, si el usuario toma una foto, la copia de forma
- * persistente a documentDirectory/photos/<ownerId>/. Nunca lanza: permiso
- * denegado, cancelación o cualquier error de la cámara/filesystem devuelven
- * `null` para que el alta de la tarea no quede bloqueada.
- */
-export async function capturePhoto(ownerId: string): Promise<string | null> {
-  try {
-    const permission = await ImagePicker.requestCameraPermissionsAsync();
-    if (!permission.granted) return null;
+export type PhotoSource = 'camera' | 'gallery';
 
-    const result = await ImagePicker.launchCameraAsync({ quality: 0.7 });
-    const asset = result.canceled ? null : result.assets[0];
-    if (!asset) return null;
+export type PhotoResult =
+  | { status: 'ok'; uri: string }
+  | { status: 'denied' | 'blocked' | 'canceled' | 'error' };
+
+// Compressed JPEG at capture time: keeps files small without an extra resize dependency.
+const PICKER_OPTIONS: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.5, exif: false };
+
+/**
+ * Takes a photo (camera) or picks one (gallery) and copies it to
+ * documentDirectory/photos/<ownerId>/ so it survives cache cleanup.
+ * Never throws: every failure is reported as a status so task creation is never blocked.
+ */
+export async function capturePhoto(ownerId: string, source: PhotoSource = 'camera'): Promise<PhotoResult> {
+  try {
+    const permission =
+      source === 'camera'
+        ? await ImagePicker.requestCameraPermissionsAsync()
+        : await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      return { status: permission.canAskAgain === false ? 'blocked' : 'denied' };
+    }
+
+    const result =
+      source === 'camera'
+        ? await ImagePicker.launchCameraAsync(PICKER_OPTIONS)
+        : await ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS);
+    const asset = result.canceled ? null : result.assets?.[0];
+    if (!asset) return { status: 'canceled' };
 
     const ownerDir = new Directory(Paths.document, 'photos', ownerId);
     ownerDir.create({ intermediates: true, idempotent: true });
@@ -22,8 +38,8 @@ export async function capturePhoto(ownerId: string): Promise<string | null> {
     const filename = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
     const destination = new File(ownerDir, filename);
     await new File(asset.uri).copy(destination);
-    return destination.uri;
+    return { status: 'ok', uri: destination.uri };
   } catch {
-    return null;
+    return { status: 'error' };
   }
 }

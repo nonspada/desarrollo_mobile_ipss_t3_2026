@@ -70,10 +70,10 @@ export default function App() {
     persistTasks(currentUser.id, [...tasks, task]);
   };
 
-  const handleUpdate = (title: string, description: string) => {
+  const handleUpdate = (title: string, description: string, photoUri: string | null) => {
     if (!currentUser || !editingTask) return;
     const next = tasks.map((task) =>
-      task.id === editingTask.id ? { ...task, title, description } : task
+      task.id === editingTask.id ? { ...task, title, description, photoUri } : task
     );
     persistTasks(currentUser.id, next);
     setEditingTask(null);

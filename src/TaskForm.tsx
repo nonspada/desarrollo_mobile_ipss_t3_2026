@@ -1,30 +1,35 @@
 import { useState } from 'react';
-import { ActivityIndicator, Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { captureLocation } from './location';
 import { colors } from './theme';
-import { capturePhoto } from './photos';
+import { showPermissionAlert } from './permissions';
+import { capturePhoto, type PhotoSource } from './photos';
 import type { Task, TaskLocation } from './types';
 
 interface Props {
   editingTask: Task | null;
   ownerId: string;
   onCreate: (title: string, description: string, photoUri: string | null, location: TaskLocation) => void;
-  onUpdate: (title: string, description: string) => void;
+  onUpdate: (title: string, description: string, photoUri: string | null) => void;
   onCancelEdit: () => void;
 }
 
 export default function TaskForm({ editingTask, ownerId, onCreate, onUpdate, onCancelEdit }: Props) {
   const [title, setTitle] = useState(editingTask?.title ?? '');
   const [description, setDescription] = useState(editingTask?.description ?? '');
-  const [photoUri, setPhotoUri] = useState<string | null>(null);
+  const [photoUri, setPhotoUri] = useState<string | null>(editingTask?.photoUri ?? null);
   const [takingPhoto, setTakingPhoto] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  const handleTakePhoto = async () => {
+  const handlePhoto = async (source: PhotoSource) => {
     setTakingPhoto(true);
-    const uri = await capturePhoto(ownerId);
-    if (uri) setPhotoUri(uri);
+    const result = await capturePhoto(ownerId, source);
     setTakingPhoto(false);
+    if (result.status === 'ok') setPhotoUri(result.uri);
+    else if (result.status === 'denied' || result.status === 'blocked') showPermissionAlert(source);
+    else if (result.status === 'error' && source === 'camera') {
+      Alert.alert('Cámara no disponible', 'No se pudo abrir la cámara. Puedes elegir una foto de la galería.');
+    }
   };
 
   const handleSubmit = async () => {
@@ -32,7 +37,7 @@ export default function TaskForm({ editingTask, ownerId, onCreate, onUpdate, onC
     if (!trimmedTitle) return;
 
     if (editingTask) {
-      onUpdate(trimmedTitle, description.trim());
+      onUpdate(trimmedTitle, description.trim(), photoUri);
       setTitle('');
       setDescription('');
       return;
@@ -40,6 +45,7 @@ export default function TaskForm({ editingTask, ownerId, onCreate, onUpdate, onC
 
     setSubmitting(true);
     const location = await captureLocation();
+    if (location.status === 'denied') showPermissionAlert('location');
     onCreate(trimmedTitle, description.trim(), photoUri, location);
     setSubmitting(false);
     setTitle('');
@@ -59,35 +65,34 @@ export default function TaskForm({ editingTask, ownerId, onCreate, onUpdate, onC
     <View style={styles.form}>
       <TextInput
         style={styles.input}
+        testID="task-title"
         placeholder="Título"
         value={title}
         onChangeText={setTitle}
       />
       <TextInput
         style={[styles.input, styles.multiline]}
+        testID="task-description"
         placeholder="Descripción"
         value={description}
         onChangeText={setDescription}
         multiline
       />
-      {!editingTask && (
-        <View style={styles.photoRow}>
-          <TouchableOpacity
-            style={[styles.photoButton, takingPhoto && styles.buttonDisabled]}
-            onPress={handleTakePhoto}
-            disabled={busy}
-          >
-            {takingPhoto ? (
-              <ActivityIndicator color={colors.primary} />
-            ) : (
-              <Text style={styles.photoButtonText}>
-                {photoUri ? '📷 Cambiar foto' : '📷 Tomar foto'}
-              </Text>
-            )}
-          </TouchableOpacity>
-          {photoUri && <Image source={{ uri: photoUri }} style={styles.preview} />}
-        </View>
-      )}
+      <View style={styles.photoRow}>
+        {takingPhoto ? (
+          <ActivityIndicator color={colors.primary} />
+        ) : (
+          <>
+            <TouchableOpacity testID="take-photo" style={styles.photoButton} onPress={() => handlePhoto('camera')} disabled={busy}>
+              <Text style={styles.photoButtonText}>{photoUri ? '📷 Cambiar' : '📷 Cámara'}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity testID="pick-photo" style={styles.photoButton} onPress={() => handlePhoto('gallery')} disabled={busy}>
+              <Text style={styles.photoButtonText}>🖼️ Galería</Text>
+            </TouchableOpacity>
+          </>
+        )}
+        {photoUri && <Image testID="photo-preview" source={{ uri: photoUri }} style={styles.preview} />}
+      </View>
       <View style={styles.actions}>
         {editingTask && (
           <TouchableOpacity style={[styles.button, styles.cancelButton]} onPress={handleCancel}>
@@ -95,6 +100,7 @@ export default function TaskForm({ editingTask, ownerId, onCreate, onUpdate, onC
           </TouchableOpacity>
         )}
         <TouchableOpacity
+          testID="task-submit"
           style={[styles.button, submitting && styles.buttonDisabled]}
           onPress={handleSubmit}
           disabled={busy}
