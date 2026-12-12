@@ -48,9 +48,10 @@ yarn-error.*
 !.yarn/plugins
 .pnp.*
 
-docs/omp-workflow.md
 
-# Notas locales de traspaso para Claude Code (no es parte del entregable)
-.claude/
+# Claude Code: share project settings and skills; keep personal settings and hand-off notes local
+.claude/*
+!.claude/settings.json
+!.claude/skills/
 # E2E (separate yarn project)
 e2e/node_modules/

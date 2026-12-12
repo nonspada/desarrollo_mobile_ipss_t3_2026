@@ -1,42 +1,68 @@
 # AGENTS.md
 
-## Contexto y Fuente de Verdad
-Este proyecto evoluciona un repositorio existente (app To-Do List) hacia una aplicación móvil multiusuario con integración de periféricos. Consulta la documentación en estricto orden:
-1. `docs/1_BRIEF.md` — Objetivo del producto y alcance.
-2. `docs/2_DOMAIN.md` — Entidades (`Usuario`, `Tarea`), aislamiento de datos y reglas de negocio.
-3. `docs/3_STACK.md` — Stack heredado del repositorio base y módulos oficiales permitidos.
-4. `docs/4_DESIGN.md` — Pantallas de autenticación, flujo de permisos y componentes de tarea.
-5. `docs/5_MVP.md` — Criterios de aceptación del MVP.
-6. `docs/6_CIERRE.md` — Bitácora técnica, decisiones y estado de cada hito.
+Instructions for any coding agent working on this repo. Written in English on purpose
+(see `README.md` → "Desarrollo asistido por IA"); user-facing UI text, `README.md`,
+`docs/` and `SECURITY_AUDIT.md` stay in **Spanish**.
 
-## Coherencia con el Repositorio Base
-- **Reutilización estricta:** Conserva el framework, navegación, gestor de estado, estilos, persistencia y estructura de carpetas de la app To-Do List actual.
-- **Dependencias controladas:** No instales librerías de terceros redundantes. Para Cámara, GPS y Autenticación/Storage seguro, utiliza exclusivamente paquetes oficiales compatibles con la versión exacta del framework instalado en el repo y solicita confirmación antes de instalarlos.
+## Product and sources of truth
+Mobile To-Do app (MyToDos), multi-user, with camera/GPS peripherals, Supabase backend
+(auth + REST sync) and encrypted local storage. Read in order before changing behavior:
+1. `docs/1_BRIEF.md` — goal and scope.
+2. `docs/2_DOMAIN.md` — entities (`User`, `Task`, `TaskLocation`), isolation and business rules.
+3. `docs/3_STACK.md` — inherited stack and allowed packages.
+4. `docs/4_DESIGN.md` — screens, permission flow, task components.
+5. `docs/5_MVP.md` — acceptance criteria.
+6. `docs/6_CIERRE.md` — technical log, decisions, milestone status (EV3 section at the end).
+7. `SECURITY_AUDIT.md` — security findings and accepted residual risks.
 
-## Estándares de Periféricos, Permisos y Seguridad
-1. **Permisos (Just-in-Time y Privacidad):**
-   - Solicita permisos de cámara y ubicación únicamente en el momento en que el usuario ejecuta la acción (nunca al abrir la app por primera vez).
-   - Declara explícitamente los permisos requeridos en la configuración nativa (`app.json` / `AndroidManifest.xml` / `Info.plist`).
-   - Maneja siempre los estados `denied` y `blocked/never_ask_again` mostrando un mensaje claro y una acción para abrir la configuración del dispositivo, sin crashear la app.
-2. **Cámara y Rendimiento:**
-   - Comprime o redimensiona las imágenes capturadas antes de guardarlas para evitar fugas de memoria y degradación de rendimiento.
-   - Persiste las imágenes en almacenamiento local permanente de la app (no dependas de rutas temporales de caché que el SO pueda borrar) y vincula su URI a la tarea.
-3. **GPS y Precisión:**
-   - Configura `timeout` y nivel de precisión adecuado al obtener coordenadas al crear una tarea.
-   - Valida que las coordenadas obtenidas no sean nulas ni `(0, 0)` antes de persistirlas y permite guardar la tarea con estado de ubicación degradado/no disponible si el GPS falla o no tiene señal.
-4. **Autenticación y Multiusuario:**
-   - Aísla estrictamente las tareas por usuario autenticado: ningún usuario puede listar, editar ni eliminar tareas de otro usuario.
-   - Almacena credenciales/tokens de sesión de forma segura (nunca contraseñas en texto plano en almacenamiento no cifrado).
+## Stack and package manager
+- **Expo SDK 58 (Expo Go, managed) + React Native 0.88 + TypeScript strict + Yarn 4 (Berry).**
+- **Yarn only**, never `npm`/`pnpm`. `nodeLinker: node-modules` (PnP breaks Metro/Expo).
+- Add packages with `npx expo install <pkg>` (SDK-compatible version), then check `yarn.lock`.
+  **Ask before installing anything.** The app has no third-party networking/crypto deps on purpose:
+  `fetch` for HTTP, `expo-crypto` for AES-GCM.
+- If `yarn install` fails with "... are quarantined": `npmMinimalAgeGate` is already `0` in
+  `.yarnrc.yml`; don't raise it without a reason.
+- `e2e/` is a **separate Yarn project** (Appium + WebdriverIO); never add its deps to the root.
 
-## Pruebas Automatizadas (Obligatorias)
-- Implementa pruebas unitarias y de integración automatizadas que verifiquen:
-  1. Flujo de captura de imagen (permiso concedido, permiso denegado, cancelación del usuario y adjunto correcto de URI a la tarea).
-  2. Flujo de obtención de ubicación GPS (permiso concedido, obtención de coordenadas válidas, timeout/error de sensor y manejo de permiso denegado).
-  3. Aislamiento de tareas entre distintos usuarios autenticados.
-- Mockea los módulos nativos de cámara y GPS de forma determinista para que las pruebas corran en CI/terminal sin hardware físico.
+## Structure (flat, no nested folders)
+- `App.tsx` — session gate, task list, sync/import. No navigation library (2 screens; decided).
+- `src/` — `types`, `config` (env), `api` (HTTPS-only fetch), `auth` (Supabase Auth), `crypto`
+  (AES-GCM per-user key), `storage` (encrypted AsyncStorage), `sync` (push/import),
+  `sanitize`, `permissions`, `photos`, `location`, and the 3 components.
+- `__tests__/` Jest suites · `test-utils/` deterministic native mocks · `e2e/` Appium specs ·
+  `supabase/schema.sql` table + RLS.
 
-## Definición de Hecho (Verification Gate)
-Antes de dar por cerrado cualquier hito, ejecuta y verifica que pasen al 100%:
-1. Chequeo de tipos estáticos y linter del proyecto.
-2. Suite completa de pruebas automatizadas (existentes + nuevas de periféricos y auth).
-3. Actualización del avance en `docs/6_CIERRE.md`.
+## Settled decisions (don't reopen without a new reason)
+- Supabase over plain `fetch` (no `supabase-js`). Session tokens only in `expo-secure-store`.
+- Tasks encrypted at rest (AES-256-GCM, per-user key in SecureStore). Photos are not uploaded.
+- GPS accuracy threshold 50 m, fixed in `src/location.ts`; timeout 8 s.
+- One photo per task, camera or gallery, no cropping.
+- No ESLint configured; don't add it unless asked.
+
+## Peripherals, permissions and security
+- Request camera/gallery/location **just in time**, never on app start. Declare them in `app.json`.
+- Handle `denied` and `blocked` (`canAskAgain=false`) with a clear message and an
+  "Abrir ajustes" action (`src/permissions.ts`); never crash, never block task creation.
+- Compress images and persist them under `documentDirectory/photos/<userId>/` (not cache).
+- Reject null or `(0, 0)` coordinates; save the task with a degraded location status instead.
+- Strict per-user isolation locally (namespaced + encrypted) and remotely (RLS).
+- HTTPS only; sanitize every free-text input; never commit `.env` or a `service_role` key.
+
+## Tests (mandatory)
+- Jest covers camera (granted/denied/blocked/canceled/URI attached), GPS (granted, valid coords,
+  timeout/error, denied), auth/session, encryption, sync/import and per-user isolation.
+- Mock native modules deterministically (`test-utils/nativeMocks.ts`) so tests run in CI without hardware.
+
+## Definition of done (run before closing any milestone)
+```bash
+yarn tsc --noEmit
+yarn jest
+yarn expo export --platform android --output-dir /tmp/check && rm -rf /tmp/check
+```
+Then update `docs/6_CIERRE.md`.
+
+## Git
+- Real history, no squashing. Work on the current evaluation branch (`EV3`); never commit to `main`.
+- Commits in **English**, conventional style (`feat(sync): ...`), imperative, with a body that explains
+  the *why* of non-obvious decisions (tooling workarounds, package changes, trade-offs).
