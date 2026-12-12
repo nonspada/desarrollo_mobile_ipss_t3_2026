@@ -13,6 +13,8 @@ export interface TaskLocation {
   capturedAt: string | null;
 }
 
+export type SyncStatus = 'synced' | 'pending';
+
 export interface Task {
   id: string;
   ownerId: string;
@@ -21,4 +23,8 @@ export interface Task {
   photoUri: string | null;
   location: TaskLocation | null;
   createdAt: string;
+  updatedAt: string;
+  syncStatus: SyncStatus;
+  /** "<host>:<remote id>" for tasks imported from an external API; used to skip duplicates. */
+  externalId?: string;
 }

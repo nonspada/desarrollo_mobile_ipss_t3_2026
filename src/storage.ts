@@ -12,7 +12,12 @@ export async function getTasks(userId: string): Promise<Task[]> {
   const raw = await AsyncStorage.getItem(tasksKey(userId));
   if (!raw) return [];
   const json = isEncrypted(raw) ? await decryptString(userId, raw) : raw;
-  return JSON.parse(json) as Task[];
+  // EV2 tasks predate sync: treat them as never uploaded.
+  return (JSON.parse(json) as Task[]).map((task) => ({
+    ...task,
+    updatedAt: task.updatedAt ?? task.createdAt,
+    syncStatus: task.syncStatus ?? 'pending',
+  }));
 }
 
 // Encryption is async: chain writes so a slower earlier save can never overwrite a newer one.

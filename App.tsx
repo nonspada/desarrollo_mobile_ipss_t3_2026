@@ -1,21 +1,33 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Platform, SafeAreaView, StatusBar as RNStatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import * as Crypto from 'expo-crypto';
 import * as auth from './src/auth';
 import LoginScreen from './src/LoginScreen';
 import * as storage from './src/storage';
 import TaskForm from './src/TaskForm';
 import TaskItem from './src/TaskItem';
+import { DESCRIPTION_MAX, TITLE_MAX, sanitizeText } from './src/sanitize';
+import * as sync from './src/sync';
 import type { Task, TaskLocation, User } from './src/types';
 import { colors } from './src/theme';
 
-const createId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+const SYNC_ERRORS: Record<string, string> = {
+  NETWORK: 'Sin conexión con el servidor.',
+  TIMEOUT: 'El servidor tardó demasiado en responder.',
+  INSECURE_URL: 'La URL configurada no usa HTTPS.',
+  INVALID_PAYLOAD: 'La respuesta del servicio externo no tiene el formato esperado.',
+};
+const syncErrorMessage = (error: unknown) =>
+  SYNC_ERRORS[error instanceof Error ? error.message : ''] ?? 'No se pudo completar la operación.';
 
 export default function App() {
   const [restoringSession, setRestoringSession] = useState(true);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [networkBusy, setNetworkBusy] = useState<'sync' | 'import' | null>(null);
+  const [networkError, setNetworkError] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -54,44 +66,113 @@ export default function App() {
     }
   };
 
-  const persistTasks = (userId: string, next: Task[]) => {
-    setTasks(next);
-    storage.saveTasks(userId, next);
+  const persistTasks = (userId: string, update: (current: Task[]) => Task[]) => {
+    setTasks((current) => {
+      const next = update(current);
+      storage.saveTasks(userId, next).catch((error) => console.warn('No se pudieron guardar las tareas:', error));
+      return next;
+    });
+  };
+
+  /** Returns a valid token or ends the session if it expired and cannot be refreshed. */
+  const requireToken = async (): Promise<string | null> => {
+    const token = await auth.getAccessToken();
+    if (!token) {
+      Alert.alert('Sesión expirada', 'Vuelve a iniciar sesión para sincronizar.');
+      await handleLogout();
+    }
+    return token;
+  };
+
+  const handleSync = async () => {
+    if (!currentUser || networkBusy) return;
+    setNetworkBusy('sync');
+    setNetworkError(null);
+    try {
+      const token = await requireToken();
+      if (!token) return;
+      const pushed = await sync.pushPendingTasks(tasks, token);
+      persistTasks(currentUser.id, (current) =>
+        current.map((task) =>
+          pushed.get(task.id) === task.updatedAt ? { ...task, syncStatus: 'synced' } : task
+        )
+      );
+    } catch (error) {
+      setNetworkError(syncErrorMessage(error));
+    } finally {
+      setNetworkBusy(null);
+    }
+  };
+
+  const handleImport = async () => {
+    if (!currentUser || networkBusy) return;
+    setNetworkBusy('import');
+    setNetworkError(null);
+    try {
+      const imported = await sync.importTasks(currentUser.id, tasks);
+      persistTasks(currentUser.id, (current) => {
+        const known = new Set(current.map((task) => task.externalId));
+        return [...current, ...imported.filter((task) => !known.has(task.externalId))];
+      });
+      Alert.alert('Importación', imported.length ? `${imported.length} tareas importadas.` : 'No hay tareas nuevas para importar.');
+    } catch (error) {
+      setNetworkError(syncErrorMessage(error));
+    } finally {
+      setNetworkBusy(null);
+    }
   };
 
   const handleCreate = (title: string, description: string, photoUri: string | null, location: TaskLocation) => {
     if (!currentUser) return;
+    const now = new Date().toISOString();
     const task: Task = {
-      id: createId(),
+      id: Crypto.randomUUID(),
       ownerId: currentUser.id,
-      title,
-      description,
+      title: sanitizeText(title, TITLE_MAX),
+      description: sanitizeText(description, DESCRIPTION_MAX),
       photoUri,
       location,
-      createdAt: new Date().toISOString(),
+      createdAt: now,
+      updatedAt: now,
+      syncStatus: 'pending',
     };
-    persistTasks(currentUser.id, [...tasks, task]);
+    if (!task.title) return;
+    persistTasks(currentUser.id, (current) => [...current, task]);
   };
 
   const handleUpdate = (title: string, description: string, photoUri: string | null) => {
     if (!currentUser || !editingTask) return;
-    const next = tasks.map((task) =>
-      task.id === editingTask.id ? { ...task, title, description, photoUri } : task
+    const cleanTitle = sanitizeText(title, TITLE_MAX);
+    if (!cleanTitle) return;
+    const changes = {
+      title: cleanTitle,
+      description: sanitizeText(description, DESCRIPTION_MAX),
+      photoUri,
+      updatedAt: new Date().toISOString(),
+      syncStatus: 'pending' as const,
+    };
+    persistTasks(currentUser.id, (current) =>
+      current.map((task) => (task.id === editingTask.id ? { ...task, ...changes } : task))
     );
-    persistTasks(currentUser.id, next);
     setEditingTask(null);
   };
 
   const handleDelete = (id: string) => {
     if (!currentUser) return;
+    const target = tasks.find((task) => task.id === id);
     Alert.alert('Eliminar tarea', '¿Seguro que deseas eliminar esta tarea?', [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Eliminar',
         style: 'destructive',
-        onPress: () => {
-          persistTasks(currentUser.id, tasks.filter((task) => task.id !== id));
+        onPress: async () => {
+          persistTasks(currentUser.id, (current) => current.filter((task) => task.id !== id));
           if (editingTask?.id === id) setEditingTask(null);
+          if (target?.syncStatus === 'synced') {
+            // Best effort: offline deletes stay local (documented in SECURITY_AUDIT.md / 6_CIERRE.md).
+            const token = await auth.getAccessToken();
+            if (token) sync.deleteRemoteTask(id, token).catch(() => undefined);
+          }
         },
       },
     ]);
@@ -117,6 +198,18 @@ export default function App() {
           <Text style={styles.logout}>Cerrar sesión</Text>
         </TouchableOpacity>
       </View>
+      <View style={styles.syncRow}>
+        <TouchableOpacity testID="sync-button" style={styles.syncButton} onPress={handleSync} disabled={!!networkBusy}>
+          {networkBusy === 'sync' ? <ActivityIndicator color={colors.primary} /> : <Text style={styles.syncText}>☁️ Sincronizar</Text>}
+        </TouchableOpacity>
+        <TouchableOpacity testID="import-button" style={styles.syncButton} onPress={handleImport} disabled={!!networkBusy}>
+          {networkBusy === 'import' ? <ActivityIndicator color={colors.primary} /> : <Text style={styles.syncText}>⬇️ Importar</Text>}
+        </TouchableOpacity>
+        <Text style={styles.pendingCount}>
+          {tasks.filter((task) => task.syncStatus !== 'synced').length} pendientes
+        </Text>
+      </View>
+      {networkError ? <Text testID="network-error" style={styles.networkError}>{networkError}</Text> : null}
       <TaskForm
         key={editingTask?.id ?? 'new'}
         editingTask={editingTask}
@@ -171,6 +264,36 @@ const styles = StyleSheet.create({
   logout: {
     color: colors.coral,
     fontWeight: '600',
+  },
+  syncRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+  },
+  syncButton: {
+    borderWidth: 1,
+    borderColor: colors.primary,
+    borderRadius: 8,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    minWidth: 110,
+    alignItems: 'center',
+  },
+  syncText: {
+    color: colors.primary,
+    fontWeight: '600',
+  },
+  pendingCount: {
+    marginLeft: 'auto',
+    color: colors.muted,
+    fontSize: 13,
+  },
+  networkError: {
+    color: colors.coral,
+    paddingHorizontal: 16,
+    paddingTop: 8,
   },
   list: {
     paddingBottom: 24,

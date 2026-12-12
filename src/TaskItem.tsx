@@ -34,6 +34,9 @@ export default function TaskItem({ task, onEdit, onDelete }: Props) {
           <Text testID="task-location" style={styles.locationBadge}>{LOCATION_BADGE[task.location.status]}</Text>
         )}
         {coords && <Text style={styles.locationBadge}>{coords}</Text>}
+        <Text testID="task-sync-status" style={styles.locationBadge}>
+          {task.syncStatus === 'synced' ? '☁️ sincronizada' : '⏳ pendiente de sincronizar'}
+        </Text>
       </View>
       <View style={styles.actions}>
         <TouchableOpacity onPress={() => onEdit(task)} style={styles.iconButton}>

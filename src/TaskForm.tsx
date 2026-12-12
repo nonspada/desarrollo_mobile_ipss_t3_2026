@@ -67,6 +67,7 @@ export default function TaskForm({ editingTask, ownerId, onCreate, onUpdate, onC
         style={styles.input}
         testID="task-title"
         placeholder="Título"
+        maxLength={120}
         value={title}
         onChangeText={setTitle}
       />
@@ -74,6 +75,7 @@ export default function TaskForm({ editingTask, ownerId, onCreate, onUpdate, onC
         style={[styles.input, styles.multiline]}
         testID="task-description"
         placeholder="Descripción"
+        maxLength={1000}
         value={description}
         onChangeText={setDescription}
         multiline

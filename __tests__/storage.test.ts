@@ -17,6 +17,8 @@ const task = (id: string, ownerId: string, title: string): Task => ({
   photoUri: null,
   location: null,
   createdAt: '',
+  updatedAt: '',
+  syncStatus: 'pending',
 });
 
 beforeEach(() => AsyncStorage.clear());
