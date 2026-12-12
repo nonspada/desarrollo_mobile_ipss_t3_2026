@@ -52,3 +52,5 @@ docs/omp-workflow.md
 
 # Notas locales de traspaso para Claude Code (no es parte del entregable)
 .claude/
+# E2E (separate yarn project)
+e2e/node_modules/
