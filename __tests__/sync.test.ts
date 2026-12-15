@@ -56,6 +56,13 @@ describe('pushPendingTasks', () => {
     await expect(pushPendingTasks([task('a', 'pending')], 'jwt')).rejects.toThrow('HTTP_500');
   });
 
+  it('maps server abuse limits to typed errors', async () => {
+    fetchMock.mockReturnValueOnce(reply(400, { code: '23514', message: 'task quota exceeded (500 per user)' }));
+    await expect(pushPendingTasks([task('a', 'pending')], 'jwt')).rejects.toThrow('QUOTA_EXCEEDED');
+    fetchMock.mockReturnValueOnce(reply(400, { code: '23514', message: 'violates check constraint "tasks_location_size"' }));
+    await expect(pushPendingTasks([task('a', 'pending')], 'jwt')).rejects.toThrow('TASK_TOO_LARGE');
+  });
+
   it('maps network failures to NETWORK', async () => {
     fetchMock.mockRejectedValue(new TypeError('Network request failed'));
     await expect(pushPendingTasks([task('a', 'pending')], 'jwt')).rejects.toThrow('NETWORK');

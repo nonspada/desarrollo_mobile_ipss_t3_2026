@@ -8,7 +8,7 @@
 ![React Native 0.88](https://img.shields.io/badge/React_Native-0.88-61DAFB?logo=react&logoColor=black)
 ![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-Auth_%2B_REST-3FCF8E?logo=supabase&logoColor=white)
-![Jest 46 tests](https://img.shields.io/badge/Jest-46_tests-C21325?logo=jest&logoColor=white)
+![Jest 47 tests](https://img.shields.io/badge/Jest-47_tests-C21325?logo=jest&logoColor=white)
 ![Pentest 13/13](https://img.shields.io/badge/Pentest-13%2F13-0F766E)
 
 <img src="docs/screenshots/01-login.png" width="200" />&nbsp;&nbsp;
@@ -197,7 +197,7 @@ La auditoría completa (dependencias, permisos, secretos, almacenamiento y **13 
 
 ```bash
 yarn tsc --noEmit                                                                 # tipos
-yarn jest                                                                         # 46 tests unitarios y de componente
+yarn jest                                                                         # 47 tests unitarios y de componente
 yarn expo export --platform android --output-dir /tmp/check && rm -rf /tmp/check  # smoke bundle (Metro)
 ```
 
@@ -321,6 +321,6 @@ La regla queda escrita en `AGENTS.md` y `CLAUDE.md`, para que cualquier agente m
 - Las fotos no se suben al servidor (solo los metadatos) y se guardan sin cifrar dentro del sandbox de la app.
 - La sincronización solo sube cambios: no descarga tareas creadas en otro dispositivo.
 - No hay recuperación de contraseña, OAuth/SSO, CAPTCHA ni certificate pinning.
-- Al llegar al tope de 500 tareas, una tarea nueva queda `pending` con un mensaje de error genérico.
+- Al llegar al tope de 500 tareas, la sincronización se detiene (con su mensaje) hasta eliminar tareas; las nuevas quedan `pending`.
 - Una foto por tarea, sin recorte; la ubicación se muestra como coordenadas, sin mapa.
 - Umbral de precisión GPS (50 m) fijo en `location.ts`, no configurable desde la UI.

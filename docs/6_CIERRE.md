@@ -86,6 +86,6 @@ que las ramas de la matriz de `5_MVP.md` queden cubiertas explícitamente.
 - E2E en un proyecto Yarn separado para no contaminar el bundle ni el `node_modules` de la app.
 - Límites de uso en la base (500 tareas por usuario, `location` ≤ 1 KB, `id` ≤ 64): el registro es abierto y la key va en la app, así que se acota lo que puede guardar cada cuenta.
 
-**Verificación:** `yarn tsc --noEmit` ✅ · `yarn expo export --platform android` ✅ · `yarn jest` 46/46 ✅.
+**Verificación:** `yarn tsc --noEmit` ✅ · `yarn expo export --platform android` ✅ · `yarn jest` 47/47 ✅.
 
 **Limitaciones nuevas:** borrado sin conexión no se propaga; fotos sin cifrar en disco; Expo Go no sirve para Appium (hace falta APK). Detalle en `SECURITY_AUDIT.md` §7.

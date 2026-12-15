@@ -18,7 +18,7 @@ const LOCATION_BADGE: Record<TaskLocationStatus, string> = {
 function formatLocation({ latitude, longitude, accuracyMeters, capturedAt }: TaskLocation): string | null {
   if (latitude === null || longitude === null) return null;
   const accuracy = accuracyMeters !== null ? ` ±${Math.round(accuracyMeters)} m` : '';
-  const time = capturedAt ? ` · ${new Date(capturedAt).toLocaleString()}` : '';
+  const time = capturedAt ? ` · ${new Date(capturedAt).toLocaleString('es-CL', { hour12: false })}` : '';
   return `${latitude.toFixed(5)}, ${longitude.toFixed(5)}${accuracy}${time}`;
 }
 

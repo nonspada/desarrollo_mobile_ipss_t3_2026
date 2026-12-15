@@ -49,7 +49,7 @@ Verificado con `yarn expo config --type introspect`.
 | `SYSTEM_ALERT_WINDOW` | Android | **Bloqueado**: solo lo usa el overlay de desarrollo | — |
 | `allowBackup=false` | Android | Evita que `adb backup` o el respaldo en la nube copien AsyncStorage y las fotos | — |
 
-**Observación pendiente:** el plugin `expo-location` agrega `NSLocationAlways*` con un texto genérico en inglés aunque la app nunca pide ubicación en segundo plano. No es explotable, pero debe revisarse antes de publicar en App Store.
+**Observación resuelta:** el plugin `expo-location` agregaba `NSLocationAlways*` con un texto genérico en inglés aunque la app nunca pide ubicación en segundo plano. Ahora `app.json` desactiva esos permisos (`locationAlwaysPermission: false`, `locationAlwaysAndWhenInUsePermission: false`, ubicación en segundo plano desactivada en iOS y Android); `expo config --type introspect` confirma que solo queda `NSLocationWhenInUseUsageDescription`.
 
 **Manejo de estados:** `denied` y `blocked` (`canAskAgain=false`) muestran "Permiso requerido" con el botón **"Abrir ajustes"** (`Linking.openSettings`). La tarea se guarda igual, sin foto o con ubicación degradada.
 
@@ -93,7 +93,7 @@ Las tareas en JSON plano de EV2 se leen una vez y se vuelven a cifrar en el sigu
 | P12 | Credenciales por defecto | Se eliminó `seedDefaultAdmin` | ✅ |
 | P13 | Saturar la base con registros abiertos: crear cuentas y llenarlas de tareas o de `location` gigantes | Límites en `supabase/schema.sql`: `id` ≤ 64 caracteres, `location` ≤ 1 KB (`octet_length(location::text)`) y trigger `tasks_quota` con un máximo de 500 tareas por usuario (los upsert de un `id` existente pasan, para que la sincronización siga funcionando en el tope). Cada cuenta queda acotada a unos cientos de KB. Ejecutada el 2026-12-15 contra el proyecto real con una cuenta de prueba: `location` de >1 KB → 400 `23514`; `location` real (~150 B) → 201; `id` de 65 caracteres → 400 `23514`; carga hasta 500 tareas → 201; tarea 501 → 400 "task quota exceeded"; en el tope, upsert y `PATCH` de una tarea existente → 200; tareas de prueba borradas al final | ✅ Superada |
 
-Ejecutar: `yarn jest` (46 tests).
+Ejecutar: `yarn jest` (47 tests).
 
 ## 7. Riesgos residuales y recomendaciones
 

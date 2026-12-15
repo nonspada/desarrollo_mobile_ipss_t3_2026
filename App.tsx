@@ -17,7 +17,10 @@ const SYNC_ERRORS: Record<string, string> = {
   TIMEOUT: 'El servidor tardó demasiado en responder.',
   INSECURE_URL: 'La URL configurada no usa HTTPS.',
   INVALID_PAYLOAD: 'La respuesta del servicio externo no tiene el formato esperado.',
+  QUOTA_EXCEEDED: 'Alcanzaste el máximo de 500 tareas sincronizadas. Elimina algunas para sincronizar.',
+  TASK_TOO_LARGE: 'El servidor rechazó una tarea por exceder el tamaño permitido.',
 };
+const pendingLabel = (count: number) => `${count} ${count === 1 ? 'pendiente' : 'pendientes'}`;
 const syncErrorMessage = (error: unknown) =>
   SYNC_ERRORS[error instanceof Error ? error.message : ''] ?? 'No se pudo completar la operación.';
 
@@ -206,7 +209,7 @@ export default function App() {
           {networkBusy === 'import' ? <ActivityIndicator color={colors.primary} /> : <Text style={styles.syncText}>⬇️ Importar</Text>}
         </TouchableOpacity>
         <Text style={styles.pendingCount}>
-          {tasks.filter((task) => task.syncStatus !== 'synced').length} pendientes
+          {pendingLabel(tasks.filter((task) => task.syncStatus !== 'synced').length)}
         </Text>
       </View>
       {networkError ? <Text testID="network-error" style={styles.networkError}>{networkError}</Text> : null}

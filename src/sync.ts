@@ -1,4 +1,4 @@
-import { assertHttps, requestJson } from './api';
+import { ApiError, assertHttps, requestJson } from './api';
 import { config } from './config';
 import { DESCRIPTION_MAX, TITLE_MAX, sanitizeText } from './sanitize';
 import type { Task } from './types';
@@ -14,20 +14,31 @@ const authHeaders = (token: string) => ({ apikey: config.supabaseAnonKey, Author
 export async function pushPendingTasks(tasks: Task[], token: string): Promise<Map<string, string>> {
   const pending = tasks.filter((task) => task.syncStatus !== 'synced');
   if (pending.length === 0) return new Map();
-  await requestJson(restUrl('?on_conflict=id'), {
-    method: 'POST',
-    headers: { ...authHeaders(token), Prefer: 'resolution=merge-duplicates,return=minimal' },
-    body: pending.map((task) => ({
-      id: task.id,
-      owner_id: task.ownerId,
-      title: task.title,
-      description: task.description,
-      location: task.location,
-      created_at: task.createdAt,
-      updated_at: task.updatedAt,
-    })),
-  });
+  await upsert(pending, token);
   return new Map(pending.map((task) => [task.id, task.updatedAt]));
+}
+
+/** Maps the server's abuse limits (check_violation, see supabase/schema.sql) to typed errors. */
+async function upsert(pending: Task[], token: string): Promise<void> {
+  try {
+    await requestJson(restUrl('?on_conflict=id'), {
+      method: 'POST',
+      headers: { ...authHeaders(token), Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: pending.map((task) => ({
+        id: task.id,
+        owner_id: task.ownerId,
+        title: task.title,
+        description: task.description,
+        location: task.location,
+        created_at: task.createdAt,
+        updated_at: task.updatedAt,
+      })),
+    });
+  } catch (error) {
+    const body = error instanceof ApiError ? (error.body as { code?: string; message?: string } | null) : null;
+    if (body?.code === '23514') throw new Error(body.message?.includes('quota') ? 'QUOTA_EXCEEDED' : 'TASK_TOO_LARGE');
+    throw error;
+  }
 }
 
 export async function deleteRemoteTask(id: string, token: string): Promise<void> {
