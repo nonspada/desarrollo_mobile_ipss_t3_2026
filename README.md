@@ -213,20 +213,20 @@ La regla queda escrita en `AGENTS.md` y `CLAUDE.md`, para que cualquier agente m
 
 ## Demostración de la Aplicación
 
-> Capturas de EV2. Desde EV3 el login pide email (ya no existe la cuenta de ejemplo `admin`), y la lista muestra los botones Sincronizar/Importar, el botón Galería y el estado de sincronización de cada tarea.
+Capturas de EV3 tomadas en un Android físico con Expo Go, conectado a Supabase.
 
 | | |
 |---|---|
 | <img src="docs/screenshots/01-login.png" width="230" /> | <img src="docs/screenshots/02-login-input-datos.png" width="230" /> |
-| 01 — Login: pantalla de ingreso con la cuenta de ejemplo como recordatorio | 02 — Login: campos de usuario y contraseña completados |
-| <img src="docs/screenshots/03-estado-vacio.png" width="230" /> | <img src="docs/screenshots/04-tarea-registrada.png" width="230" /> |
-| 03 — Lista de tareas vacía tras iniciar sesión por primera vez | 04 — Tarea registrada visible en la lista |
-| <img src="docs/screenshots/05-permiso-gps.png" width="230" /> | <img src="docs/screenshots/06-registro-nueva-tarea.png" width="230" /> |
-| 05 — Solicitud de permiso de ubicación (GPS) al crear una tarea | 06 — Formulario de registro de una nueva tarea |
-| <img src="docs/screenshots/07-registro-nueva-tarea-con-foto.png" width="230" /> | <img src="docs/screenshots/08-captura-foto.png" width="230" /> |
-| 07 — Formulario de nueva tarea con foto ya adjunta | 08 — Cámara nativa capturando la foto de la tarea |
-| <img src="docs/screenshots/09-vista-previa-captura-foto.png" width="230" /> | <img src="docs/screenshots/10-tareas-registradas.png" width="230" /> |
-| 09 — Vista previa de la foto capturada antes de confirmar | 10 — Lista final con varias tareas registradas |
+| 01 — Login con email y contraseña; enlace para crear cuenta | 02 — Credenciales completadas, con la contraseña visible mediante "Mostrar" |
+| <img src="docs/screenshots/03-login-error-credenciales.png" width="230" /> | <img src="docs/screenshots/04-registro-cuenta.png" width="230" /> |
+| 03 — Error "Correo o contraseña incorrectos" al entrar con una cuenta que aún no existe | 04 — Modo "Crear cuenta": registro del usuario en Supabase Auth |
+| <img src="docs/screenshots/05-vista-previa-captura-foto.png" width="230" /> | <img src="docs/screenshots/06-registro-nueva-tarea-con-foto.png" width="230" /> |
+| 05 — Cámara nativa: vista previa de la foto antes de confirmarla | 06 — Formulario con la foto adjunta (miniatura y botón "Cambiar") |
+| <img src="docs/screenshots/07-tarea-pendiente-sincronizar.png" width="230" /> | <img src="docs/screenshots/08-tareas-sincronizadas.png" width="230" /> |
+| 07 — Tarea guardada con foto y ubicación GPS (lat/lng, ±precisión, hora), en estado ⏳ pendiente | 08 — Tras "Sincronizar": 0 pendientes, tareas ☁️ sincronizadas y una con "ubicación poco precisa" (>50 m) |
+| <img src="docs/screenshots/09-aislamiento-otro-usuario.png" width="230" /> | <img src="docs/screenshots/10-importacion-tareas.png" width="230" /> |
+| 09 — Otro usuario solo ve sus propias tareas (aislamiento por usuario) | 10 — "Importar": 10 tareas traídas de la API externa, pendientes de sincronizar |
 
 ## Limitaciones
 
