@@ -91,6 +91,7 @@ Las tareas en JSON plano de EV2 se leen una vez y se vuelven a cifrar en el sigu
 | P10 | La ruta local de la foto llega al servidor | `sync.test.ts` → el body del upsert no contiene `file://` | ✅ |
 | P11 | Inyección en el filtro de PostgREST al borrar | `deleteRemoteTask` usa `encodeURIComponent(id)` y RLS | ✅ |
 | P12 | Credenciales por defecto | Se eliminó `seedDefaultAdmin` | ✅ |
+| P13 | Saturar la base con registros abiertos: crear cuentas y llenarlas de tareas o de `location` gigantes | Límites en `supabase/schema.sql`: `id` ≤ 64 caracteres, `location` ≤ 1 KB (`octet_length(location::text)`) y trigger `tasks_quota` con un máximo de 500 tareas por usuario (los upsert de un `id` existente pasan, para que la sincronización siga funcionando en el tope). Cada cuenta queda acotada a unos cientos de KB. Ejecutada el 2026-12-15 contra el proyecto real con una cuenta de prueba: `location` de >1 KB → 400 `23514`; `location` real (~150 B) → 201; `id` de 65 caracteres → 400 `23514`; carga hasta 500 tareas → 201; tarea 501 → 400 "task quota exceeded"; en el tope, upsert y `PATCH` de una tarea existente → 200; tareas de prueba borradas al final | ✅ Superada |
 
 Ejecutar: `yarn jest` (46 tests).
 
@@ -99,6 +100,6 @@ Ejecutar: `yarn jest` (46 tests).
 1. **Fotos sin cifrar en disco:** quedan dentro del sandbox de la app y no se respaldan (`allowBackup=false`), pero un dispositivo con root podría leerlas. *Mejora:* cifrarlas con la misma clave AES (afecta el rendimiento al mostrar miniaturas).
 2. **Borrado sin conexión:** si una tarea sincronizada se borra sin red, no se elimina en el servidor. *Mejora:* guardar una lista de borrados pendientes.
 3. **Sin certificate pinning:** se confía en las CA del sistema. *Mejora:* pinning con un dev build (no se puede en Expo Go).
-4. **Rate limiting:** depende de Supabase (se muestra el mensaje `RATE_LIMITED` en 429). Activar CAPTCHA en Supabase Auth en producción.
+4. **Registro abierto y rate limiting:** cualquiera con la Publishable key (va dentro de la app) puede crear cuentas. Supabase limita registros e inicios de sesión por IP (la app muestra `RATE_LIMITED` en 429) y P13 acota lo que guarda cada cuenta, pero muchas cuentas desde muchas IPs aún pueden consumir la cuota del plan. En el plan Free no hay cobros extra: al llegar a 500 MB la base queda en solo lectura. *Mitigación:* desactivar "Allow new users to sign up" fuera de las demos y revisar *Usage*; en producción, CAPTCHA (hCaptcha/Turnstile) en Supabase Auth.
 5. **Dispositivo con root/jailbreak:** no se detecta. Fuera del alcance de EV3.
 6. **Confirmación de email:** recomendada en Supabase. La app ya maneja el estado `CONFIRM_EMAIL`.

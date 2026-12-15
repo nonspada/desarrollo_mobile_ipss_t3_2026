@@ -77,12 +77,14 @@ que las ramas de la matriz de `5_MVP.md` queden cubiertas explícitamente.
 | Tests de integración de `TaskForm` (URI adjunta, permiso bloqueado, GPS denegado) | ✅ | `462d1f1` |
 | Appium + WebdriverIO (`e2e/`) | ✅ Configurado; **no ejecutado** en este entorno (no hay emulador) | `73b360c` |
 | Auditoría de seguridad | ✅ Ver [`SECURITY_AUDIT.md`](../SECURITY_AUDIT.md) | — |
+| Backend real: `grant` a `authenticated`, pentest RLS (P4) y límites de uso (P13) probados contra Supabase | ✅ | `4f7136b` · `a8a45b4` · límites: ver commit `feat(supabase)` |
 
 **Decisiones:**
 - Supabase por `fetch` (sin `supabase-js`): cero dependencias nuevas en la app. AES viene de `expo-crypto`, que ya estaba instalado.
 - Se eliminó la cuenta local `admin/admin123` y el registro local: era una credencial por defecto conocida.
 - Las fotos no se suben al servidor (su ruta es local al dispositivo); solo se sincronizan los metadatos.
 - E2E en un proyecto Yarn separado para no contaminar el bundle ni el `node_modules` de la app.
+- Límites de uso en la base (500 tareas por usuario, `location` ≤ 1 KB, `id` ≤ 64): el registro es abierto y la key va en la app, así que se acota lo que puede guardar cada cuenta.
 
 **Verificación:** `yarn tsc --noEmit` ✅ · `yarn expo export --platform android` ✅ · `yarn jest` 46/46 ✅.
 
