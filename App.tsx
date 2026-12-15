@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
     color: colors.primaryText,
   },
   logout: {
-    color: colors.coral,
+    color: colors.danger,
     fontWeight: '600',
   },
   syncRow: {
@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   networkError: {
-    color: colors.coral,
+    color: colors.danger,
     paddingHorizontal: 16,
     paddingTop: 8,
   },

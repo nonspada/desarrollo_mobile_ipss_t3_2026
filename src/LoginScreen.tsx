@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: colors.mint,
+    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 8,
@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   error: {
-    color: colors.coral,
+    color: colors.danger,
     marginBottom: 12,
     textAlign: 'center',
     fontWeight: '600',
