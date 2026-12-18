@@ -89,3 +89,27 @@ que las ramas de la matriz de `5_MVP.md` queden cubiertas explícitamente.
 **Verificación:** `yarn tsc --noEmit` ✅ · `yarn expo export --platform android` ✅ · `yarn jest` 47/47 ✅.
 
 **Limitaciones nuevas:** borrado sin conexión no se propaga; fotos sin cifrar en disco; Expo Go no sirve para Appium (hace falta APK). Detalle en `SECURITY_AUDIT.md` §7.
+
+---
+
+## Examen — Auth0, Eventos (CRUD remoto) y Material Design 3 (rama `EXAMEN`)
+
+| Hito | Estado | Commit |
+|---|---|---|
+| Auth0 Universal Login (Authorization Code + PKCE) con `expo-auth-session`, adaptador de sesión junto a Supabase Auth, refresco con rotación, revocación y logout SSO | ✅ | `8433e9f` |
+| `auth0_migration.sql`: `tasks.owner_id` a `text` y RLS por `auth.jwt()->>'sub'` | ✅ Escrito; lo ejecuta el usuario en Supabase | `8433e9f` |
+| Tokens MD3 (`theme.ts`) y componentes accesibles (`ui.tsx`) aplicados a login, tareas y cabecera | ✅ | `95843e4` |
+| CRUD de eventos (`events.ts`, `events_schema.sql`) con lista, detalle, formulario y pestañas | ✅ | `cc7024c` |
+| Tests: servicio de eventos, pantallas, Auth0 y accesibilidad | ✅ | `2d1fd01` |
+| Documentación: `EXAMEN_SETUP.md`, `EVENTS_API.md`, README, auditoría | ✅ | `docs(examen)` |
+| Pentest en vivo de `events` con tokens Auth0 (P17, P18) | ⏳ Pendiente (requiere configurar Auth0 + Third-Party Auth) | — |
+
+**Decisiones:**
+- `expo-auth-session` en lugar de `react-native-auth0`, porque la app corre en Expo Go y no tiene módulos nativos propios.
+- Auth0 **coexiste** con Supabase Auth detrás de `src/auth.ts`: App, la sincronización y los 47 tests de EV3 no cambian. Las sesiones guardadas antes no tienen `provider` y se tratan como de Supabase.
+- RLS por `auth.jwt()->>'sub'` en lugar de `auth.uid()`: el `sub` de Auth0 (`auth0|…`) no es un uuid. `safeKey()` adapta ese id para las claves de SecureStore y las carpetas de fotos; los uuid quedan iguales, así que no hace falta migrar claves.
+- MD3 con tokens propios, sin `react-native-paper`: evita dependencias nativas extra y un rediseño completo.
+- Fecha del evento escrita como texto validado, sin `@react-native-community/datetimepicker`, para no sumar otra dependencia nativa.
+- Pestañas Tareas/Eventos con estado en `App.tsx`; se mantiene la decisión de no usar librería de navegación.
+
+**Verificación:** `yarn tsc --noEmit` ✅ · `yarn expo export --platform android` ✅ · `yarn jest` 116/116 ✅ (11 suites).

@@ -8,7 +8,9 @@
 ![React Native 0.88](https://img.shields.io/badge/React_Native-0.88-61DAFB?logo=react&logoColor=black)
 ![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-Auth_%2B_REST-3FCF8E?logo=supabase&logoColor=white)
-![Jest 47 tests](https://img.shields.io/badge/Jest-47_tests-C21325?logo=jest&logoColor=white)
+![Auth0](https://img.shields.io/badge/Auth0-OIDC_%2B_PKCE-EB5424?logo=auth0&logoColor=white)
+![Material Design 3](https://img.shields.io/badge/Material_Design-3-757575?logo=materialdesign&logoColor=white)
+![Jest 116 tests](https://img.shields.io/badge/Jest-116_tests-C21325?logo=jest&logoColor=white)
 ![Pentest 13/13](https://img.shields.io/badge/Pentest-13%2F13-0F766E)
 
 <img src="docs/screenshots/01-login.png" width="200" />&nbsp;&nbsp;
@@ -19,7 +21,7 @@
 
 | | |
 |---|---|
-| **Evaluación** | Sumativa n° 3 (rama `EV3`) |
+| **Evaluación** | Examen (rama `EXAMEN`, sobre la base de `EV3`) |
 | **Alumno** | Patricio Aliste Salas |
 | **Profesor** | Boris Belmar Muñoz |
 
@@ -33,7 +35,10 @@
 
 | | Funcionalidad | Detalle |
 |---|---|---|
-| 🔐 | **Cuenta** | Registro e inicio de sesión con email en Supabase Auth. La sesión se renueva sola; si no se puede renovar, se cierra. Cerrar sesión revoca el token. |
+| 🔑 | **Auth0 (OIDC)** | "Continuar con Auth0": Universal Login con Authorization Code + PKCE. Tokens en SecureStore, refresco con rotación, cancelación y errores manejados. Cerrar sesión revoca el token y la sesión SSO. |
+| 🔐 | **Cuenta con correo** | Registro e inicio de sesión con email en Supabase Auth (se mantiene junto a Auth0). La sesión se renueva sola; si no se puede renovar, se cierra. |
+| 📅 | **Eventos (CRUD remoto)** | Lista con pull-to-refresh, detalle, formulario validado para crear y editar, y eliminación con confirmación, todo contra Supabase. Estados de carga, vacío y error de red. |
+| ♿ | **Material Design 3 y accesibilidad** | Tokens MD3, áreas táctiles de 48 dp, contraste AA, roles, etiquetas, estados y anuncios *live* para lectores de pantalla. |
 | 📝 | **Tareas** | Crear con título, descripción, foto y ubicación; editar título, descripción y foto; eliminar con confirmación. |
 | 📷 | **Cámara y galería** | Foto con la cámara nativa o desde la galería. Se comprime y se copia al almacenamiento permanente de la app. |
 | 📍 | **GPS** | Latitud, longitud, precisión y hora al guardar la tarea, con timeout de 8 s. |
@@ -77,17 +82,18 @@ Capturas de EV3 en un Android físico con Expo Go, conectado a Supabase. La cont
 ```mermaid
 flowchart LR
     subgraph Dispositivo
-        UI["App.tsx<br/>LoginScreen · TaskForm · TaskItem"]
+        UI["App.tsx (pestañas Tareas/Eventos)<br/>LoginScreen · TaskForm · TaskItem · EventsScreen"]
         HW["Cámara / Galería / GPS"]
         LS[("AsyncStorage<br/>tareas cifradas AES-256-GCM")]
         SS[("SecureStore<br/>tokens + clave por usuario")]
     end
     subgraph Supabase
         AUTH["Auth<br/>/auth/v1 (JWT)"]
-        REST["PostgREST<br/>/rest/v1/tasks"]
+        REST["PostgREST<br/>/rest/v1/tasks · /rest/v1/events"]
         DB[("Postgres<br/>RLS + límites de uso")]
     end
     EXT["API externa<br/>(JSONPlaceholder)"]
+    A0["Auth0<br/>Universal Login (PKCE)"]
 
     UI --- HW
     UI --> LS
@@ -95,17 +101,19 @@ flowchart LR
     UI -- "HTTPS · fetch" --> AUTH
     UI -- "HTTPS · upsert" --> REST --> DB
     UI -- "HTTPS · import" --> EXT
+    UI -- "HTTPS · OIDC" --> A0
+    A0 -. "JWKS (Third-Party Auth)" .-> REST
 ```
 
-Supabase se consume con `fetch` nativo (`src/api.ts`: solo HTTPS, timeout de 10 s, errores tipados), sin SDK. No hay librería de navegación: son dos pantallas (login y lista) resueltas con un condicional en `App.tsx` (ver [`docs/3_STACK.md`](docs/3_STACK.md)).
+Supabase se consume con `fetch` nativo (`src/api.ts`: solo HTTPS, timeout de 10 s, errores tipados), sin SDK. No hay librería de navegación: el login y las pestañas Tareas/Eventos se resuelven con estado en `App.tsx` (ver [`docs/3_STACK.md`](docs/3_STACK.md)).
 
 ### Reglas principales
 
 | Regla | Definición |
 |---|---|
 | Aislamiento local | Tareas guardadas por usuario (`tasks:<userId>`) y cifradas con su propia clave: un usuario no puede descifrar las de otro |
-| Aislamiento remoto | RLS en Supabase (`auth.uid() = owner_id`): cada usuario solo lee y escribe sus filas |
-| Límites de uso | Máximo 500 tareas por usuario, `location` ≤ 1 KB e `id` ≤ 64 caracteres, aplicados por la base de datos |
+| Aislamiento remoto | RLS en Supabase (`auth.jwt()->>'sub' = owner_id`): cada usuario, de Supabase o de Auth0, solo lee y escribe sus filas |
+| Límites de uso | Máximo 500 tareas y 200 eventos por usuario, `location` ≤ 1 KB e `id` ≤ 64 caracteres, aplicados por la base de datos |
 | Login sin enumeración | Credenciales inválidas → mensaje genérico, sin indicar si falló el email o la contraseña |
 | Estado de foto | Cancelación, permiso denegado o bloqueado, o error → la tarea se crea sin foto (`photoUri: null`) |
 | Estado de GPS | `granted` (≤ 50 m) · `low_accuracy` (> 50 m, coordenadas igual guardadas) · `denied` · `unavailable` (timeout, error de hardware o lectura `(0,0)`) |
@@ -127,7 +135,8 @@ Detalle en [`docs/2_DOMAIN.md`](docs/2_DOMAIN.md).
 | Cámara y galería | `expo-image-picker` | `58.0.10` |
 | Persistencia de foto | `expo-file-system` | `58.0.14` |
 | GPS | `expo-location` | `58.0.22` |
-| Cifrado AES-256-GCM y UUID | `expo-crypto` | `58.0.8` |
+| Cifrado AES-256-GCM, UUID y PKCE | `expo-crypto` | `58.0.8` |
+| OAuth 2.0 / OIDC (Auth0) | `expo-auth-session` + `expo-web-browser` | `58.0.20` / `58.1.0` |
 | Tokens y claves de cifrado | `expo-secure-store` | `58.0.3` |
 | Persistencia de tareas (cifradas) | `@react-native-async-storage/async-storage` | `2.2.0` |
 | Cliente HTTP | `fetch` nativo | — |
@@ -135,7 +144,7 @@ Detalle en [`docs/2_DOMAIN.md`](docs/2_DOMAIN.md).
 | Pruebas | `jest` + `jest-expo` + `@testing-library/react-native` | `30.5.2` / `58.0.15` / `14.1.0` |
 | Pruebas E2E (`e2e/`, proyecto aparte) | Appium + UiAutomator2/XCUITest + WebdriverIO | `^4.1` / `^10.2` |
 
-EV3 no agrega dependencias a la app: la red usa `fetch` y el cifrado usa `expo-crypto`, que ya estaba instalado. Detalle en [`docs/3_STACK.md`](docs/3_STACK.md).
+EV3 no agrega dependencias a la app: la red usa `fetch` y el cifrado usa `expo-crypto`, que ya estaba instalado. El Examen solo agrega `expo-auth-session` y `expo-web-browser`, que funcionan en Expo Go. MD3 se implementa con tokens propios, sin `react-native-paper`. Detalle en [`docs/3_STACK.md`](docs/3_STACK.md).
 
 </details>
 
@@ -177,14 +186,24 @@ yarn expo start -c      # -c limpia la caché para tomar los valores del .env
 3. Agregar una tarea con "📷 Cámara" o "🖼️ Galería". La ubicación se captura al guardar.
 4. "☁️ Sincronizar" sube las pendientes; "⬇️ Importar" trae tareas externas sin duplicarlas.
 
+### 4. Auth0 y Eventos (Examen)
+
+La configuración de Auth0 (app Native, callback `exp://<IP>:8081/--/auth` y `mytodos://auth`, API con *audience*, Action `role=authenticated`), la integración Third-Party Auth de Supabase y los scripts `auth0_migration.sql` y `events_schema.sql` se explican paso a paso en [`docs/EXAMEN_SETUP.md`](docs/EXAMEN_SETUP.md). El contrato de la API de eventos está en [`docs/EVENTS_API.md`](docs/EVENTS_API.md).
+
+| Variable | Uso |
+|---|---|
+| `EXPO_PUBLIC_AUTH0_DOMAIN` | Tenant de Auth0, sin `https://` |
+| `EXPO_PUBLIC_AUTH0_CLIENT_ID` | Client ID de la aplicación Native (sin secret) |
+| `EXPO_PUBLIC_AUTH0_AUDIENCE` | Identificador de la API de Auth0; necesario para que Supabase acepte el token |
+
 ## Seguridad
 
 | Capa | Medida |
 |---|---|
-| Autenticación | Supabase Auth con JWT; refresco automático y cierre forzado si el refresh es rechazado |
+| Autenticación | Auth0 (Authorization Code + PKCE, refresh con rotación, revocación al salir) o Supabase Auth; refresco automático y cierre forzado si el refresh es rechazado |
 | Datos en el dispositivo | AES-256-GCM con una clave por usuario; tokens y claves solo en `expo-secure-store`; `allowBackup=false` |
 | Red | Solo HTTPS (`INSECURE_URL` si no), timeout de 10 s, sin `service_role` en la app |
-| Servidor | RLS por `owner_id`; sin acceso para usuarios anónimos; máximo 500 tareas por usuario y tamaño acotado por fila |
+| Servidor | RLS por `owner_id` = `sub` verificado (Supabase o Auth0); sin acceso para usuarios anónimos; 500 tareas y 200 eventos por usuario, tamaño acotado por fila |
 | Entradas | Texto sanitizado (caracteres de control, largo máximo 120/1000) e importación validada |
 | Permisos nativos | Solicitados just-in-time; micrófono y overlay bloqueados |
 
@@ -197,7 +216,7 @@ La auditoría completa (dependencias, permisos, secretos, almacenamiento y **13 
 
 ```bash
 yarn tsc --noEmit                                                                 # tipos
-yarn jest                                                                         # 47 tests unitarios y de componente
+yarn jest                                                                         # 116 tests unitarios, de componente y de accesibilidad
 yarn expo export --platform android --output-dir /tmp/check && rm -rf /tmp/check  # smoke bundle (Metro)
 ```
 
@@ -210,6 +229,10 @@ yarn expo export --platform android --output-dir /tmp/check && rm -rf /tmp/check
 | `photos.test.ts` | cámara/galería, denegado vs. bloqueado, cancelación, copia persistente, fallo de filesystem | `expo-image-picker`, `expo-file-system` |
 | `TaskForm.test.tsx` | foto y GPS adjuntos a la tarea, "Abrir ajustes", cancelación, GPS denegado | `photos`, `location` |
 | `App.test.tsx` | login/logout, estados de sincronización | `auth`, `storage`, `sync` |
+| `auth0.test.ts` | PKCE + *audience*, tokens solo en SecureStore, cancelación, `access_denied`, red, refresco con rotación, `invalid_grant`, logout | `expo-auth-session`, `expo-web-browser` |
+| `events.test.ts` | CRUD (rutas, payloads, sin `owner_id`), ids codificados, errores HTTP/PostgREST, validación y fechas | `fetch` |
+| `EventsScreen.test.tsx` | vacío, error + reintentar, pull-to-refresh, detalle, validación anunciada, crear, error del servidor, eliminar con confirmación | `events` |
+| `a11y.test.tsx` | contraste WCAG AA de los roles MD3, 48 dp, roles, etiquetas y estados, errores de Auth0 como alerta, pestañas protegidas | `auth`, `storage`, `events` |
 
 No hay ESLint configurado.
 
@@ -255,11 +278,13 @@ E2E_EMAIL=tester@example.com E2E_PASSWORD='********' yarn test
 
 ```
 App.tsx               # pantalla principal: sesión, lista, sincronizar/importar y formulario
-src/theme.ts          # paleta de colores compartida (neutros + azul)
+src/theme.ts          # tokens Material Design 3 (color, tipografía, forma, espaciado, elevación)
+src/ui.tsx            # componentes MD3 accesibles: Button, TextField, StatusMessage, SegmentedButtons
 src/types.ts          # tipos User, Task (syncStatus, externalId), TaskLocation
 src/config.ts         # variables EXPO_PUBLIC_* (URL de Supabase, key, URL de importación)
 src/api.ts            # fetch JSON: solo HTTPS, timeout, ApiError
-src/auth.ts           # login/registro/logout con Supabase Auth, refresco de token en SecureStore
+src/auth.ts           # adaptador de sesión (Supabase o Auth0): login, refresco y logout en SecureStore
+src/auth0.ts          # Auth0 Universal Login: PKCE, intercambio de código, refresco, revocación
 src/crypto.ts         # AES-256-GCM con una clave por usuario (expo-crypto + SecureStore)
 src/storage.ts        # tareas cifradas en AsyncStorage, por usuario, con migración desde EV2
 src/sync.ts           # subida de pendientes, borrado remoto e importación externa sin duplicados
@@ -267,13 +292,19 @@ src/sanitize.ts       # limpieza de texto y validación de email
 src/permissions.ts    # alerta "Permiso requerido" con el botón "Abrir ajustes"
 src/photos.ts         # cámara o galería (expo-image-picker) + copia persistente (expo-file-system)
 src/location.ts       # GPS (expo-location) con timeout y validación de precisión
-src/LoginScreen.tsx   # login/registro con email
+src/LoginScreen.tsx   # "Continuar con Auth0" + login/registro con email
+src/events.ts         # CRUD de eventos contra PostgREST, validación y mapeo de errores
+src/EventsScreen.tsx  # lista con pull-to-refresh, estados vacío/error, navegación a detalle y formulario
+src/EventDetail.tsx   # detalle de un evento con editar/eliminar
+src/EventForm.tsx     # formulario validado de alta/edición de eventos
 src/TaskForm.tsx      # formulario de alta/edición (foto, GPS en el alta)
 src/TaskItem.tsx      # tarjeta: miniatura, ubicación con coordenadas, estado de sincronización
-__tests__/            # Jest: auth, storage, sync, photos, location, TaskForm, App
+__tests__/            # Jest: auth, auth0, storage, sync, events, photos, location, TaskForm, App, EventsScreen, a11y
 test-utils/           # mocks nativos deterministas (AES real de Node, SecureStore en memoria)
 e2e/                  # Appium + WebdriverIO (proyecto Yarn aparte)
 supabase/schema.sql   # tabla tasks, permisos, políticas RLS y límites de uso
+supabase/auth0_migration.sql # owner_id de tasks a text + RLS por sub (usuarios Auth0)
+supabase/events_schema.sql   # tabla events, restricciones, trigger updated_at, cuota y RLS
 .env.example          # variables de entorno (copiar a .env, que no se versiona)
 SECURITY_AUDIT.md     # auditoría de seguridad y pentest
 docs/                 # documentación de producto y decisiones técnicas
@@ -291,6 +322,8 @@ docs/                 # documentación de producto y decisiones técnicas
 | [`4_DESIGN.md`](docs/4_DESIGN.md) | Diagramas de componentes y flujos (login, alta de tarea con foto + GPS) |
 | [`5_MVP.md`](docs/5_MVP.md) | Historias de usuario, criterios de aceptación y matriz de estados de permisos |
 | [`6_CIERRE.md`](docs/6_CIERRE.md) | Verificación, checklist de cierre, riesgos, trabajo futuro y bitácora de EV3 |
+| [`EXAMEN_SETUP.md`](docs/EXAMEN_SETUP.md) | Configuración de Auth0 y Supabase, variables, checklist MD3/accesibilidad y pruebas manuales |
+| [`EVENTS_API.md`](docs/EVENTS_API.md) | Contrato de la API de eventos: rutas, payloads, códigos y ejemplos curl |
 | [`SECURITY_AUDIT.md`](SECURITY_AUDIT.md) | Auditoría de dependencias, permisos, secretos y almacenamiento; pentest |
 | [`e2e/README.md`](e2e/README.md) | Cómo compilar el APK y ejecutar las pruebas Appium |
 | [`AGENTS.md`](AGENTS.md) · [`CLAUDE.md`](CLAUDE.md) | Instrucciones para agentes de código (ver la sección siguiente) |
@@ -320,7 +353,10 @@ La regla queda escrita en `AGENTS.md` y `CLAUDE.md`, para que cualquier agente m
 - Borrar una tarea sin conexión no la elimina en el servidor (el borrado remoto es *best effort*).
 - Las fotos no se suben al servidor (solo los metadatos) y se guardan sin cifrar dentro del sandbox de la app.
 - La sincronización solo sube cambios: no descarga tareas creadas en otro dispositivo.
-- No hay recuperación de contraseña, OAuth/SSO, CAPTCHA ni certificate pinning.
+- No hay recuperación de contraseña (con correo), CAPTCHA ni certificate pinning.
+- En Expo Go, la URL de callback de Auth0 (`exp://<IP>:8081/--/auth`) cambia con la IP de la red y hay que actualizarla en Auth0.
+- La fecha del evento se escribe como texto `AAAA-MM-DD HH:mm` (sin selector nativo, para no agregar dependencias).
+- Los eventos solo existen en el servidor: sin conexión no se pueden ver ni editar.
 - Al llegar al tope de 500 tareas, la sincronización se detiene (con su mensaje) hasta eliminar tareas; las nuevas quedan `pending`.
 - Una foto por tarea, sin recorte; la ubicación se muestra como coordenadas, sin mapa.
 - Umbral de precisión GPS (50 m) fijo en `location.ts`, no configurable desde la UI.

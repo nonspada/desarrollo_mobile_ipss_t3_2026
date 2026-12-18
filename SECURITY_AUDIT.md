@@ -1,4 +1,4 @@
-# Auditoría de seguridad y pentest — EV3
+# Auditoría de seguridad y pentest — EV3 + Examen
 
 **Proyecto:** MyToDos (`desarrollo_mobile_ipss_t3_2026`) · **Rama:** `EV3` · **Fecha:** 2026-12-11
 **Alcance:** dependencias npm, permisos nativos, exposición de secretos, almacenamiento local, comunicación con APIs y autenticación.
@@ -15,6 +15,8 @@
 | Aislamiento en servidor | — | RLS en Supabase (`supabase/schema.sql`): cada usuario solo ve sus filas |
 | Permisos | Cámara y ubicación | Se agrega galería; micrófono y overlay bloqueados; `allowBackup=false` |
 | Dependencias | Sin auditar | 41 → 30 avisos; los que quedan son de herramientas de build/test (ver §2) |
+
+**Examen (rama `EXAMEN`, 2026-12-17):** se agrega Auth0 (OIDC, Authorization Code + PKCE) junto a Supabase Auth y un CRUD remoto de eventos. Supabase verifica los JWT de Auth0 con **Third-Party Auth** (JWKS del tenant) y RLS compara `owner_id` con `auth.jwt()->>'sub'`. No hay ninguna política abierta de desarrollo: `anon` no tiene permisos sobre `events` ni sobre `tasks`. Ver P14–P18 y los riesgos 7–9.
 
 ## 2. Auditoría de dependencias (`yarn npm audit --all --recursive`)
 
@@ -59,7 +61,7 @@ Verificado con `yarn expo config --type introspect`.
 |---|---|
 | `.env` en `.gitignore` | ✅ `.env` y `.env*.local` ignorados; solo `.env.example` se versiona |
 | Historial git (`git log --all -p`) con patrones de JWT (`eyJhbGciOi`), `service_role`, claves privadas y API keys | ✅ Sin coincidencias reales |
-| Variables `EXPO_PUBLIC_*` | ⚠️ Quedan incrustadas en el bundle **por diseño**. Solo contienen la URL y la *anon key* de Supabase, que es pública; la protección la da RLS. **Nunca** poner la `service_role` key en `.env` |
+| Variables `EXPO_PUBLIC_*` | ⚠️ Quedan incrustadas en el bundle **por diseño**. Solo contienen la URL y la *anon key* de Supabase, el dominio, el Client ID y el *audience* de Auth0, que son públicos (app Native sin *client secret*; PKCE reemplaza al secreto). La protección la da RLS. **Nunca** poner la `service_role` / `sb_secret_` key en `.env` |
 | Credenciales de prueba E2E | Se pasan como variables de entorno (`E2E_EMAIL`/`E2E_PASSWORD`) y no se versionan |
 | Usuario `admin/admin123` sembrado en EV2 | ✅ **Eliminado**: era una credencial por defecto conocida |
 
@@ -93,7 +95,13 @@ Las tareas en JSON plano de EV2 se leen una vez y se vuelven a cifrar en el sigu
 | P12 | Credenciales por defecto | Se eliminó `seedDefaultAdmin` | ✅ |
 | P13 | Saturar la base con registros abiertos: crear cuentas y llenarlas de tareas o de `location` gigantes | Límites en `supabase/schema.sql`: `id` ≤ 64 caracteres, `location` ≤ 1 KB (`octet_length(location::text)`) y trigger `tasks_quota` con un máximo de 500 tareas por usuario (los upsert de un `id` existente pasan, para que la sincronización siga funcionando en el tope). Cada cuenta queda acotada a unos cientos de KB. Ejecutada el 2026-12-15 contra el proyecto real con una cuenta de prueba: `location` de >1 KB → 400 `23514`; `location` real (~150 B) → 201; `id` de 65 caracteres → 400 `23514`; carga hasta 500 tareas → 201; tarea 501 → 400 "task quota exceeded"; en el tope, upsert y `PATCH` de una tarea existente → 200; tareas de prueba borradas al final | ✅ Superada |
 
-Ejecutar: `yarn jest` (47 tests).
+| P14 | Interceptar el código de autorización de Auth0 (otra app registra `mytodos://`) | PKCE S256: `AuthRequest` con `usePKCE`, el `code_verifier` solo vive en memoria; `state` validado por `expo-auth-session` (`auth0.test.ts` verifica `code_verifier` en el intercambio) | ✅ Un código robado no sirve sin el verifier |
+| P15 | Tokens de Auth0 legibles en AsyncStorage o en logs | `auth0.test.ts` → la sesión se guarda solo en SecureStore; no hay `console.*` con tokens | ✅ |
+| P16 | Seguir usando la app con un refresh token revocado | `auth0.test.ts` → `invalid_grant` borra la sesión; logout revoca el refresh token (`/oauth/revoke`) y cierra la sesión SSO (`/v2/logout`) | ✅ |
+| P17 | Leer, editar o borrar eventos de otro usuario; asignarse un `owner_id` ajeno | Políticas `events_*_own` con `auth.jwt()->>'sub'`, `owner_id` congelado por trigger, cliente sin `owner_id` (`events.test.ts`); ids codificados contra inyección de filtros | ⏳ Unitarias ✅; **pendiente** de ejecutar contra el proyecto real como P4 (requiere tenant Auth0 + Third-Party Auth) |
+| P18 | Saturar `events` (registro abierto) o enviar datos fuera de rango | CHECK de largo, estado, coordenadas e `image_url` HTTPS + trigger `events_quota` (200 por usuario) en `events_schema.sql`; el cliente valida antes de enviar | ⏳ Unitarias ✅; **pendiente** de ejecutar en vivo como P13 |
+
+Ejecutar: `yarn jest` (116 tests).
 
 ## 7. Riesgos residuales y recomendaciones
 
@@ -103,3 +111,6 @@ Ejecutar: `yarn jest` (47 tests).
 4. **Registro abierto y rate limiting:** cualquiera con la Publishable key (va dentro de la app) puede crear cuentas. Supabase limita registros e inicios de sesión por IP (la app muestra `RATE_LIMITED` en 429) y P13 acota lo que guarda cada cuenta, pero muchas cuentas desde muchas IPs aún pueden consumir la cuota del plan. En el plan Free no hay cobros extra: al llegar a 500 MB la base queda en solo lectura. *Mitigación:* desactivar "Allow new users to sign up" fuera de las demos y revisar *Usage*; en producción, CAPTCHA (hCaptcha/Turnstile) en Supabase Auth.
 5. **Dispositivo con root/jailbreak:** no se detecta. Fuera del alcance de EV3.
 6. **Confirmación de email:** recomendada en Supabase. La app ya maneja el estado `CONFIRM_EMAIL`.
+7. **ID token sin verificar la firma en el cliente:** se usa solo para mostrar el email o nombre. Llega directo del endpoint `/oauth/token` por TLS (flujo con código), y la autorización real depende del access token, que Supabase sí verifica. *Mejora:* validar `iss`, `aud` y `exp` del ID token si se usa para algo más.
+8. **Sin cascada al borrar usuarios:** `auth0_migration.sql` quita la FK `tasks.owner_id → auth.users` (los usuarios de Auth0 no existen en esa tabla). Borrar un usuario de Supabase ya no borra sus tareas. *Mitigación:* limpiarlas manualmente o con una función programada.
+9. **Callback `exp://` en Expo Go:** la URL depende de la IP de la red y se registra en Auth0 solo para desarrollo. En producción se usa el esquema propio `mytodos://auth` (PKCE mitiga el secuestro del esquema; *App Links / Universal Links* lo eliminan).
