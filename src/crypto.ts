@@ -1,8 +1,9 @@
 import { AESEncryptionKey, AESKeySize, AESSealedData, aesDecryptAsync, aesEncryptAsync } from 'expo-crypto';
 import * as SecureStore from 'expo-secure-store';
+import { safeKey } from './sanitize';
 
 const PREFIX = 'v1:';
-const keyName = (userId: string) => `enc.key.${userId}`;
+const keyName = (userId: string) => `enc.key.${safeKey(userId)}`;
 const keyCache = new Map<string, AESEncryptionKey>();
 
 /** Per-user AES-256 key, generated once and kept only in the OS keystore. */

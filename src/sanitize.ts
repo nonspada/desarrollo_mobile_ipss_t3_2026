@@ -13,3 +13,9 @@ export function normalizeEmail(value: string): string | null {
   const email = sanitizeText(value, 254).toLowerCase();
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
 }
+
+/**
+ * Maps a user id to a filesystem/SecureStore-safe token. Supabase ids (uuid) pass through
+ * unchanged; Auth0 ids like "auth0|abc" become "auth0_abc".
+ */
+export const safeKey = (id: string) => id.replace(/[^A-Za-z0-9._-]/g, '_');

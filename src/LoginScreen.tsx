@@ -25,6 +25,10 @@ const AUTH_ERRORS: Record<string, string> = {
   CONFIRM_EMAIL: 'Revisa tu correo para confirmar la cuenta y luego inicia sesión.',
   RATE_LIMITED: 'Demasiados intentos. Espera un momento.',
   INSECURE_URL: 'Configuración insegura del servidor (se requiere HTTPS).',
+  AUTH_CANCELLED: 'Inicio de sesión cancelado.',
+  ACCESS_DENIED: 'Auth0 rechazó el acceso a la cuenta.',
+  AUTH0_NOT_CONFIGURED: 'Auth0 no está configurado en esta compilación (.env).',
+  AUTH0_ERROR: 'Auth0 devolvió una respuesta inválida. Inténtalo de nuevo.',
 };
 
 export default function LoginScreen({ onAuthenticated }: Props) {
@@ -33,25 +37,27 @@ export default function LoginScreen({ onAuthenticated }: Props) {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState<'password' | 'auth0' | null>(null);
 
-  const handleSubmit = async () => {
-    const trimmedUsername = username.trim();
-    if (!trimmedUsername || !password) return;
-    setLoading(true);
+  const run = async (kind: 'password' | 'auth0', action: () => Promise<User>) => {
+    setLoading(kind);
     setError(null);
     try {
-      const user =
-        mode === 'login'
-          ? await auth.login(trimmedUsername, password)
-          : await auth.register(trimmedUsername, password);
-      onAuthenticated(user);
+      onAuthenticated(await action());
     } catch (err) {
       const code = err instanceof Error ? err.message : '';
       setError(AUTH_ERRORS[code] ?? 'No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.');
     } finally {
-      setLoading(false);
+      setLoading(null);
     }
+  };
+
+  const handleSubmit = async () => {
+    const trimmedUsername = username.trim();
+    if (!trimmedUsername || !password) return;
+    await run('password', () =>
+      mode === 'login' ? auth.login(trimmedUsername, password) : auth.register(trimmedUsername, password)
+    );
   };
 
   const toggleMode = () => {
@@ -69,6 +75,23 @@ export default function LoginScreen({ onAuthenticated }: Props) {
       </View>
       <Text style={styles.appTitle}>MyToDos</Text>
       <Text style={styles.title}>{mode === 'login' ? 'Iniciar sesión' : 'Crear cuenta'}</Text>
+      <TouchableOpacity
+        testID="login-auth0"
+        style={styles.button}
+        onPress={() => run('auth0', auth.loginWithAuth0)}
+        disabled={loading !== null}
+        accessibilityRole="button"
+        accessibilityLabel="Continuar con Auth0"
+        accessibilityHint="Abre el inicio de sesión seguro de Auth0 en el navegador"
+        accessibilityState={{ disabled: loading !== null, busy: loading === 'auth0' }}
+      >
+        {loading === 'auth0' ? (
+          <ActivityIndicator color={colors.white} />
+        ) : (
+          <Text style={styles.buttonText}>Continuar con Auth0</Text>
+        )}
+      </TouchableOpacity>
+      <Text style={styles.divider}>o con tu correo</Text>
       <TextInput
         style={styles.input}
         testID="login-email"
@@ -97,8 +120,8 @@ export default function LoginScreen({ onAuthenticated }: Props) {
         </TouchableOpacity>
       </View>
       {error ? <Text style={styles.error}>{error}</Text> : null}
-      <TouchableOpacity testID="login-submit" style={styles.button} onPress={handleSubmit} disabled={loading}>
-        {loading ? (
+      <TouchableOpacity testID="login-submit" style={styles.button} onPress={handleSubmit} disabled={loading !== null}>
+        {loading === 'password' ? (
           <ActivityIndicator color={colors.white} />
         ) : (
           <Text style={styles.buttonText}>{mode === 'login' ? 'Entrar' : 'Registrarme'}</Text>
@@ -149,6 +172,11 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 8,
     color: colors.text,
+  },
+  divider: {
+    textAlign: 'center',
+    color: colors.muted,
+    marginBottom: 12,
   },
   input: {
     borderWidth: 1,
