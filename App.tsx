@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Platform, SafeAreaView, StatusBar as RNStatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Platform, SafeAreaView, StatusBar as RNStatusBar, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as Crypto from 'expo-crypto';
 import * as auth from './src/auth';
@@ -10,7 +10,8 @@ import TaskItem from './src/TaskItem';
 import { DESCRIPTION_MAX, TITLE_MAX, sanitizeText } from './src/sanitize';
 import * as sync from './src/sync';
 import type { Task, TaskLocation, User } from './src/types';
-import { colors } from './src/theme';
+import { md3, spacing, typography } from './src/theme';
+import { Button, StatusMessage } from './src/ui';
 
 const SYNC_ERRORS: Record<string, string> = {
   NETWORK: 'Sin conexión con el servidor.',
@@ -184,7 +185,7 @@ export default function App() {
   if (restoringSession) {
     return (
       <SafeAreaView style={styles.centered}>
-        <ActivityIndicator size="large" color={colors.primary} />
+        <ActivityIndicator size="large" color={md3.primary} accessibilityLabel="Cargando sesión" />
       </SafeAreaView>
     );
   }
@@ -196,23 +197,37 @@ export default function App() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.headerRow}>
-        <Text style={styles.header}>Mis Tareas</Text>
-        <TouchableOpacity onPress={handleLogout}>
-          <Text style={styles.logout}>Cerrar sesión</Text>
-        </TouchableOpacity>
+        <Text style={styles.header} accessibilityRole="header">Mis Tareas</Text>
+        <Button variant="text" label="Cerrar sesión" hint="Cierra tu sesión en este dispositivo" onPress={handleLogout} />
       </View>
       <View style={styles.syncRow}>
-        <TouchableOpacity testID="sync-button" style={styles.syncButton} onPress={handleSync} disabled={!!networkBusy}>
-          {networkBusy === 'sync' ? <ActivityIndicator color={colors.primary} /> : <Text style={styles.syncText}>☁️ Sincronizar</Text>}
-        </TouchableOpacity>
-        <TouchableOpacity testID="import-button" style={styles.syncButton} onPress={handleImport} disabled={!!networkBusy}>
-          {networkBusy === 'import' ? <ActivityIndicator color={colors.primary} /> : <Text style={styles.syncText}>⬇️ Importar</Text>}
-        </TouchableOpacity>
-        <Text style={styles.pendingCount}>
+        <Button
+          testID="sync-button"
+          variant="outlined"
+          label="☁️ Sincronizar"
+          accessibilityLabel="Sincronizar tareas pendientes"
+          onPress={handleSync}
+          disabled={!!networkBusy}
+          busy={networkBusy === 'sync'}
+        />
+        <Button
+          testID="import-button"
+          variant="outlined"
+          label="⬇️ Importar"
+          accessibilityLabel="Importar tareas desde el servicio externo"
+          onPress={handleImport}
+          disabled={!!networkBusy}
+          busy={networkBusy === 'import'}
+        />
+        <Text style={styles.pendingCount} accessibilityLiveRegion="polite">
           {pendingLabel(tasks.filter((task) => task.syncStatus !== 'synced').length)}
         </Text>
       </View>
-      {networkError ? <Text testID="network-error" style={styles.networkError}>{networkError}</Text> : null}
+      {networkError ? (
+        <View style={styles.messageRow}>
+          <StatusMessage tone="error" testID="network-error">{networkError}</StatusMessage>
+        </View>
+      ) : null}
       <TaskForm
         key={editingTask?.id ?? 'new'}
         editingTask={editingTask}
@@ -242,12 +257,12 @@ const androidStatusBarInset = Platform.OS === 'android' ? RNStatusBar.currentHei
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: md3.background,
     paddingTop: androidStatusBarInset,
   },
   centered: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: md3.background,
     justifyContent: 'center',
     alignItems: 'center',
     paddingTop: androidStatusBarInset,
@@ -256,55 +271,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingTop: 16,
+    paddingLeft: spacing.lg,
+    paddingRight: spacing.sm,
+    paddingTop: spacing.sm,
   },
-  header: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: colors.primaryText,
-  },
-  logout: {
-    color: colors.danger,
-    fontWeight: '600',
-  },
+  header: { ...typography.headlineSmall, color: md3.onSurface, flexShrink: 1 },
   syncRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 16,
-    paddingTop: 12,
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.sm,
   },
-  syncButton: {
-    borderWidth: 1,
-    borderColor: colors.primary,
-    borderRadius: 8,
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    minWidth: 110,
-    alignItems: 'center',
-  },
-  syncText: {
-    color: colors.primary,
-    fontWeight: '600',
-  },
-  pendingCount: {
-    marginLeft: 'auto',
-    color: colors.muted,
-    fontSize: 13,
-  },
-  networkError: {
-    color: colors.danger,
-    paddingHorizontal: 16,
-    paddingTop: 8,
-  },
-  list: {
-    paddingBottom: 24,
-  },
-  empty: {
-    textAlign: 'center',
-    marginTop: 32,
-    color: colors.muted,
-    fontSize: 15,
-  },
+  pendingCount: { ...typography.labelMedium, marginLeft: 'auto', color: md3.onSurfaceVariant },
+  messageRow: { paddingHorizontal: spacing.lg },
+  list: { paddingBottom: spacing.xl },
+  empty: { ...typography.bodyLarge, textAlign: 'center', marginTop: spacing.xxl, color: md3.onSurfaceVariant },
 });

@@ -1,5 +1,5 @@
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { colors } from './theme';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { TOUCH_TARGET, elevation, md3, shape, spacing, typography } from './theme';
 import type { Task, TaskLocation, TaskLocationStatus } from './types';
 
 interface Props {
@@ -26,25 +26,40 @@ export default function TaskItem({ task, onEdit, onDelete }: Props) {
   const coords = task.location ? formatLocation(task.location) : null;
   return (
     <View testID={`task-item-${task.id}`} style={styles.card}>
-      {task.photoUri && <Image source={{ uri: task.photoUri }} style={styles.thumbnail} />}
+      {task.photoUri && (
+        <Image source={{ uri: task.photoUri }} style={styles.thumbnail} accessibilityLabel={`Foto de la tarea ${task.title}`} />
+      )}
       <View style={styles.textContainer}>
-        <Text style={styles.title}>{task.title}</Text>
+        <Text style={styles.title} accessibilityRole="header">{task.title}</Text>
         {task.description ? <Text style={styles.description}>{task.description}</Text> : null}
         {task.location && (
-          <Text testID="task-location" style={styles.locationBadge}>{LOCATION_BADGE[task.location.status]}</Text>
+          <Text testID="task-location" style={styles.meta}>{LOCATION_BADGE[task.location.status]}</Text>
         )}
-        {coords && <Text style={styles.locationBadge}>{coords}</Text>}
-        <Text testID="task-sync-status" style={styles.locationBadge}>
+        {coords && <Text style={styles.meta}>{coords}</Text>}
+        <Text testID="task-sync-status" style={styles.meta}>
           {task.syncStatus === 'synced' ? '☁️ sincronizada' : '⏳ pendiente de sincronizar'}
         </Text>
       </View>
       <View style={styles.actions}>
-        <TouchableOpacity onPress={() => onEdit(task)} style={styles.iconButton}>
-          <Text>✏️</Text>
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => onDelete(task.id)} style={styles.iconButton}>
-          <Text>🗑️</Text>
-        </TouchableOpacity>
+        <Pressable
+          onPress={() => onEdit(task)}
+          style={styles.iconButton}
+          accessibilityRole="button"
+          accessibilityLabel={`Editar tarea ${task.title}`}
+          android_ripple={{ color: md3.outlineVariant, borderless: true }}
+        >
+          <Text style={styles.icon}>✏️</Text>
+        </Pressable>
+        <Pressable
+          onPress={() => onDelete(task.id)}
+          style={styles.iconButton}
+          accessibilityRole="button"
+          accessibilityLabel={`Eliminar tarea ${task.title}`}
+          accessibilityHint="Pide confirmación antes de eliminar"
+          android_ripple={{ color: md3.outlineVariant, borderless: true }}
+        >
+          <Text style={styles.icon}>🗑️</Text>
+        </Pressable>
       </View>
     </View>
   );
@@ -52,46 +67,34 @@ export default function TaskItem({ task, onEdit, onDelete }: Props) {
 
 const styles = StyleSheet.create({
   card: {
+    ...elevation.level1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 10,
-    padding: 14,
-    marginHorizontal: 16,
-    marginVertical: 6,
+    borderRadius: shape.medium,
+    padding: spacing.lg,
+    marginHorizontal: spacing.lg,
+    marginVertical: spacing.sm - 2,
   },
   thumbnail: {
-    width: 48,
-    height: 48,
-    borderRadius: 8,
-    marginRight: 12,
+    width: 56,
+    height: 56,
+    borderRadius: shape.small,
+    marginRight: spacing.md,
   },
   textContainer: {
     flex: 1,
-    marginRight: 8,
+    marginRight: spacing.sm,
   },
-  title: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: colors.text,
-  },
-  description: {
-    fontSize: 14,
-    color: colors.muted,
-    marginTop: 4,
-  },
-  locationBadge: {
-    fontSize: 12,
-    color: colors.muted,
-    marginTop: 4,
-  },
-  actions: {
-    flexDirection: 'row',
-    gap: 12,
-  },
+  title: { ...typography.titleMedium, color: md3.onSurface },
+  description: { ...typography.bodyMedium, color: md3.onSurfaceVariant, marginTop: spacing.xs },
+  meta: { ...typography.bodySmall, color: md3.onSurfaceVariant, marginTop: spacing.xs },
+  actions: { flexDirection: 'row' },
   iconButton: {
-    padding: 6,
+    width: TOUCH_TARGET,
+    height: TOUCH_TARGET,
+    borderRadius: shape.full,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
+  icon: { fontSize: 20 },
 });

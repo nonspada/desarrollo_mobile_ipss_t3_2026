@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, StyleSheet, View } from 'react-native';
 import { captureLocation } from './location';
-import { colors } from './theme';
+import { TOUCH_TARGET, md3, shape, spacing } from './theme';
+import { Button, TextField } from './ui';
 import { showPermissionAlert } from './permissions';
 import { capturePhoto, type PhotoSource } from './photos';
 import type { Task, TaskLocation } from './types';
@@ -63,16 +64,17 @@ export default function TaskForm({ editingTask, ownerId, onCreate, onUpdate, onC
 
   return (
     <View style={styles.form}>
-      <TextInput
-        style={styles.input}
+      <TextField
+        label="Título"
         testID="task-title"
         placeholder="Título"
         maxLength={120}
         value={title}
         onChangeText={setTitle}
+        helper="Obligatorio, hasta 120 caracteres."
       />
-      <TextInput
-        style={[styles.input, styles.multiline]}
+      <TextField
+        label="Descripción"
         testID="task-description"
         placeholder="Descripción"
         maxLength={1000}
@@ -82,37 +84,41 @@ export default function TaskForm({ editingTask, ownerId, onCreate, onUpdate, onC
       />
       <View style={styles.photoRow}>
         {takingPhoto ? (
-          <ActivityIndicator color={colors.primary} />
+          <ActivityIndicator color={md3.primary} accessibilityLabel="Abriendo cámara o galería" />
         ) : (
           <>
-            <TouchableOpacity testID="take-photo" style={styles.photoButton} onPress={() => handlePhoto('camera')} disabled={busy}>
-              <Text style={styles.photoButtonText}>{photoUri ? '📷 Cambiar' : '📷 Cámara'}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity testID="pick-photo" style={styles.photoButton} onPress={() => handlePhoto('gallery')} disabled={busy}>
-              <Text style={styles.photoButtonText}>🖼️ Galería</Text>
-            </TouchableOpacity>
+            <Button
+              testID="take-photo"
+              variant="tonal"
+              label={photoUri ? '📷 Cambiar' : '📷 Cámara'}
+              accessibilityLabel={photoUri ? 'Cambiar foto con la cámara' : 'Tomar foto con la cámara'}
+              onPress={() => handlePhoto('camera')}
+              disabled={busy}
+            />
+            <Button
+              testID="pick-photo"
+              variant="tonal"
+              label="🖼️ Galería"
+              accessibilityLabel="Elegir foto de la galería"
+              onPress={() => handlePhoto('gallery')}
+              disabled={busy}
+            />
           </>
         )}
-        {photoUri && <Image testID="photo-preview" source={{ uri: photoUri }} style={styles.preview} />}
+        {photoUri && (
+          <Image testID="photo-preview" source={{ uri: photoUri }} style={styles.preview} accessibilityLabel="Vista previa de la foto adjunta" />
+        )}
       </View>
       <View style={styles.actions}>
-        {editingTask && (
-          <TouchableOpacity style={[styles.button, styles.cancelButton]} onPress={handleCancel}>
-            <Text style={styles.buttonText}>Cancelar</Text>
-          </TouchableOpacity>
-        )}
-        <TouchableOpacity
+        {editingTask && <Button variant="outlined" label="Cancelar" hint="Descarta los cambios de la tarea" onPress={handleCancel} />}
+        <Button
           testID="task-submit"
-          style={[styles.button, submitting && styles.buttonDisabled]}
+          label={editingTask ? 'Guardar cambios' : 'Agregar tarea'}
+          hint={editingTask ? undefined : 'Guarda la tarea con tu ubicación actual si das permiso'}
           onPress={handleSubmit}
-          disabled={busy}
-        >
-          {submitting ? (
-            <ActivityIndicator color={colors.white} />
-          ) : (
-            <Text style={styles.buttonText}>{editingTask ? 'Guardar cambios' : 'Agregar tarea'}</Text>
-          )}
-        </TouchableOpacity>
+          disabled={busy || !title.trim()}
+          busy={submitting}
+        />
       </View>
     </View>
   );
@@ -120,68 +126,26 @@ export default function TaskForm({ editingTask, ownerId, onCreate, onUpdate, onC
 
 const styles = StyleSheet.create({
   form: {
-    padding: 16,
+    padding: spacing.lg,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    marginBottom: 8,
-    fontSize: 16,
-    backgroundColor: colors.surface,
-    color: colors.text,
-  },
-  multiline: {
-    minHeight: 60,
-    textAlignVertical: 'top',
+    borderBottomColor: md3.outlineVariant,
   },
   photoRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    gap: 12,
-    marginBottom: 8,
-  },
-  photoButton: {
-    borderWidth: 1,
-    borderColor: colors.primary,
-    borderRadius: 8,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-  },
-  photoButtonText: {
-    color: colors.primary,
-    fontWeight: '600',
+    gap: spacing.sm,
+    marginBottom: spacing.md,
   },
   preview: {
-    width: 40,
-    height: 40,
-    borderRadius: 6,
+    width: TOUCH_TARGET,
+    height: TOUCH_TARGET,
+    borderRadius: shape.small,
   },
   actions: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'flex-end',
-    gap: 8,
-  },
-  button: {
-    backgroundColor: colors.primary,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderRadius: 8,
-    minWidth: 100,
-    alignItems: 'center',
-  },
-  buttonDisabled: {
-    opacity: 0.6,
-  },
-  cancelButton: {
-    backgroundColor: colors.muted,
-  },
-  buttonText: {
-    color: colors.white,
-    fontWeight: '600',
+    gap: spacing.sm,
   },
 });

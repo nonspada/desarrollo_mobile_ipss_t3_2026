@@ -1,16 +1,8 @@
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as auth from './auth';
-import { colors } from './theme';
+import { elevation, md3, shape, spacing, typography } from './theme';
+import { Button, StatusMessage, TextField } from './ui';
 import type { User } from './types';
 
 interface Props {
@@ -65,174 +57,107 @@ export default function LoginScreen({ onAuthenticated }: Props) {
     setError(null);
   };
 
+  const busy = loading !== null;
+
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <View style={styles.badge}>
-        <Text style={styles.badgeMark}>✓</Text>
-      </View>
-      <Text style={styles.appTitle}>MyToDos</Text>
-      <Text style={styles.title}>{mode === 'login' ? 'Iniciar sesión' : 'Crear cuenta'}</Text>
-      <TouchableOpacity
-        testID="login-auth0"
-        style={styles.button}
-        onPress={() => run('auth0', auth.loginWithAuth0)}
-        disabled={loading !== null}
-        accessibilityRole="button"
-        accessibilityLabel="Continuar con Auth0"
-        accessibilityHint="Abre el inicio de sesión seguro de Auth0 en el navegador"
-        accessibilityState={{ disabled: loading !== null, busy: loading === 'auth0' }}
-      >
-        {loading === 'auth0' ? (
-          <ActivityIndicator color={colors.white} />
-        ) : (
-          <Text style={styles.buttonText}>Continuar con Auth0</Text>
-        )}
-      </TouchableOpacity>
-      <Text style={styles.divider}>o con tu correo</Text>
-      <TextInput
-        style={styles.input}
-        testID="login-email"
-        placeholder="Correo electrónico"
-        keyboardType="email-address"
-        autoComplete="email"
-        autoCapitalize="none"
-        autoCorrect={false}
-        value={username}
-        onChangeText={setUsername}
-      />
-      <View style={styles.passwordRow}>
-        <TextInput
-          style={styles.passwordInput}
-          testID="login-password"
-          placeholder="Contraseña"
-          secureTextEntry={!showPassword}
-          value={password}
-          onChangeText={setPassword}
-        />
-        <TouchableOpacity
-          style={styles.passwordToggle}
-          onPress={() => setShowPassword((current) => !current)}
-        >
-          <Text style={styles.passwordToggleText}>{showPassword ? 'Ocultar' : 'Mostrar'}</Text>
-        </TouchableOpacity>
-      </View>
-      {error ? <Text style={styles.error}>{error}</Text> : null}
-      <TouchableOpacity testID="login-submit" style={styles.button} onPress={handleSubmit} disabled={loading !== null}>
-        {loading === 'password' ? (
-          <ActivityIndicator color={colors.white} />
-        ) : (
-          <Text style={styles.buttonText}>{mode === 'login' ? 'Entrar' : 'Registrarme'}</Text>
-        )}
-      </TouchableOpacity>
-      <TouchableOpacity onPress={toggleMode}>
-        <Text style={styles.switchText}>
-          {mode === 'login' ? '¿No tienes cuenta? Regístrate' : '¿Ya tienes cuenta? Inicia sesión'}
-        </Text>
-      </TouchableOpacity>
+    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+        <View style={styles.badge} importantForAccessibility="no-hide-descendants">
+          <Text style={styles.badgeMark}>✓</Text>
+        </View>
+        <Text style={styles.appTitle} accessibilityRole="header">MyToDos</Text>
+        <View style={styles.card}>
+          <Text style={styles.title} accessibilityRole="header">
+            {mode === 'login' ? 'Iniciar sesión' : 'Crear cuenta'}
+          </Text>
+          <Button
+            testID="login-auth0"
+            label="Continuar con Auth0"
+            hint="Abre el inicio de sesión seguro de Auth0 en el navegador"
+            onPress={() => run('auth0', auth.loginWithAuth0)}
+            disabled={busy}
+            busy={loading === 'auth0'}
+          />
+          <Text style={styles.divider}>o con tu correo</Text>
+          <TextField
+            label="Correo electrónico"
+            testID="login-email"
+            placeholder="Correo electrónico"
+            keyboardType="email-address"
+            autoComplete="email"
+            autoCapitalize="none"
+            autoCorrect={false}
+            value={username}
+            onChangeText={setUsername}
+          />
+          <TextField
+            label="Contraseña"
+            testID="login-password"
+            placeholder="Contraseña"
+            secureTextEntry={!showPassword}
+            value={password}
+            onChangeText={setPassword}
+            helper={mode === 'register' ? 'Mínimo 8 caracteres.' : undefined}
+          />
+          <Button
+            variant="text"
+            label={showPassword ? 'Ocultar' : 'Mostrar'}
+            accessibilityLabel={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+            onPress={() => setShowPassword((current) => !current)}
+            style={styles.toggle}
+          />
+          {error ? <StatusMessage tone="error" testID="login-error">{error}</StatusMessage> : null}
+          <Button
+            testID="login-submit"
+            variant="tonal"
+            label={mode === 'login' ? 'Entrar' : 'Registrarme'}
+            onPress={handleSubmit}
+            disabled={busy || !username.trim() || !password}
+            busy={loading === 'password'}
+          />
+          <Button
+            variant="text"
+            label={mode === 'login' ? '¿No tienes cuenta? Regístrate' : '¿Ya tienes cuenta? Inicia sesión'}
+            onPress={toggleMode}
+            style={styles.switch}
+          />
+        </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1, backgroundColor: md3.background },
   container: {
-    flex: 1,
+    flexGrow: 1,
     justifyContent: 'center',
-    paddingHorizontal: 24,
-    backgroundColor: colors.background,
+    padding: spacing.xl,
   },
   badge: {
     alignSelf: 'center',
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: colors.accent,
+    width: 56,
+    height: 56,
+    borderRadius: shape.large,
+    backgroundColor: md3.primaryContainer,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 8,
+    marginBottom: spacing.sm,
   },
-  badgeMark: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: colors.white,
+  badgeMark: { fontSize: 26, fontWeight: '700', color: md3.onPrimaryContainer },
+  appTitle: { ...typography.headlineSmall, textAlign: 'center', color: md3.onSurface, marginBottom: spacing.lg },
+  card: {
+    ...elevation.level1,
+    borderRadius: shape.extraLarge,
+    padding: spacing.xl,
   },
-  appTitle: {
-    fontSize: 30,
-    fontWeight: '800',
-    letterSpacing: 0.5,
-    textAlign: 'center',
-    color: colors.primaryText,
-    marginBottom: 20,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: '700',
-    textAlign: 'center',
-    marginBottom: 8,
-    color: colors.text,
-  },
+  title: { ...typography.titleLarge, textAlign: 'center', color: md3.onSurface, marginBottom: spacing.lg },
   divider: {
+    ...typography.bodyMedium,
     textAlign: 'center',
-    color: colors.muted,
-    marginBottom: 12,
+    color: md3.onSurfaceVariant,
+    marginVertical: spacing.lg,
   },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    marginBottom: 12,
-    fontSize: 16,
-    backgroundColor: colors.surface,
-    color: colors.text,
-  },
-  passwordRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 10,
-    marginBottom: 12,
-    backgroundColor: colors.surface,
-  },
-  passwordInput: {
-    flex: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 16,
-    color: colors.text,
-  },
-  passwordToggle: {
-    paddingHorizontal: 12,
-  },
-  passwordToggleText: {
-    color: colors.primary,
-    fontWeight: '600',
-    fontSize: 13,
-  },
-  error: {
-    color: colors.danger,
-    marginBottom: 12,
-    textAlign: 'center',
-    fontWeight: '600',
-  },
-  button: {
-    backgroundColor: colors.primary,
-    paddingVertical: 12,
-    borderRadius: 10,
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  buttonText: {
-    color: colors.white,
-    fontWeight: '600',
-    fontSize: 16,
-  },
-  switchText: {
-    textAlign: 'center',
-    color: colors.primary,
-  },
+  toggle: { alignSelf: 'flex-end', marginTop: -spacing.sm, marginBottom: spacing.sm },
+  switch: { marginTop: spacing.sm },
 });
