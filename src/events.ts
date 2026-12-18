@@ -151,7 +151,7 @@ export const listEvents = (token: string) =>
 export const getEvent = (id: string, token: string) =>
   call(async () => single(await requestJson<EventRow[]>(eventsUrl(`${byId(id)}&select=*`), { headers: headers(token) })));
 
-export const createEvent = (input: EventInput, token: string) => {
+export const createEvent = async (input: EventInput, token: string) => {
   const body = validated(input);
   return call(async () =>
     single(
@@ -164,7 +164,7 @@ export const createEvent = (input: EventInput, token: string) => {
   );
 };
 
-export const updateEvent = (id: string, input: EventInput, token: string) => {
+export const updateEvent = async (id: string, input: EventInput, token: string) => {
   const body = validated(input);
   return call(async () =>
     single(

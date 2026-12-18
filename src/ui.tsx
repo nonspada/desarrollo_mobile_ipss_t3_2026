@@ -113,6 +113,7 @@ export function StatusMessage({ tone, children, testID }: { tone: MessageTone; c
   return (
     <View
       testID={testID}
+      accessible
       style={[styles.message, { backgroundColor: palette.bg }]}
       accessibilityLiveRegion={tone === 'error' ? 'assertive' : 'polite'}
       accessibilityRole={tone === 'error' ? 'alert' : 'text'}
