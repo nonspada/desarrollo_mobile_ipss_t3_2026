@@ -11,7 +11,8 @@ import { DESCRIPTION_MAX, TITLE_MAX, sanitizeText } from './src/sanitize';
 import * as sync from './src/sync';
 import type { Task, TaskLocation, User } from './src/types';
 import { md3, spacing, typography } from './src/theme';
-import { Button, StatusMessage } from './src/ui';
+import { Button, SegmentedButtons, StatusMessage } from './src/ui';
+import EventsScreen from './src/EventsScreen';
 
 const SYNC_ERRORS: Record<string, string> = {
   NETWORK: 'Sin conexión con el servidor.',
@@ -32,6 +33,7 @@ export default function App() {
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [networkBusy, setNetworkBusy] = useState<'sync' | 'import' | null>(null);
   const [networkError, setNetworkError] = useState<string | null>(null);
+  const [tab, setTab] = useState<'tasks' | 'events'>('tasks');
 
   useEffect(() => {
     (async () => {
@@ -67,6 +69,7 @@ export default function App() {
       setCurrentUser(null);
       setTasks([]);
       setEditingTask(null);
+      setTab('tasks');
     }
   };
 
@@ -197,56 +200,73 @@ export default function App() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.headerRow}>
-        <Text style={styles.header} accessibilityRole="header">Mis Tareas</Text>
+        <Text style={styles.header} accessibilityRole="header">{tab === 'tasks' ? 'Mis Tareas' : 'Mis Eventos'}</Text>
         <Button variant="text" label="Cerrar sesión" hint="Cierra tu sesión en este dispositivo" onPress={handleLogout} />
       </View>
-      <View style={styles.syncRow}>
-        <Button
-          testID="sync-button"
-          variant="outlined"
-          label="☁️ Sincronizar"
-          accessibilityLabel="Sincronizar tareas pendientes"
-          onPress={handleSync}
-          disabled={!!networkBusy}
-          busy={networkBusy === 'sync'}
+      <View style={styles.tabs}>
+        <SegmentedButtons
+          testIDPrefix="tab"
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: 'tasks', label: 'Tareas' },
+            { value: 'events', label: 'Eventos' },
+          ]}
         />
-        <Button
-          testID="import-button"
-          variant="outlined"
-          label="⬇️ Importar"
-          accessibilityLabel="Importar tareas desde el servicio externo"
-          onPress={handleImport}
-          disabled={!!networkBusy}
-          busy={networkBusy === 'import'}
-        />
-        <Text style={styles.pendingCount} accessibilityLiveRegion="polite">
-          {pendingLabel(tasks.filter((task) => task.syncStatus !== 'synced').length)}
-        </Text>
       </View>
-      {networkError ? (
-        <View style={styles.messageRow}>
-          <StatusMessage tone="error" testID="network-error">{networkError}</StatusMessage>
-        </View>
-      ) : null}
-      <TaskForm
-        key={editingTask?.id ?? 'new'}
-        editingTask={editingTask}
-        ownerId={currentUser.id}
-        onCreate={handleCreate}
-        onUpdate={handleUpdate}
-        onCancelEdit={() => setEditingTask(null)}
-      />
-      <FlatList
-        data={tasks}
-        keyExtractor={(task) => task.id}
-        contentContainerStyle={styles.list}
-        ListEmptyComponent={
-          <Text style={styles.empty}>No hay tareas pendientes. ¡Agrega una!</Text>
-        }
-        renderItem={({ item }) => (
-          <TaskItem task={item} onEdit={setEditingTask} onDelete={handleDelete} />
-        )}
-      />
+      {tab === 'events' ? (
+        <EventsScreen getToken={requireToken} />
+      ) : (
+        <>
+          <View style={styles.syncRow}>
+            <Button
+              testID="sync-button"
+              variant="outlined"
+              label="☁️ Sincronizar"
+              accessibilityLabel="Sincronizar tareas pendientes"
+              onPress={handleSync}
+              disabled={!!networkBusy}
+              busy={networkBusy === 'sync'}
+            />
+            <Button
+              testID="import-button"
+              variant="outlined"
+              label="⬇️ Importar"
+              accessibilityLabel="Importar tareas desde el servicio externo"
+              onPress={handleImport}
+              disabled={!!networkBusy}
+              busy={networkBusy === 'import'}
+            />
+            <Text style={styles.pendingCount} accessibilityLiveRegion="polite">
+              {pendingLabel(tasks.filter((task) => task.syncStatus !== 'synced').length)}
+            </Text>
+          </View>
+          {networkError ? (
+            <View style={styles.messageRow}>
+              <StatusMessage tone="error" testID="network-error">{networkError}</StatusMessage>
+            </View>
+          ) : null}
+          <TaskForm
+            key={editingTask?.id ?? 'new'}
+            editingTask={editingTask}
+            ownerId={currentUser.id}
+            onCreate={handleCreate}
+            onUpdate={handleUpdate}
+            onCancelEdit={() => setEditingTask(null)}
+          />
+          <FlatList
+            data={tasks}
+            keyExtractor={(task) => task.id}
+            contentContainerStyle={styles.list}
+            ListEmptyComponent={
+              <Text style={styles.empty}>No hay tareas pendientes. ¡Agrega una!</Text>
+            }
+            renderItem={({ item }) => (
+              <TaskItem task={item} onEdit={setEditingTask} onDelete={handleDelete} />
+            )}
+          />
+        </>
+      )}
       <StatusBar style="auto" />
     </SafeAreaView>
   );
@@ -276,6 +296,7 @@ const styles = StyleSheet.create({
     paddingTop: spacing.sm,
   },
   header: { ...typography.headlineSmall, color: md3.onSurface, flexShrink: 1 },
+  tabs: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
   syncRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',

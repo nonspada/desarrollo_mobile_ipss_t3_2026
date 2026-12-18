@@ -28,3 +28,32 @@ export interface Task {
   /** "<host>:<remote id>" for tasks imported from an external API; used to skip duplicates. */
   externalId?: string;
 }
+
+export type EventStatus = 'scheduled' | 'completed' | 'cancelled';
+
+/** Remote-only entity (Supabase `events`), not stored on the device. */
+export interface EventItem {
+  id: string;
+  ownerId: string;
+  title: string;
+  description: string;
+  eventDate: string; // ISO 8601
+  location: string;
+  latitude: number | null;
+  longitude: number | null;
+  imageUrl: string | null;
+  status: EventStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface EventInput {
+  title: string;
+  description: string;
+  eventDate: string; // ISO 8601
+  location: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  imageUrl?: string | null;
+  status: EventStatus;
+}
