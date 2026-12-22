@@ -102,6 +102,8 @@ que las ramas de la matriz de `5_MVP.md` queden cubiertas explícitamente.
 | CRUD de eventos (`events.ts`, `events_schema.sql`) con lista, detalle, formulario y pestañas | ✅ | `cc7024c` |
 | Tests: servicio de eventos, pantallas, Auth0 y accesibilidad | ✅ | `2d1fd01` |
 | Documentación: `EXAMEN_SETUP.md`, `EVENTS_API.md`, README, auditoría | ✅ | `docs(examen)` |
+| Expo Web: `react-native-web`, `secureStore.ts` (SecureStore/`sessionStorage`), `webAlert.ts`, foto y permisos sin APIs nativas, columna de 720 px | ✅ | `a65a265`, `621845a`, `c57db0d` |
+| Evidencia: sección "Evidencia Examen" en README y carpeta `docs/screenshots/examen/` | ⏳ Capturas pendientes (manuales) | `docs(examen)` |
 | Pentest en vivo de `events` con tokens Auth0 (P17, P18) | ⏳ Pendiente (requiere configurar Auth0 + Third-Party Auth) | — |
 
 **Decisiones:**
@@ -111,5 +113,6 @@ que las ramas de la matriz de `5_MVP.md` queden cubiertas explícitamente.
 - MD3 con tokens propios, sin `react-native-paper`: evita dependencias nativas extra y un rediseño completo.
 - Fecha del evento escrita como texto validado, sin `@react-native-community/datetimepicker`, para no sumar otra dependencia nativa.
 - Pestañas Tareas/Eventos con estado en `App.tsx`; se mantiene la decisión de no usar librería de navegación.
+- Expo Web con alternativas en vez de ramas por plataforma en cada pantalla: `secureStore.ts` usa `sessionStorage` (el navegador no tiene keystore; se acepta como riesgo 10) y `webAlert.ts` reemplaza `Alert.alert`, que en `react-native-web` no hace nada y se saltaba las confirmaciones de borrado. El AES-GCM de `expo-crypto` funciona en web sin cambios.
 
-**Verificación:** `yarn tsc --noEmit` ✅ · `yarn expo export --platform android` ✅ · `yarn jest` 116/116 ✅ (11 suites).
+**Verificación:** `yarn tsc --noEmit` ✅ · `yarn expo export --platform android` ✅ · `yarn expo export --platform web` ✅ (login renderizado en Chromium headless a 1440 y 375 px) · `yarn jest` 122/122 ✅ (12 suites).

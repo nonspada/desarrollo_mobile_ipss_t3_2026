@@ -28,8 +28,9 @@ Mobile To-Do app (MyToDos), multi-user, with camera/GPS peripherals, Supabase ba
 ## Structure (flat, no nested folders)
 - `App.tsx` — session gate, task list, sync/import. No navigation library (2 screens; decided).
 - `src/` — `types`, `config` (env), `api` (HTTPS-only fetch), `auth` (session adapter: Supabase or
-  Auth0), `auth0` (PKCE login/refresh/revoke), `crypto` (AES-GCM per-user key), `storage` (encrypted
-  AsyncStorage), `sync` (push/import), `events` (remote Events CRUD), `sanitize`, `permissions`,
+  Auth0), `auth0` (PKCE login/refresh/revoke), `crypto` (AES-GCM per-user key), `secureStore`
+  (SecureStore; sessionStorage on web), `webAlert` (Alert → window.confirm on web), `storage`
+  (encrypted AsyncStorage), `sync` (push/import), `events` (remote Events CRUD), `sanitize`, `permissions`,
   `photos`, `location`, `theme` (MD3 tokens), `ui` (shared accessible MD3 components) and the screens.
 - `__tests__/` Jest suites · `test-utils/` deterministic native mocks · `e2e/` Appium specs ·
   `supabase/schema.sql` table + RLS.
@@ -44,6 +45,8 @@ Mobile To-Do app (MyToDos), multi-user, with camera/GPS peripherals, Supabase ba
   Supabase trusts Auth0 JWTs through Third-Party Auth; RLS uses `auth.jwt()->>'sub'`, never `auth.uid()`.
 - MD3 via own tokens in `src/theme.ts` + `src/ui.tsx` (no `react-native-paper`). Interactive elements
   must be ≥48dp with Spanish `accessibilityLabel`/role/state; announce errors with live regions.
+- Expo Web is supported (`yarn web`): native-only APIs go through fallbacks (`secureStore`, `webAlert`,
+  `Platform.OS === 'web'` in `photos`/`permissions`); never import SecureStore or expo-file-system directly elsewhere.
 
 ## Peripherals, permissions and security
 - Request camera/gallery/location **just in time**, never on app start. Declare them in `app.json`.
@@ -64,6 +67,7 @@ Mobile To-Do app (MyToDos), multi-user, with camera/GPS peripherals, Supabase ba
 yarn tsc --noEmit
 yarn jest
 yarn expo export --platform android --output-dir /tmp/check && rm -rf /tmp/check
+yarn expo export --platform web --output-dir /tmp/web && rm -rf /tmp/web
 ```
 Then update `docs/6_CIERRE.md`.
 

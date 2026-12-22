@@ -16,7 +16,7 @@
 | Permisos | Cámara y ubicación | Se agrega galería; micrófono y overlay bloqueados; `allowBackup=false` |
 | Dependencias | Sin auditar | 41 → 30 avisos; los que quedan son de herramientas de build/test (ver §2) |
 
-**Examen (rama `EXAMEN`, 2026-12-17):** se agrega Auth0 (OIDC, Authorization Code + PKCE) junto a Supabase Auth y un CRUD remoto de eventos. Supabase verifica los JWT de Auth0 con **Third-Party Auth** (JWKS del tenant) y RLS compara `owner_id` con `auth.jwt()->>'sub'`. No hay ninguna política abierta de desarrollo: `anon` no tiene permisos sobre `events` ni sobre `tasks`. Ver P14–P18 y los riesgos 7–9.
+**Examen (rama `EXAMEN`, 2026-12-17):** se agrega Auth0 (OIDC, Authorization Code + PKCE) junto a Supabase Auth y un CRUD remoto de eventos. Supabase verifica los JWT de Auth0 con **Third-Party Auth** (JWKS del tenant) y RLS compara `owner_id` con `auth.jwt()->>'sub'`. No hay ninguna política abierta de desarrollo: `anon` no tiene permisos sobre `events` ni sobre `tasks`. Ver P14–P18 y los riesgos 7–9. La app también corre en **Expo Web**; allí la sesión y la clave AES quedan en `sessionStorage` (riesgo 10).
 
 ## 2. Auditoría de dependencias (`yarn npm audit --all --recursive`)
 
@@ -101,7 +101,7 @@ Las tareas en JSON plano de EV2 se leen una vez y se vuelven a cifrar en el sigu
 | P17 | Leer, editar o borrar eventos de otro usuario; asignarse un `owner_id` ajeno | Políticas `events_*_own` con `auth.jwt()->>'sub'`, `owner_id` congelado por trigger, cliente sin `owner_id` (`events.test.ts`); ids codificados contra inyección de filtros | ⏳ Unitarias ✅; **pendiente** de ejecutar contra el proyecto real como P4 (requiere tenant Auth0 + Third-Party Auth) |
 | P18 | Saturar `events` (registro abierto) o enviar datos fuera de rango | CHECK de largo, estado, coordenadas e `image_url` HTTPS + trigger `events_quota` (200 por usuario) en `events_schema.sql`; el cliente valida antes de enviar | ⏳ Unitarias ✅; **pendiente** de ejecutar en vivo como P13 |
 
-Ejecutar: `yarn jest` (116 tests).
+Ejecutar: `yarn jest` (122 tests, 12 suites).
 
 ## 7. Riesgos residuales y recomendaciones
 
@@ -114,3 +114,4 @@ Ejecutar: `yarn jest` (116 tests).
 7. **ID token sin verificar la firma en el cliente:** se usa solo para mostrar el email o nombre. Llega directo del endpoint `/oauth/token` por TLS (flujo con código), y la autorización real depende del access token, que Supabase sí verifica. *Mejora:* validar `iss`, `aud` y `exp` del ID token si se usa para algo más.
 8. **Sin cascada al borrar usuarios:** `auth0_migration.sql` quita la FK `tasks.owner_id → auth.users` (los usuarios de Auth0 no existen en esa tabla). Borrar un usuario de Supabase ya no borra sus tareas. *Mitigación:* limpiarlas manualmente o con una función programada.
 9. **Callback `exp://` en Expo Go:** la URL depende de la IP de la red y se registra en Auth0 solo para desarrollo. En producción se usa el esquema propio `mytodos://auth` (PKCE mitiga el secuestro del esquema; *App Links / Universal Links* lo eliminan).
+10. **Expo Web sin keystore:** el navegador no tiene Keychain/Keystore, así que `src/secureStore.ts` guarda tokens y la clave AES en `sessionStorage` (por pestaña, se borra al cerrarla). Un XSS en el mismo origen podría leerlos, y el cifrado local en web protege menos que en el móvil. *Mitigación:* sin HTML de terceros ni `dangerouslySetInnerHTML`, React escapa el texto, CSP estricta al publicar y el origen exacto registrado en Auth0 (*Allowed Web Origins*). *Mejora:* patrón BFF (tokens en cookie `HttpOnly`) si la versión web pasa a producción.

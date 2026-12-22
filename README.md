@@ -10,7 +10,8 @@
 ![Supabase](https://img.shields.io/badge/Supabase-Auth_%2B_REST-3FCF8E?logo=supabase&logoColor=white)
 ![Auth0](https://img.shields.io/badge/Auth0-OIDC_%2B_PKCE-EB5424?logo=auth0&logoColor=white)
 ![Material Design 3](https://img.shields.io/badge/Material_Design-3-757575?logo=materialdesign&logoColor=white)
-![Jest 116 tests](https://img.shields.io/badge/Jest-116_tests-C21325?logo=jest&logoColor=white)
+![Expo Web](https://img.shields.io/badge/Expo_Web-responsive-4630EB?logo=googlechrome&logoColor=white)
+![Jest 122 tests](https://img.shields.io/badge/Jest-122_tests-C21325?logo=jest&logoColor=white)
 ![Pentest 13/13](https://img.shields.io/badge/Pentest-13%2F13-0F766E)
 
 <img src="docs/screenshots/01-login.png" width="200" />&nbsp;&nbsp;
@@ -27,7 +28,7 @@
 
 ## Contenido
 
-[Funcionalidades](#funcionalidades) · [Demostración](#demostración) · [Arquitectura](#arquitectura) · [Puesta en marcha](#puesta-en-marcha) · [Seguridad](#seguridad) · [Calidad y pruebas](#calidad-y-pruebas) · [Estructura](#estructura) · [Documentación](#documentación) · [Desarrollo asistido por IA](#desarrollo-asistido-por-ia) · [Limitaciones](#limitaciones)
+[Funcionalidades](#funcionalidades) · [Demostración](#demostración) · [Evidencia Examen](#evidencia-examen) · [Arquitectura](#arquitectura) · [Puesta en marcha](#puesta-en-marcha) · [Seguridad](#seguridad) · [Calidad y pruebas](#calidad-y-pruebas) · [Estructura](#estructura) · [Documentación](#documentación) · [Desarrollo asistido por IA](#desarrollo-asistido-por-ia) · [Limitaciones](#limitaciones)
 
 ---
 
@@ -38,6 +39,7 @@
 | 🔑 | **Auth0 (OIDC)** | "Continuar con Auth0": Universal Login con Authorization Code + PKCE. Tokens en SecureStore, refresco con rotación, cancelación y errores manejados. Cerrar sesión revoca el token y la sesión SSO. |
 | 🔐 | **Cuenta con correo** | Registro e inicio de sesión con email en Supabase Auth (se mantiene junto a Auth0). La sesión se renueva sola; si no se puede renovar, se cierra. |
 | 📅 | **Eventos (CRUD remoto)** | Lista con pull-to-refresh, detalle, formulario validado para crear y editar, y eliminación con confirmación, todo contra Supabase. Estados de carga, vacío y error de red. |
+| 🌐 | **Móvil + Expo Web** | La misma app corre en Expo Go / emulador y en el navegador (`yarn web`), con columna centrada de 720 px en pantallas anchas y alternativas web para lo que es solo nativo. |
 | ♿ | **Material Design 3 y accesibilidad** | Tokens MD3, áreas táctiles de 48 dp, contraste AA, roles, etiquetas, estados y anuncios *live* para lectores de pantalla. |
 | 📝 | **Tareas** | Crear con título, descripción, foto y ubicación; editar título, descripción y foto; eliminar con confirmación. |
 | 📷 | **Cámara y galería** | Foto con la cámara nativa o desde la galería. Se comprime y se copia al almacenamiento permanente de la app. |
@@ -76,6 +78,21 @@ Capturas de EV3 en un Android físico con Expo Go, conectado a Supabase. La cont
     <td align="center"><img src="docs/screenshots/10-importacion-tareas.png" width="230" /><br/><sub><b>10</b> · "Importar": 10 tareas de la API externa</sub></td>
   </tr>
 </table>
+
+## Evidencia Examen
+
+Capturas nuevas del Examen, en [`docs/screenshots/examen/`](docs/screenshots/examen/) (no reutilizan las de EV2 ni EV3).
+
+> [!IMPORTANT]
+> **Pendientes de captura manual antes de la entrega:** las 5 imágenes de la tabla. Hasta entonces los enlaces aparecen rotos. Censurar correo, contraseña, URL/keys de Supabase y coordenadas.
+
+| Captura | Entorno | Qué muestra |
+|---|---|---|
+| <img src="docs/screenshots/examen/mobile-auth0-login.png" width="200" alt="Pantalla de inicio de sesión con el botón Continuar con Auth0 y el Universal Login de Auth0 abierto en Expo Go" /> | Android · Expo Go (`<dispositivo>`, `<resolución>`, Android `<versión>`) | `mobile-auth0-login.png` — Inicio de sesión Auth0 en Expo Go / emulador móvil |
+| <img src="docs/screenshots/examen/mobile-events-md3.png" width="200" alt="Lista de eventos con tarjetas Material Design 3, pestañas Tareas y Eventos y botón Nuevo evento en el móvil" /> | Android · Expo Go (`<dispositivo>`, `<resolución>`, Android `<versión>`) | `mobile-events-md3.png` — Lista/CRUD de eventos con Material Design 3 en móvil |
+| <img src="docs/screenshots/examen/web-events-md3.png" width="320" alt="App en el navegador con la lista de eventos centrada en una columna de 720 píxeles sobre un escritorio ancho" /> | Expo Web · `<navegador>` (`1440×900`, `<SO>`) | `web-events-md3.png` — App en el navegador (Expo Web) con diseño responsivo MD3 y CRUD de eventos |
+| <img src="docs/screenshots/examen/web-event-form-a11y.png" width="320" alt="Formulario de creación de evento en el navegador con errores de validación marcados bajo cada campo" /> | Expo Web · `<navegador>` (`1440×900`, `<SO>`) | `web-event-form-a11y.png` — Formulario de creación/edición de evento en Expo Web con validaciones MD3 |
+| <img src="docs/screenshots/examen/yarn-jest-pass.png" width="320" alt="Terminal con la salida de yarn jest: 12 suites y 122 pruebas aprobadas" /> | Terminal · Linux (`yarn jest`) | `yarn-jest-pass.png` — `yarn jest` con todas las pruebas en verde (12 suites, 122 tests) |
 
 ## Arquitectura
 
@@ -171,6 +188,7 @@ EV3 no agrega dependencias a la app: la red usa `fetch` y el cifrado usa `expo-c
 yarn install
 cp .env.example .env    # completar con los datos del paso anterior
 yarn expo start -c      # -c limpia la caché para tomar los valores del .env
+yarn web                # misma app en el navegador (http://localhost:8081)
 ```
 
 | Variable | Uso |
@@ -188,7 +206,7 @@ yarn expo start -c      # -c limpia la caché para tomar los valores del .env
 
 ### 4. Auth0 y Eventos (Examen)
 
-La configuración de Auth0 (app Native, callback `exp://<IP>:8081/--/auth` y `mytodos://auth`, API con *audience*, Action `role=authenticated`), la integración Third-Party Auth de Supabase y los scripts `auth0_migration.sql` y `events_schema.sql` se explican paso a paso en [`docs/EXAMEN_SETUP.md`](docs/EXAMEN_SETUP.md). El contrato de la API de eventos está en [`docs/EVENTS_API.md`](docs/EVENTS_API.md).
+La configuración de Auth0 (app Native, callback `exp://<IP>:8081/--/auth` y `mytodos://auth`, API con *audience*, Action `role=authenticated`), la integración Third-Party Auth de Supabase y los scripts `auth0_migration.sql` y `events_schema.sql` se explican paso a paso en [`docs/EXAMEN_SETUP.md`](docs/EXAMEN_SETUP.md). Para Expo Web hay que agregar además `http://localhost:8081/auth` como callback y logout, y `http://localhost:8081` en *Allowed Web Origins* (ver [§2.1](docs/EXAMEN_SETUP.md#21-urls-para-expo-web)). El contrato de la API de eventos está en [`docs/EVENTS_API.md`](docs/EVENTS_API.md).
 
 | Variable | Uso |
 |---|---|
@@ -201,7 +219,7 @@ La configuración de Auth0 (app Native, callback `exp://<IP>:8081/--/auth` y `my
 | Capa | Medida |
 |---|---|
 | Autenticación | Auth0 (Authorization Code + PKCE, refresh con rotación, revocación al salir) o Supabase Auth; refresco automático y cierre forzado si el refresh es rechazado |
-| Datos en el dispositivo | AES-256-GCM con una clave por usuario; tokens y claves solo en `expo-secure-store`; `allowBackup=false` |
+| Datos en el dispositivo | AES-256-GCM con una clave por usuario; tokens y claves solo en `expo-secure-store`; `allowBackup=false`. En web, `sessionStorage` (se borra al cerrar la pestaña) |
 | Red | Solo HTTPS (`INSECURE_URL` si no), timeout de 10 s, sin `service_role` en la app |
 | Servidor | RLS por `owner_id` = `sub` verificado (Supabase o Auth0); sin acceso para usuarios anónimos; 500 tareas y 200 eventos por usuario, tamaño acotado por fila |
 | Entradas | Texto sanitizado (caracteres de control, largo máximo 120/1000) e importación validada |
@@ -216,8 +234,9 @@ La auditoría completa (dependencias, permisos, secretos, almacenamiento y **13 
 
 ```bash
 yarn tsc --noEmit                                                                 # tipos
-yarn jest                                                                         # 116 tests unitarios, de componente y de accesibilidad
+yarn jest                                                                         # 122 tests unitarios, de componente, accesibilidad y web
 yarn expo export --platform android --output-dir /tmp/check && rm -rf /tmp/check  # smoke bundle (Metro)
+yarn expo export --platform web --output-dir /tmp/web && rm -rf /tmp/web        # smoke bundle web
 ```
 
 | Suite | Cubre | Mock clave |
@@ -232,6 +251,7 @@ yarn expo export --platform android --output-dir /tmp/check && rm -rf /tmp/check
 | `auth0.test.ts` | PKCE + *audience*, tokens solo en SecureStore, cancelación, `access_denied`, red, refresco con rotación, `invalid_grant`, logout | `expo-auth-session`, `expo-web-browser` |
 | `events.test.ts` | CRUD (rutas, payloads, sin `owner_id`), ids codificados, errores HTTP/PostgREST, validación y fechas | `fetch` |
 | `EventsScreen.test.tsx` | vacío, error + reintentar, pull-to-refresh, detalle, validación anunciada, crear, error del servidor, eliminar con confirmación | `events` |
+| `web.test.ts` | `Platform.OS = 'web'`: `sessionStorage` en vez de SecureStore, `Alert` → `window.confirm`, permisos sin "Abrir ajustes", foto sin filesystem | `expo-secure-store`, `expo-file-system` |
 | `a11y.test.tsx` | contraste WCAG AA de los roles MD3, 48 dp, roles, etiquetas y estados, errores de Auth0 como alerta, pestañas protegidas | `auth`, `storage`, `events` |
 
 No hay ESLint configurado.
@@ -286,6 +306,8 @@ src/api.ts            # fetch JSON: solo HTTPS, timeout, ApiError
 src/auth.ts           # adaptador de sesión (Supabase o Auth0): login, refresco y logout en SecureStore
 src/auth0.ts          # Auth0 Universal Login: PKCE, intercambio de código, refresco, revocación
 src/crypto.ts         # AES-256-GCM con una clave por usuario (expo-crypto + SecureStore)
+src/secureStore.ts    # SecureStore en móvil; sessionStorage en web
+src/webAlert.ts       # Alert.alert → window.confirm/alert en web (react-native-web no lo implementa)
 src/storage.ts        # tareas cifradas en AsyncStorage, por usuario, con migración desde EV2
 src/sync.ts           # subida de pendientes, borrado remoto e importación externa sin duplicados
 src/sanitize.ts       # limpieza de texto y validación de email
@@ -299,7 +321,7 @@ src/EventDetail.tsx   # detalle de un evento con editar/eliminar
 src/EventForm.tsx     # formulario validado de alta/edición de eventos
 src/TaskForm.tsx      # formulario de alta/edición (foto, GPS en el alta)
 src/TaskItem.tsx      # tarjeta: miniatura, ubicación con coordenadas, estado de sincronización
-__tests__/            # Jest: auth, auth0, storage, sync, events, photos, location, TaskForm, App, EventsScreen, a11y
+__tests__/            # Jest: auth, auth0, storage, sync, events, photos, location, TaskForm, App, EventsScreen, a11y, web
 test-utils/           # mocks nativos deterministas (AES real de Node, SecureStore en memoria)
 e2e/                  # Appium + WebdriverIO (proyecto Yarn aparte)
 supabase/schema.sql   # tabla tasks, permisos, políticas RLS y límites de uso
@@ -358,5 +380,6 @@ La regla queda escrita en `AGENTS.md` y `CLAUDE.md`, para que cualquier agente m
 - La fecha del evento se escribe como texto `AAAA-MM-DD HH:mm` (sin selector nativo, para no agregar dependencias).
 - Los eventos solo existen en el servidor: sin conexión no se pueden ver ni editar.
 - Al llegar al tope de 500 tareas, la sincronización se detiene (con su mensaje) hasta eliminar tareas; las nuevas quedan `pending`.
+- En Expo Web no hay keystore: la sesión y la clave AES viven en `sessionStorage`, así que al cerrar la pestaña hay que volver a entrar y las tareas locales ya no se pueden descifrar (aviso "No se pudieron descifrar tus tareas locales"). Las sincronizadas siguen en Supabase, pero la app no las descarga. Las fotos quedan como `blob:` y no sobreviven a la recarga; el GPS depende del permiso del navegador.
 - Una foto por tarea, sin recorte; la ubicación se muestra como coordenadas, sin mapa.
 - Umbral de precisión GPS (50 m) fijo en `location.ts`, no configurable desde la UI.

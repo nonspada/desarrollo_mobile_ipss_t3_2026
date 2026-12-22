@@ -45,6 +45,22 @@ sequenceDiagram
    };
    ```
 
+### 2.1 URLs para Expo Web
+
+Para correr la app en el navegador (`yarn web`), agregar estos valores en la misma aplicación de Auth0, separados por coma de los anteriores:
+
+| Campo (Settings → Application URIs) | Valor |
+|---|---|
+| Allowed Callback URLs | `exp://<IP-LAN>:8081/--/auth, mytodos://auth, http://localhost:8081/auth` |
+| Allowed Logout URLs | `exp://<IP-LAN>:8081/--/auth, mytodos://auth, http://localhost:8081/auth` |
+| Allowed Web Origins | `http://localhost:8081` |
+| Allowed Origins (CORS) | `http://localhost:8081` |
+
+- En web, `makeRedirectUri` devuelve `<origen>/auth`. El login se abre en una ventana emergente que vuelve a `/auth` y se cierra sola (`WebBrowser.maybeCompleteAuthSession()`), así que hay que permitir las ventanas emergentes de `localhost`.
+- *Allowed Web Origins* y *CORS* son necesarios porque el navegador llama a `/oauth/token` desde JavaScript.
+- Si Expo usa otro puerto (por ejemplo `8082`) o se publica en otro dominio, registrar ese origen exacto con HTTPS. `localhost` solo se acepta para desarrollo.
+- En web, la sesión y la clave AES quedan en `sessionStorage` (no hay keystore): se borran al cerrar la pestaña. Ver el riesgo residual 10 en [`SECURITY_AUDIT.md`](../SECURITY_AUDIT.md).
+
 ## 3. Supabase
 
 1. En **Authentication → Sign In / Providers → Third-Party Auth → Add provider → Auth0**, indicar el tenant (y la región, si corresponde). Desde ese momento Supabase acepta los JWT firmados por ese tenant.
@@ -97,3 +113,4 @@ Después de editar `.env`, iniciar con `yarn expo start -c` para que Expo vuelva
 8. **Aislamiento**: entrar con otra cuenta (de Auth0 o con correo) → no ve los eventos ni las tareas de la primera.
 9. **Tareas con Auth0**: crear una tarea y "☁️ Sincronizar" → `☁️ sincronizada` (requiere `auth0_migration.sql`).
 10. **Accesibilidad**: con TalkBack o VoiceOver, recorrer el login y los eventos. Cada control se anuncia con su nombre, su rol y su estado.
+11. **Expo Web**: `yarn web` → login con Auth0 (ventana emergente) → pestaña "Eventos" → crear, editar y eliminar (la confirmación es un diálogo del navegador). En 1440 px el contenido queda centrado en 720 px; en 375 px (DevTools, modo móvil) no hay texto cortado ni scroll horizontal. Navegar con Tab: el foco sigue el orden visual.
