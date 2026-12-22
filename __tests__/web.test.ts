@@ -1,0 +1,102 @@
+// Expo Web fallbacks: run with Platform.OS forced to 'web' (no browser needed).
+jest.mock('expo-secure-store', () => ({
+  getItemAsync: jest.fn(),
+  setItemAsync: jest.fn(),
+  deleteItemAsync: jest.fn(),
+}));
+jest.mock('expo-image-picker', () => ({
+  requestCameraPermissionsAsync: jest.fn(async () => ({ granted: true })),
+  launchCameraAsync: jest.fn(async () => ({ canceled: false, assets: [{ uri: 'blob:http://localhost/photo' }] })),
+}));
+jest.mock('expo-file-system', () => ({
+  Directory: jest.fn(() => {
+    throw new Error('expo-file-system is native-only');
+  }),
+  File: jest.fn(),
+  Paths: {},
+}));
+
+import * as NativeSecureStore from 'expo-secure-store';
+import { Alert, Linking, Platform } from 'react-native';
+import { showPermissionAlert } from '../src/permissions';
+import { capturePhoto } from '../src/photos';
+import * as store from '../src/secureStore';
+import { webAlert } from '../src/webAlert';
+
+class MemoryStorage {
+  private data = new Map<string, string>();
+  getItem = (k: string) => this.data.get(k) ?? null;
+  setItem = (k: string, v: string) => void this.data.set(k, v);
+  removeItem = (k: string) => void this.data.delete(k);
+}
+
+beforeEach(() => {
+  jest.replaceProperty(Platform, 'OS', 'web');
+  (globalThis as { sessionStorage?: unknown }).sessionStorage = new MemoryStorage();
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
+  delete (globalThis as { sessionStorage?: unknown }).sessionStorage;
+});
+
+describe('secureStore on web', () => {
+
+  it('uses sessionStorage and never touches the native keystore', async () => {
+    await store.setItem('session', 'token');
+    expect(await store.getItem('session')).toBe('token');
+    await store.deleteItem('session');
+    expect(await store.getItem('session')).toBeNull();
+    expect(NativeSecureStore.setItemAsync).not.toHaveBeenCalled();
+    expect(NativeSecureStore.getItemAsync).not.toHaveBeenCalled();
+  });
+
+  it('returns null instead of crashing when sessionStorage is unavailable', async () => {
+    delete (globalThis as { sessionStorage?: unknown }).sessionStorage;
+    await expect(store.setItem('k', 'v')).resolves.toBeUndefined();
+    expect(await store.getItem('k')).toBeNull();
+  });
+});
+
+describe('webAlert', () => {
+
+  it('runs the destructive action only when the browser confirm is accepted', () => {
+    const onDelete = jest.fn();
+    const onCancel = jest.fn();
+    const buttons = [
+      { text: 'Cancelar', style: 'cancel' as const, onPress: onCancel },
+      { text: 'Eliminar', style: 'destructive' as const, onPress: onDelete },
+    ];
+    globalThis.confirm = jest.fn(() => false);
+    webAlert('Eliminar evento', '¿Seguro?', buttons);
+    expect(globalThis.confirm).toHaveBeenCalledWith('Eliminar evento\n\n¿Seguro?');
+    expect(onDelete).not.toHaveBeenCalled();
+    expect(onCancel).toHaveBeenCalled();
+
+    globalThis.confirm = jest.fn(() => true);
+    webAlert('Eliminar evento', '¿Seguro?', buttons);
+    expect(onDelete).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses window.alert for plain notices', () => {
+    globalThis.alert = jest.fn();
+    webAlert('Sesión expirada', 'Vuelve a iniciar sesión.');
+    expect(globalThis.alert).toHaveBeenCalledWith('Sesión expirada\n\nVuelve a iniciar sesión.');
+  });
+});
+
+describe('native-only features on web', () => {
+  it('omits "Abrir ajustes" from permission alerts', () => {
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    const openSettings = jest.spyOn(Linking, 'openSettings');
+    showPermissionAlert('camera');
+    const [, message, buttons] = alertSpy.mock.calls[0];
+    expect(message).toContain('permisos del sitio');
+    expect(buttons?.map((b) => b.text)).toEqual(['Entendido']);
+    expect(openSettings).not.toHaveBeenCalled();
+  });
+
+  it('keeps the browser photo URI without using the file system', async () => {
+    await expect(capturePhoto('auth0|abc', 'camera')).resolves.toEqual({ status: 'ok', uri: 'blob:http://localhost/photo' });
+  });
+});
