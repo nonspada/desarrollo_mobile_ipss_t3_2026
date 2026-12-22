@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as auth from './auth';
-import { elevation, md3, shape, spacing, typography } from './theme';
+import { MAX_CONTENT_WIDTH, elevation, md3, shape, spacing, typography } from './theme';
 import { Button, StatusMessage, TextField } from './ui';
 import type { User } from './types';
 
@@ -148,6 +148,9 @@ const styles = StyleSheet.create({
   appTitle: { ...typography.headlineSmall, textAlign: 'center', color: md3.onSurface, marginBottom: spacing.lg },
   card: {
     ...elevation.level1,
+    width: '100%',
+    maxWidth: MAX_CONTENT_WIDTH * 0.65,
+    alignSelf: 'center',
     borderRadius: shape.extraLarge,
     padding: spacing.xl,
   },

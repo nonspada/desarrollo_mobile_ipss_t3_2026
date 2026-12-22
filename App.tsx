@@ -10,7 +10,8 @@ import TaskItem from './src/TaskItem';
 import { DESCRIPTION_MAX, TITLE_MAX, sanitizeText } from './src/sanitize';
 import * as sync from './src/sync';
 import type { Task, TaskLocation, User } from './src/types';
-import { md3, spacing, typography } from './src/theme';
+import { MAX_CONTENT_WIDTH, md3, spacing, typography } from './src/theme';
+import './src/webAlert';
 import { Button, SegmentedButtons, StatusMessage } from './src/ui';
 import EventsScreen from './src/EventsScreen';
 
@@ -199,6 +200,7 @@ export default function App() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <View style={styles.content}>
       <View style={styles.headerRow}>
         <Text style={styles.header} accessibilityRole="header">{tab === 'tasks' ? 'Mis Tareas' : 'Mis Eventos'}</Text>
         <Button variant="text" label="Cerrar sesión" hint="Cierra tu sesión en este dispositivo" onPress={handleLogout} />
@@ -267,6 +269,7 @@ export default function App() {
           />
         </>
       )}
+      </View>
       <StatusBar style="auto" />
     </SafeAreaView>
   );
@@ -280,6 +283,8 @@ const styles = StyleSheet.create({
     backgroundColor: md3.background,
     paddingTop: androidStatusBarInset,
   },
+  // Centered column on wide (web/tablet) viewports; full width on phones.
+  content: { flex: 1, width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center' },
   centered: {
     flex: 1,
     backgroundColor: md3.background,

@@ -1,4 +1,4 @@
-import * as SecureStore from 'expo-secure-store';
+import * as SecureStore from './secureStore';
 import { ApiError, requestJson } from './api';
 import * as auth0 from './auth0';
 import { config } from './config';
@@ -44,17 +44,17 @@ function toSession(data: SupabaseAuthResponse): Session {
 export const providerOf = (session: Session) => session.provider ?? 'supabase';
 
 async function saveSession(session: Session): Promise<User> {
-  await SecureStore.setItemAsync(SESSION_KEY, JSON.stringify(session));
+  await SecureStore.setItem(SESSION_KEY, JSON.stringify(session));
   return session.user;
 }
 
 async function readSession(): Promise<Session | null> {
-  const raw = await SecureStore.getItemAsync(SESSION_KEY);
+  const raw = await SecureStore.getItem(SESSION_KEY);
   if (!raw) return null;
   try {
     return JSON.parse(raw) as Session;
   } catch {
-    await SecureStore.deleteItemAsync(SESSION_KEY);
+    await SecureStore.deleteItem(SESSION_KEY);
     return null;
   }
 }
@@ -114,7 +114,7 @@ async function refreshAuth0(session: Session): Promise<string | null> {
     await saveSession(refreshed);
     return refreshed.accessToken;
   } catch (error) {
-    if (error instanceof Error && error.message === 'INVALID_GRANT') await SecureStore.deleteItemAsync(SESSION_KEY);
+    if (error instanceof Error && error.message === 'INVALID_GRANT') await SecureStore.deleteItem(SESSION_KEY);
     return null;
   }
 }
@@ -138,7 +138,7 @@ export async function getAccessToken(): Promise<string | null> {
     await saveSession(refreshed);
     return refreshed.accessToken;
   } catch (error) {
-    if (error instanceof ApiError) await SecureStore.deleteItemAsync(SESSION_KEY);
+    if (error instanceof ApiError) await SecureStore.deleteItem(SESSION_KEY);
     return null;
   }
 }
@@ -147,7 +147,7 @@ export async function getAccessToken(): Promise<string | null> {
 export async function logout(): Promise<void> {
   const session = await readSession();
   if (session && providerOf(session) === 'auth0') {
-    await SecureStore.deleteItemAsync(SESSION_KEY);
+    await SecureStore.deleteItem(SESSION_KEY);
     await auth0.logout(session.refreshToken);
     return;
   }
@@ -161,7 +161,7 @@ export async function logout(): Promise<void> {
   } catch {
     // Offline or already-expired token: local cleanup below is what matters.
   } finally {
-    await SecureStore.deleteItemAsync(SESSION_KEY);
+    await SecureStore.deleteItem(SESSION_KEY);
   }
 }
 

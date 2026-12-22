@@ -1,5 +1,5 @@
 import { AESEncryptionKey, AESKeySize, AESSealedData, aesDecryptAsync, aesEncryptAsync } from 'expo-crypto';
-import * as SecureStore from 'expo-secure-store';
+import * as SecureStore from './secureStore';
 import { safeKey } from './sanitize';
 
 const PREFIX = 'v1:';
@@ -10,13 +10,13 @@ const keyCache = new Map<string, AESEncryptionKey>();
 async function getKey(userId: string): Promise<AESEncryptionKey> {
   const cached = keyCache.get(userId);
   if (cached) return cached;
-  const stored = await SecureStore.getItemAsync(keyName(userId));
+  const stored = await SecureStore.getItem(keyName(userId));
   let key: AESEncryptionKey;
   if (stored) {
     key = await AESEncryptionKey.import(stored, 'base64');
   } else {
     key = await AESEncryptionKey.generate(AESKeySize.AES256);
-    await SecureStore.setItemAsync(keyName(userId), await key.encoded('base64'));
+    await SecureStore.setItem(keyName(userId), await key.encoded('base64'));
   }
   keyCache.set(userId, key);
   return key;

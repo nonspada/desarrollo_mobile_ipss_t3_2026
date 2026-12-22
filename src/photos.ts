@@ -1,5 +1,6 @@
 import * as ImagePicker from 'expo-image-picker';
 import { Directory, File, Paths } from 'expo-file-system';
+import { Platform } from 'react-native';
 import { safeKey } from './sanitize';
 
 export type PhotoSource = 'camera' | 'gallery';
@@ -32,6 +33,8 @@ export async function capturePhoto(ownerId: string, source: PhotoSource = 'camer
         : await ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS);
     const asset = result.canceled ? null : result.assets?.[0];
     if (!asset) return { status: 'canceled' };
+    // Web has no document directory: keep the browser's data/blob URI as is.
+    if (Platform.OS === 'web') return { status: 'ok', uri: asset.uri };
 
     const ownerDir = new Directory(Paths.document, 'photos', safeKey(ownerId));
     ownerDir.create({ intermediates: true, idempotent: true });

@@ -55,6 +55,9 @@ export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
 /** Minimum touch target (48x48dp, MD3 / WCAG 2.5.8). */
 export const TOUCH_TARGET = 48;
 
+/** Max content width on wide viewports (Expo Web, tablets): keeps line length readable. */
+export const MAX_CONTENT_WIDTH = 720;
+
 /** Tonal elevation: MD3 conveys depth with surface tones; a soft shadow keeps it visible on iOS. */
 export const elevation = {
   level0: { backgroundColor: md3.surface },
