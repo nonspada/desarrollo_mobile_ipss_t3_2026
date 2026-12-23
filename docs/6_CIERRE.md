@@ -101,7 +101,7 @@ que las ramas de la matriz de `5_MVP.md` queden cubiertas explícitamente.
 | Tokens MD3 (`theme.ts`) y componentes accesibles (`ui.tsx`) aplicados a login, tareas y cabecera | ✅ | `95843e4` |
 | CRUD de eventos (`events.ts`, `events_schema.sql`) con lista, detalle, formulario y pestañas | ✅ | `cc7024c` |
 | Tests: servicio de eventos, pantallas, Auth0 y accesibilidad | ✅ | `2d1fd01` |
-| Documentación: `EXAMEN_SETUP.md`, `EVENTS_API.md`, README, auditoría | ✅ | `docs(examen)` |
+| Documentación: `SETUP_AUTH0_EVENTOS.md`, `EVENTS_API.md`, README, auditoría | ✅ | `docs(examen)` |
 | Expo Web: `react-native-web`, `secureStore.ts` (SecureStore/`sessionStorage`), `webAlert.ts`, foto y permisos sin APIs nativas, columna de 720 px | ✅ | `a65a265`, `621845a`, `c57db0d` |
 | Capturas en `docs/screenshots/` (15 de móvil, 11 de web y la de `yarn jest`) en "Demostración" del README, en orden de uso; coordenadas reales tapadas y ruta local difuminada en las fotos de la cámara | ✅ | `829064b` |
 | Dirección visual "Libreta de campo" sobre MD3: paleta verde de carta, Atkinson Hyperlegible, tarjetas con riel de sincronización, sello y bloque de día | ✅ | `346b8bd`, `e580625` |

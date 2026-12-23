@@ -1,6 +1,6 @@
-# Configuración del Examen: Auth0, Eventos y MD3
+# Configuración de Auth0, Eventos y MD3
 
-Guía para dejar funcionando la rama `EXAMEN`. Los pasos de Supabase para tareas siguen en el [README](../README.md#puesta-en-marcha) y se hacen antes que estos.
+Guía para dejar funcionando el inicio de sesión con Auth0, los eventos y la versión web. Los pasos de Supabase para tareas siguen en el [README](../README.md#puesta-en-marcha) y se hacen antes que estos.
 
 ## 1. Cómo encaja Auth0 con lo existente
 

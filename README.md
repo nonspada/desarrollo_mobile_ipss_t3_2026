@@ -251,9 +251,9 @@ yarn web                # misma app en el navegador (http://localhost:8081)
 3. Agregar una tarea con "📷 Cámara" o "🖼️ Galería". La ubicación se captura al guardar.
 4. "☁️ Sincronizar" sube las pendientes; "⬇️ Importar" trae tareas externas sin duplicarlas.
 
-### 4. Auth0 y Eventos (Examen)
+### 4. Auth0 y Eventos
 
-La configuración de Auth0 (app Native, callback `exp://<IP>:8081/--/auth` y `mytodos://auth`, API con *audience*, Action `role=authenticated`), la integración Third-Party Auth de Supabase y los scripts `auth0_migration.sql` y `events_schema.sql` se explican paso a paso en [`docs/EXAMEN_SETUP.md`](docs/EXAMEN_SETUP.md). Para Expo Web hay que agregar además `http://localhost:8081/auth` como callback y logout, y `http://localhost:8081` en *Allowed Web Origins* (ver [§2.1](docs/EXAMEN_SETUP.md#21-urls-para-expo-web)). El contrato de la API de eventos está en [`docs/EVENTS_API.md`](docs/EVENTS_API.md).
+La configuración de Auth0 (app Native, callback `exp://<IP>:8081/--/auth` y `mytodos://auth`, API con *audience*, Action `role=authenticated`), la integración Third-Party Auth de Supabase y los scripts `auth0_migration.sql` y `events_schema.sql` se explican paso a paso en [`docs/SETUP_AUTH0_EVENTOS.md`](docs/SETUP_AUTH0_EVENTOS.md). Para Expo Web hay que agregar además `http://localhost:8081/auth` como callback y logout, y `http://localhost:8081` en *Allowed Web Origins* (ver [§2.1](docs/SETUP_AUTH0_EVENTOS.md#21-urls-para-expo-web)). El contrato de la API de eventos está en [`docs/EVENTS_API.md`](docs/EVENTS_API.md).
 
 | Variable | Uso |
 |---|---|
@@ -393,7 +393,7 @@ docs/                 # documentación de producto y decisiones técnicas
 | [`4_DESIGN.md`](docs/4_DESIGN.md) | Diagramas de componentes y flujos (login, alta de tarea con foto + GPS) |
 | [`5_MVP.md`](docs/5_MVP.md) | Historias de usuario, criterios de aceptación y matriz de estados de permisos |
 | [`6_CIERRE.md`](docs/6_CIERRE.md) | Verificación, checklist de cierre, riesgos, trabajo futuro y bitácora técnica por fase |
-| [`EXAMEN_SETUP.md`](docs/EXAMEN_SETUP.md) | Configuración de Auth0 y Supabase, variables, checklist MD3/accesibilidad y pruebas manuales |
+| [`SETUP_AUTH0_EVENTOS.md`](docs/SETUP_AUTH0_EVENTOS.md) | Configuración de Auth0 y Supabase, variables, checklist MD3/accesibilidad y pruebas manuales |
 | [`EVENTS_API.md`](docs/EVENTS_API.md) | Contrato de la API de eventos: rutas, payloads, códigos y ejemplos curl |
 | [`SECURITY_AUDIT.md`](SECURITY_AUDIT.md) | Auditoría de dependencias, permisos, secretos y almacenamiento; pentest |
 | [`e2e/README.md`](e2e/README.md) | Cómo compilar el APK y ejecutar las pruebas Appium |
