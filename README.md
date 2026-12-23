@@ -11,7 +11,7 @@
 ![Auth0](https://img.shields.io/badge/Auth0-OIDC_%2B_PKCE-EB5424?logo=auth0&logoColor=white)
 ![Material Design 3](https://img.shields.io/badge/Material_Design-3-757575?logo=materialdesign&logoColor=white)
 ![Expo Web](https://img.shields.io/badge/Expo_Web-responsive-4630EB?logo=googlechrome&logoColor=white)
-![Jest 139 tests](https://img.shields.io/badge/Jest-139_tests-C21325?logo=jest&logoColor=white)
+![Jest 141 tests](https://img.shields.io/badge/Jest-141_tests-C21325?logo=jest&logoColor=white)
 ![Pentest 17/18](https://img.shields.io/badge/Pentest-17%2F18-0F766E)
 
 <img src="docs/screenshots/mobile-auth0-login.png" width="200" alt="Inicio de sesión con Auth0 en Expo Go" />&nbsp;&nbsp;
@@ -65,7 +65,7 @@ Capturas de la app en Expo Go (móvil) y en el navegador (Expo Web), en [`docs/s
 | <img src="docs/screenshots/mobile-events-md3.png" width="200" alt="Lista de eventos con tarjetas Material Design 3, pestañas Tareas y Eventos y botón Nuevo evento en el móvil" /> | Android · Expo Go (`<dispositivo>`, `<resolución>`, Android `<versión>`) | `mobile-events-md3.png` — Lista/CRUD de eventos con Material Design 3 en móvil |
 | <img src="docs/screenshots/web-events-md3.png" width="320" alt="App en el navegador con la lista de eventos centrada en una columna de 720 píxeles sobre un escritorio ancho" /> | Expo Web · `<navegador>` (`1440×900`, `<SO>`) | `web-events-md3.png` — App en el navegador (Expo Web) con diseño responsivo MD3 y CRUD de eventos |
 | <img src="docs/screenshots/web-event-form-a11y.png" width="320" alt="Formulario de creación de evento en el navegador con errores de validación marcados bajo cada campo" /> | Expo Web · `<navegador>` (`1440×900`, `<SO>`) | `web-event-form-a11y.png` — Formulario de creación/edición de evento en Expo Web con validaciones MD3 |
-| <img src="docs/screenshots/yarn-jest-pass.png" width="320" alt="Terminal con la salida de yarn jest: 13 suites y 139 pruebas aprobadas" /> | Terminal · Linux (`yarn jest`) | `yarn-jest-pass.png` — `yarn jest` con todas las pruebas en verde (13 suites, 139 tests) |
+| <img src="docs/screenshots/yarn-jest-pass.png" width="320" alt="Terminal con la salida de yarn jest: 13 suites y 141 pruebas aprobadas" /> | Terminal · Linux (`yarn jest`) | `yarn-jest-pass.png` — `yarn jest` con todas las pruebas en verde (13 suites, 141 tests) |
 
 ## Arquitectura
 
@@ -207,7 +207,7 @@ La auditoría completa (dependencias, permisos, secretos, almacenamiento y **18 
 
 ```bash
 yarn tsc --noEmit                                                                 # tipos
-yarn jest                                                                         # 139 tests unitarios, de componente, accesibilidad y web
+yarn jest                                                                         # 141 tests unitarios, de componente, accesibilidad y web
 yarn expo export --platform android --output-dir /tmp/check && rm -rf /tmp/check  # smoke bundle (Metro)
 yarn expo export --platform web --output-dir /tmp/web && rm -rf /tmp/web        # smoke bundle web
 ```
@@ -226,7 +226,7 @@ yarn expo export --platform web --output-dir /tmp/web && rm -rf /tmp/web        
 | `EventsScreen.test.tsx` | vacío, error + reintentar, pull-to-refresh, detalle, validación anunciada (fecha sin elegir), crear eligiendo fecha y hora, error del servidor, eliminar con confirmación | `events` |
 | `DateTimeField.test.tsx` | diálogos Material de 24 h en Android (solo aplica al confirmar), ruleta de iOS con "Listo", `datetime-local` en web con `aria-invalid`, combinar fecha y hora | `@react-native-community/datetimepicker` |
 | `web.test.ts` | `Platform.OS = 'web'`: `sessionStorage`/`localStorage` en vez de SecureStore, `Alert` → `window.confirm`, permisos sin "Abrir ajustes", foto sin filesystem | `expo-secure-store`, `expo-file-system` |
-| `a11y.test.tsx` | contraste WCAG AA de los roles MD3, 48 dp, roles, etiquetas y estados, errores de Auth0 como alerta, orden y énfasis del login, pestañas protegidas | `auth`, `storage`, `events` |
+| `a11y.test.tsx` | contraste WCAG AA de los roles MD3, 48 dp, roles, etiquetas y estados, errores de Auth0 como alerta, orden y énfasis del login, chips de estado distinguibles, pestañas protegidas | `auth`, `storage`, `events` |
 
 No hay ESLint configurado.
 
