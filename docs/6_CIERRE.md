@@ -103,7 +103,7 @@ que las ramas de la matriz de `5_MVP.md` queden cubiertas explícitamente.
 | Tests: servicio de eventos, pantallas, Auth0 y accesibilidad | ✅ | `2d1fd01` |
 | Documentación: `EXAMEN_SETUP.md`, `EVENTS_API.md`, README, auditoría | ✅ | `docs(examen)` |
 | Expo Web: `react-native-web`, `secureStore.ts` (SecureStore/`sessionStorage`), `webAlert.ts`, foto y permisos sin APIs nativas, columna de 720 px | ✅ | `a65a265`, `621845a`, `c57db0d` |
-| Evidencia: sección "Evidencia Examen" en README y carpeta `docs/screenshots/examen/` | ⏳ Capturas pendientes (manuales) | `docs(examen)` |
+| Capturas nuevas en `docs/screenshots/` referenciadas en "Demostración" del README | ⏳ Capturas pendientes (manuales) | `docs(examen)` |
 | Pentest en vivo de `events` con tokens Auth0 (P17, P18) | ⏳ Pendiente (requiere configurar Auth0 + Third-Party Auth) | — |
 
 **Decisiones:**

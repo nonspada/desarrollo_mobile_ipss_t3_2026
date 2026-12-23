@@ -14,21 +14,21 @@
 ![Jest 124 tests](https://img.shields.io/badge/Jest-124_tests-C21325?logo=jest&logoColor=white)
 ![Pentest 13/13](https://img.shields.io/badge/Pentest-13%2F13-0F766E)
 
-<img src="docs/screenshots/01-login.png" width="200" />&nbsp;&nbsp;
-<img src="docs/screenshots/08-tareas-sincronizadas.png" width="200" />&nbsp;&nbsp;
-<img src="docs/screenshots/10-importacion-tareas.png" width="200" />
+<img src="docs/screenshots/mobile-auth0-login.png" width="200" alt="Inicio de sesión con Auth0 en Expo Go" />&nbsp;&nbsp;
+<img src="docs/screenshots/mobile-events-md3.png" width="200" alt="Lista de eventos con Material Design 3 en el móvil" />&nbsp;&nbsp;
+<img src="docs/screenshots/web-events-md3.png" width="360" alt="Lista de eventos en Expo Web con diseño responsivo" />
 
 </div>
 
 | | |
 |---|---|
-| **Evaluación** | Examen (rama `EXAMEN`) |
+| **Evaluación** | Examen Transversal|
 | **Alumno** | Patricio Aliste Salas |
 | **Profesor** | Boris Belmar Muñoz |
 
 ## Contenido
 
-[Funcionalidades](#funcionalidades) · [Demostración](#demostración) · [Evidencia Examen](#evidencia-examen) · [Arquitectura](#arquitectura) · [Puesta en marcha](#puesta-en-marcha) · [Seguridad](#seguridad) · [Calidad y pruebas](#calidad-y-pruebas) · [Estructura](#estructura) · [Documentación](#documentación) · [Desarrollo asistido por IA](#desarrollo-asistido-por-ia) · [Limitaciones](#limitaciones)
+[Funcionalidades](#funcionalidades) · [Demostración](#demostración) · [Arquitectura](#arquitectura) · [Puesta en marcha](#puesta-en-marcha) · [Seguridad](#seguridad) · [Calidad y pruebas](#calidad-y-pruebas) · [Estructura](#estructura) · [Documentación](#documentación) · [Desarrollo asistido por IA](#desarrollo-asistido-por-ia) · [Limitaciones](#limitaciones)
 
 ---
 
@@ -54,45 +54,18 @@
 
 ## Demostración
 
-Capturas del módulo de tareas en un Android físico con Expo Go, conectado a Supabase. La contraseña y las coordenadas GPS están censuradas.
-
-<table>
-  <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/01-login.png" width="230" /><br/><sub><b>01</b> · Login con email y contraseña</sub></td>
-    <td align="center" width="50%"><img src="docs/screenshots/02-login-input-datos.png" width="230" /><br/><sub><b>02</b> · Credenciales completadas ("Mostrar"/"Ocultar")</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/03-login-error-credenciales.png" width="230" /><br/><sub><b>03</b> · Error genérico con una cuenta que aún no existe</sub></td>
-    <td align="center"><img src="docs/screenshots/04-registro-cuenta.png" width="230" /><br/><sub><b>04</b> · "Crear cuenta": registro en Supabase Auth</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/05-vista-previa-captura-foto.png" width="230" /><br/><sub><b>05</b> · Cámara nativa: vista previa antes de confirmar</sub></td>
-    <td align="center"><img src="docs/screenshots/06-registro-nueva-tarea-con-foto.png" width="230" /><br/><sub><b>06</b> · Formulario con la foto adjunta</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/07-tarea-pendiente-sincronizar.png" width="230" /><br/><sub><b>07</b> · Tarea con foto y GPS (±precisión, hora), ⏳ pendiente</sub></td>
-    <td align="center"><img src="docs/screenshots/08-tareas-sincronizadas.png" width="230" /><br/><sub><b>08</b> · Tras sincronizar: ☁️ sincronizadas; una "poco precisa" (&gt;50 m)</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/09-aislamiento-otro-usuario.png" width="230" /><br/><sub><b>09</b> · Otro usuario solo ve sus propias tareas</sub></td>
-    <td align="center"><img src="docs/screenshots/10-importacion-tareas.png" width="230" /><br/><sub><b>10</b> · "Importar": 10 tareas de la API externa</sub></td>
-  </tr>
-</table>
-
-## Evidencia Examen
-
-Capturas nuevas del Examen, en [`docs/screenshots/examen/`](docs/screenshots/examen/) (distintas de las de [Demostración](#demostración)).
+Capturas de la app en Expo Go (móvil) y en el navegador (Expo Web), en [`docs/screenshots/`](docs/screenshots/).
 
 > [!IMPORTANT]
 > **Pendientes de captura manual antes de la entrega:** las 5 imágenes de la tabla. Hasta entonces los enlaces aparecen rotos. Censurar correo, contraseña, URL/keys de Supabase y coordenadas.
 
 | Captura | Entorno | Qué muestra |
 |---|---|---|
-| <img src="docs/screenshots/examen/mobile-auth0-login.png" width="200" alt="Pantalla de inicio de sesión con el botón Continuar con Auth0 y el Universal Login de Auth0 abierto en Expo Go" /> | Android · Expo Go (`<dispositivo>`, `<resolución>`, Android `<versión>`) | `mobile-auth0-login.png` — Inicio de sesión Auth0 en Expo Go / emulador móvil |
-| <img src="docs/screenshots/examen/mobile-events-md3.png" width="200" alt="Lista de eventos con tarjetas Material Design 3, pestañas Tareas y Eventos y botón Nuevo evento en el móvil" /> | Android · Expo Go (`<dispositivo>`, `<resolución>`, Android `<versión>`) | `mobile-events-md3.png` — Lista/CRUD de eventos con Material Design 3 en móvil |
-| <img src="docs/screenshots/examen/web-events-md3.png" width="320" alt="App en el navegador con la lista de eventos centrada en una columna de 720 píxeles sobre un escritorio ancho" /> | Expo Web · `<navegador>` (`1440×900`, `<SO>`) | `web-events-md3.png` — App en el navegador (Expo Web) con diseño responsivo MD3 y CRUD de eventos |
-| <img src="docs/screenshots/examen/web-event-form-a11y.png" width="320" alt="Formulario de creación de evento en el navegador con errores de validación marcados bajo cada campo" /> | Expo Web · `<navegador>` (`1440×900`, `<SO>`) | `web-event-form-a11y.png` — Formulario de creación/edición de evento en Expo Web con validaciones MD3 |
-| <img src="docs/screenshots/examen/yarn-jest-pass.png" width="320" alt="Terminal con la salida de yarn jest: 12 suites y 124 pruebas aprobadas" /> | Terminal · Linux (`yarn jest`) | `yarn-jest-pass.png` — `yarn jest` con todas las pruebas en verde (12 suites, 124 tests) |
+| <img src="docs/screenshots/mobile-auth0-login.png" width="200" alt="Pantalla de inicio de sesión con el botón Continuar con Auth0 y el Universal Login de Auth0 abierto en Expo Go" /> | Android · Expo Go (`<dispositivo>`, `<resolución>`, Android `<versión>`) | `mobile-auth0-login.png` — Inicio de sesión Auth0 en Expo Go / emulador móvil |
+| <img src="docs/screenshots/mobile-events-md3.png" width="200" alt="Lista de eventos con tarjetas Material Design 3, pestañas Tareas y Eventos y botón Nuevo evento en el móvil" /> | Android · Expo Go (`<dispositivo>`, `<resolución>`, Android `<versión>`) | `mobile-events-md3.png` — Lista/CRUD de eventos con Material Design 3 en móvil |
+| <img src="docs/screenshots/web-events-md3.png" width="320" alt="App en el navegador con la lista de eventos centrada en una columna de 720 píxeles sobre un escritorio ancho" /> | Expo Web · `<navegador>` (`1440×900`, `<SO>`) | `web-events-md3.png` — App en el navegador (Expo Web) con diseño responsivo MD3 y CRUD de eventos |
+| <img src="docs/screenshots/web-event-form-a11y.png" width="320" alt="Formulario de creación de evento en el navegador con errores de validación marcados bajo cada campo" /> | Expo Web · `<navegador>` (`1440×900`, `<SO>`) | `web-event-form-a11y.png` — Formulario de creación/edición de evento en Expo Web con validaciones MD3 |
+| <img src="docs/screenshots/yarn-jest-pass.png" width="320" alt="Terminal con la salida de yarn jest: 12 suites y 124 pruebas aprobadas" /> | Terminal · Linux (`yarn jest`) | `yarn-jest-pass.png` — `yarn jest` con todas las pruebas en verde (12 suites, 124 tests) |
 
 ## Arquitectura
 
