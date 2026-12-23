@@ -104,7 +104,9 @@ que las ramas de la matriz de `5_MVP.md` queden cubiertas explícitamente.
 | Documentación: `EXAMEN_SETUP.md`, `EVENTS_API.md`, README, auditoría | ✅ | `docs(examen)` |
 | Expo Web: `react-native-web`, `secureStore.ts` (SecureStore/`sessionStorage`), `webAlert.ts`, foto y permisos sin APIs nativas, columna de 720 px | ✅ | `a65a265`, `621845a`, `c57db0d` |
 | Capturas nuevas en `docs/screenshots/` referenciadas en "Demostración" del README | ⏳ Capturas pendientes (manuales) | `docs(examen)` |
-| Pentest en vivo de `events` con tokens Auth0 (P17, P18) | ⏳ Pendiente (requiere configurar Auth0 + Third-Party Auth) | — |
+| Login Auth0 en Expo Go contra el tenant real y pestaña Eventos cargada con el token de Auth0 (Third-Party Auth + Action `role`) | ✅ Probado en un teléfono | `0d528d0` |
+| P18 en vivo (validación + cuota de 200): encontró que `latitude` sin `longitude` pasaba el CHECK; corregido | ✅ | `c4f2f4c` |
+| P17 en vivo: aislamiento probado con cuentas de Supabase; falta con dos cuentas de Auth0 | ⏳ Parcial | — |
 
 **Decisiones:**
 - `expo-auth-session` en lugar de `react-native-auth0`, porque la app corre en Expo Go y no tiene módulos nativos propios.

@@ -12,7 +12,7 @@
 ![Material Design 3](https://img.shields.io/badge/Material_Design-3-757575?logo=materialdesign&logoColor=white)
 ![Expo Web](https://img.shields.io/badge/Expo_Web-responsive-4630EB?logo=googlechrome&logoColor=white)
 ![Jest 124 tests](https://img.shields.io/badge/Jest-124_tests-C21325?logo=jest&logoColor=white)
-![Pentest 13/13](https://img.shields.io/badge/Pentest-13%2F13-0F766E)
+![Pentest 17/18](https://img.shields.io/badge/Pentest-17%2F18-0F766E)
 
 <img src="docs/screenshots/mobile-auth0-login.png" width="200" alt="Inicio de sesión con Auth0 en Expo Go" />&nbsp;&nbsp;
 <img src="docs/screenshots/mobile-events-md3.png" width="200" alt="Lista de eventos con Material Design 3 en el móvil" />&nbsp;&nbsp;
@@ -201,7 +201,7 @@ La configuración de Auth0 (app Native, callback `exp://<IP>:8081/--/auth` y `my
 > [!WARNING]
 > El registro está abierto y la Publishable key va dentro de la app, así que cualquiera podría crear cuentas. Los límites acotan lo que guarda cada una, y en el plan Free no hay cobros extra (al llegar a 500 MB la base queda en solo lectura). Fuera de las demos conviene desactivar **"Allow new users to sign up"** en Supabase y revisar **Usage**.
 
-La auditoría completa (dependencias, permisos, secretos, almacenamiento y **13 escenarios de pentest**, incluidos el aislamiento entre usuarios y los límites de uso probados contra Supabase) está en [`SECURITY_AUDIT.md`](SECURITY_AUDIT.md).
+La auditoría completa (dependencias, permisos, secretos, almacenamiento y **18 escenarios de pentest**, incluidos el aislamiento entre usuarios y los límites de uso de tareas y eventos probados contra Supabase; P17 está pendiente de repetir con dos cuentas de Auth0) está en [`SECURITY_AUDIT.md`](SECURITY_AUDIT.md).
 
 ## Calidad y pruebas
 
