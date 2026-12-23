@@ -101,7 +101,7 @@ Las tareas en JSON plano de EV2 se leen una vez y se vuelven a cifrar en el sigu
 | P17 | Leer, editar o borrar eventos de otro usuario; asignarse un `owner_id` ajeno | Políticas `events_*_own` con `auth.jwt()->>'sub'`, `owner_id` congelado por trigger, cliente sin `owner_id` (`events.test.ts`); ids codificados contra inyección de filtros | ⏳ Unitarias ✅; **pendiente** de ejecutar contra el proyecto real como P4 (requiere tenant Auth0 + Third-Party Auth) |
 | P18 | Saturar `events` (registro abierto) o enviar datos fuera de rango | CHECK de largo, estado, coordenadas e `image_url` HTTPS + trigger `events_quota` (200 por usuario) en `events_schema.sql`; el cliente valida antes de enviar | ⏳ Unitarias ✅; **pendiente** de ejecutar en vivo como P13 |
 
-Ejecutar: `yarn jest` (122 tests, 12 suites).
+Ejecutar: `yarn jest` (124 tests, 12 suites).
 
 ## 7. Riesgos residuales y recomendaciones
 

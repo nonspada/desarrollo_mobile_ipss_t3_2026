@@ -11,7 +11,7 @@
 ![Auth0](https://img.shields.io/badge/Auth0-OIDC_%2B_PKCE-EB5424?logo=auth0&logoColor=white)
 ![Material Design 3](https://img.shields.io/badge/Material_Design-3-757575?logo=materialdesign&logoColor=white)
 ![Expo Web](https://img.shields.io/badge/Expo_Web-responsive-4630EB?logo=googlechrome&logoColor=white)
-![Jest 122 tests](https://img.shields.io/badge/Jest-122_tests-C21325?logo=jest&logoColor=white)
+![Jest 124 tests](https://img.shields.io/badge/Jest-124_tests-C21325?logo=jest&logoColor=white)
 ![Pentest 13/13](https://img.shields.io/badge/Pentest-13%2F13-0F766E)
 
 <img src="docs/screenshots/01-login.png" width="200" />&nbsp;&nbsp;
@@ -92,7 +92,7 @@ Capturas nuevas del Examen, en [`docs/screenshots/examen/`](docs/screenshots/exa
 | <img src="docs/screenshots/examen/mobile-events-md3.png" width="200" alt="Lista de eventos con tarjetas Material Design 3, pestañas Tareas y Eventos y botón Nuevo evento en el móvil" /> | Android · Expo Go (`<dispositivo>`, `<resolución>`, Android `<versión>`) | `mobile-events-md3.png` — Lista/CRUD de eventos con Material Design 3 en móvil |
 | <img src="docs/screenshots/examen/web-events-md3.png" width="320" alt="App en el navegador con la lista de eventos centrada en una columna de 720 píxeles sobre un escritorio ancho" /> | Expo Web · `<navegador>` (`1440×900`, `<SO>`) | `web-events-md3.png` — App en el navegador (Expo Web) con diseño responsivo MD3 y CRUD de eventos |
 | <img src="docs/screenshots/examen/web-event-form-a11y.png" width="320" alt="Formulario de creación de evento en el navegador con errores de validación marcados bajo cada campo" /> | Expo Web · `<navegador>` (`1440×900`, `<SO>`) | `web-event-form-a11y.png` — Formulario de creación/edición de evento en Expo Web con validaciones MD3 |
-| <img src="docs/screenshots/examen/yarn-jest-pass.png" width="320" alt="Terminal con la salida de yarn jest: 12 suites y 122 pruebas aprobadas" /> | Terminal · Linux (`yarn jest`) | `yarn-jest-pass.png` — `yarn jest` con todas las pruebas en verde (12 suites, 122 tests) |
+| <img src="docs/screenshots/examen/yarn-jest-pass.png" width="320" alt="Terminal con la salida de yarn jest: 12 suites y 124 pruebas aprobadas" /> | Terminal · Linux (`yarn jest`) | `yarn-jest-pass.png` — `yarn jest` con todas las pruebas en verde (12 suites, 124 tests) |
 
 ## Arquitectura
 
@@ -234,7 +234,7 @@ La auditoría completa (dependencias, permisos, secretos, almacenamiento y **13 
 
 ```bash
 yarn tsc --noEmit                                                                 # tipos
-yarn jest                                                                         # 122 tests unitarios, de componente, accesibilidad y web
+yarn jest                                                                         # 124 tests unitarios, de componente, accesibilidad y web
 yarn expo export --platform android --output-dir /tmp/check && rm -rf /tmp/check  # smoke bundle (Metro)
 yarn expo export --platform web --output-dir /tmp/web && rm -rf /tmp/web        # smoke bundle web
 ```

@@ -19,6 +19,15 @@ jest.mock('expo-secure-store', () => {
   };
 });
 
+// Default: not Expo Go (dev build/production), so makeRedirectUri decides.
+const mockConstants: { expoConfig: { hostUri?: string }; expoGoConfig: object | null } = { expoConfig: {}, expoGoConfig: null };
+jest.mock('expo-constants', () => ({
+  __esModule: true,
+  get default() {
+    return mockConstants; // read lazily: jest.mock factories are hoisted above this const
+  },
+}));
+
 const mockPrompt = jest.fn();
 jest.mock('expo-auth-session', () => ({
   ResponseType: { Code: 'code' },
@@ -43,6 +52,7 @@ import * as AuthSession from 'expo-auth-session';
 import * as SecureStore from 'expo-secure-store';
 import * as WebBrowser from 'expo-web-browser';
 import * as auth from '../src/auth';
+import * as auth0 from '../src/auth0';
 import { safeKey } from '../src/sanitize';
 
 const secureStore = (SecureStore as unknown as { __store: Map<string, string> }).__store;
@@ -184,5 +194,23 @@ describe('safeKey', () => {
   it('keeps Supabase uuids and makes Auth0 ids SecureStore-safe', () => {
     expect(safeKey('1b4e28ba-2fa1-11d2-883f-0016d3cca427')).toBe('1b4e28ba-2fa1-11d2-883f-0016d3cca427');
     expect(safeKey('auth0|abc123')).toBe('auth0_abc123');
+  });
+});
+
+describe('getRedirectUri', () => {
+  afterEach(() => {
+    mockConstants.expoConfig = {};
+    mockConstants.expoGoConfig = null;
+  });
+
+  it('builds the exp:// deep link in Expo Go even if makeRedirectUri returns the custom scheme', () => {
+    mockConstants.expoConfig = { hostUri: '192.168.1.20:8081' };
+    mockConstants.expoGoConfig = { developer: { tool: 'expo-cli' } };
+    expect(auth0.getRedirectUri()).toBe('exp://192.168.1.20:8081/--/auth');
+  });
+
+  it('uses the app scheme outside Expo Go', () => {
+    mockConstants.expoConfig = { hostUri: '192.168.1.20:8081' };
+    expect(auth0.getRedirectUri()).toBe('mytodos://auth');
   });
 });

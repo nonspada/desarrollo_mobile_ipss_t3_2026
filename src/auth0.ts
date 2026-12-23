@@ -1,4 +1,6 @@
+import Constants from 'expo-constants';
 import * as AuthSession from 'expo-auth-session';
+import { Platform } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { config } from './config';
 import { sanitizeText } from './sanitize';
@@ -27,7 +29,17 @@ const discovery = (): AuthSession.DiscoveryDocument => ({
 });
 
 /** mytodos://auth on dev/standalone builds, exp://<host>/--/auth inside Expo Go. */
-export const getRedirectUri = () => AuthSession.makeRedirectUri({ scheme: 'mytodos', path: 'auth' });
+/**
+ * Expo Go (SDK 58) can report an executionEnvironment other than 'storeClient', so makeRedirectUri
+ * returns "mytodos://auth", a scheme Expo Go cannot open: the browser stays on Auth0's redirect page.
+ * Expo Go always ships expoGoConfig in its manifest, so build its exp:// deep link explicitly.
+ * Builds use the "mytodos" scheme from app.json; web uses <origin>/auth.
+ */
+export function getRedirectUri(): string {
+  const host = Constants.expoConfig?.hostUri ?? Constants.expoGoConfig?.debuggerHost;
+  if (Platform.OS !== 'web' && Constants.expoGoConfig && host) return `exp://${host}/--/auth`;
+  return AuthSession.makeRedirectUri({ scheme: 'mytodos', path: 'auth' });
+}
 
 /** Reads display claims from the ID token. It comes straight from the token endpoint over TLS
  * (code flow), so it is trusted for profile data; authorization relies on the access token,
