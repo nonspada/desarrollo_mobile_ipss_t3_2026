@@ -2478,6 +2478,25 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@react-native-community/datetimepicker@npm:9.2.1":
+  version: 9.2.1
+  resolution: "@react-native-community/datetimepicker@npm:9.2.1"
+  dependencies:
+    invariant: "npm:^2.2.4"
+  peerDependencies:
+    expo: ">=52.0.0"
+    react: "*"
+    react-native: "*"
+    react-native-windows: "*"
+  peerDependenciesMeta:
+    expo:
+      optional: true
+    react-native-windows:
+      optional: true
+  checksum: 10c0/6d6c4703506d6c3e8f933461094fcb23227a88481af2de13179004aa54537fd7d74ae4566860f90a784b5636516bbd463b8af844543fb85db5dc9cdfc4c0381e
+  languageName: node
+  linkType: hard
+
 "@react-native/asset-utils@npm:0.88.1":
   version: 0.88.1
   resolution: "@react-native/asset-utils@npm:0.88.1"
@@ -4014,6 +4033,7 @@ __metadata:
     "@expo-google-fonts/atkinson-hyperlegible-next": "npm:^0.4.1"
     "@expo/metro-runtime": "npm:~58.0.19"
     "@react-native-async-storage/async-storage": "npm:2.2.0"
+    "@react-native-community/datetimepicker": "npm:9.2.1"
     "@react-native/jest-preset": "npm:0.88.1"
     "@testing-library/react-native": "npm:14.1.0"
     "@types/jest": "npm:^30.0.0"
