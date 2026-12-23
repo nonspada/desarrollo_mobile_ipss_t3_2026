@@ -106,6 +106,7 @@ que las ramas de la matriz de `5_MVP.md` queden cubiertas explícitamente.
 | Capturas nuevas en `docs/screenshots/` referenciadas en "Demostración" del README | ⏳ Capturas pendientes (manuales) | `docs(examen)` |
 | Dirección visual "Libreta de campo" sobre MD3: paleta verde de carta, Atkinson Hyperlegible, tarjetas con riel de sincronización, sello y bloque de día | ✅ | `346b8bd`, `e580625` |
 | Login Auth0 en Expo Go contra el tenant real y pestaña Eventos cargada con el token de Auth0 (Third-Party Auth + Action `role`) | ✅ Probado en un teléfono | `0d528d0` |
+| Code review de la rama (4 hallazgos importantes, todos corregidos con test): refresco concurrente con rotación cerraba la sesión; ids de tareas importadas chocaban entre usuarios de Auth0; en web la clave AES duraba menos que las tareas; en web el logout de Auth0 quedaba bloqueado | ✅ | `10ef8a7`, `98cf35a`, `f9ea5db`, `eea065f` |
 | P18 en vivo (validación + cuota de 200): encontró que `latitude` sin `longitude` pasaba el CHECK; corregido | ✅ | `c4f2f4c` |
 | P17 en vivo: aislamiento probado con cuentas de Supabase; falta con dos cuentas de Auth0 | ⏳ Parcial | — |
 
@@ -120,4 +121,4 @@ que las ramas de la matriz de `5_MVP.md` queden cubiertas explícitamente.
 - Redirect de Auth0 en Expo Go: en SDK 58, `Constants.executionEnvironment` no siempre es `storeClient` dentro de Expo Go, y `makeRedirectUri` devolvía `mytodos://auth` (esquema que Expo Go no abre: el navegador quedaba en "Redirecting to mytodos://auth"). `getRedirectUri()` detecta Expo Go por `expoGoConfig` y arma `exp://<IP>:8081/--/auth`.
 - Expo Web con alternativas en vez de ramas por plataforma en cada pantalla: `secureStore.ts` usa `sessionStorage` para la sesión y `localStorage` para la clave AES, que debe durar lo mismo que las tareas (el navegador no tiene keystore; se acepta como riesgo 10) y `webAlert.ts` reemplaza `Alert.alert`, que en `react-native-web` no hace nada y se saltaba las confirmaciones de borrado. El AES-GCM de `expo-crypto` funciona en web sin cambios.
 
-**Verificación:** `yarn tsc --noEmit` ✅ · `yarn expo export --platform android` ✅ · `yarn expo export --platform web` ✅ (login renderizado en Chromium headless a 1440 y 375 px) · `yarn jest` 128/128 ✅ (12 suites).
+**Verificación:** `yarn tsc --noEmit` ✅ · `yarn expo export --platform android` ✅ · `yarn expo export --platform web` ✅ (login renderizado en Chromium headless a 1440 y 375 px) · `yarn jest` 133/133 ✅ (12 suites).
