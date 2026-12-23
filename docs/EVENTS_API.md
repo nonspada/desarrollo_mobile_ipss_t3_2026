@@ -23,7 +23,7 @@ Contrato del módulo remoto de **Eventos**. El cliente es [`src/events.ts`](../s
 | `owner_id` | `text` | `sub` del JWT (uuid de Supabase o `auth0\|…`); no se puede modificar |
 | `title` | `text` | Obligatorio, 1–120 caracteres, sin caracteres de control |
 | `description` | `text` | ≤ 1000 caracteres (por defecto `''`) |
-| `event_date` | `timestamptz` | Obligatorio, ISO 8601. La app lo pide como `AAAA-MM-DD HH:mm` en hora local |
+| `event_date` | `timestamptz` | Obligatorio, ISO 8601. La app lo elige con el selector nativo de fecha y hora (en web, `datetime-local`) en hora local y lo envía en UTC |
 | `location` | `text` | ≤ 200 caracteres (por defecto `''`) |
 | `latitude` / `longitude` | `double precision` | Opcionales. Van las dos o ninguna; rango ±90 / ±180; se rechaza `(0, 0)` |
 | `image_url` | `text` | Opcional, debe empezar con `https://`, ≤ 2048 caracteres |

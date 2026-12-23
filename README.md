@@ -11,7 +11,7 @@
 ![Auth0](https://img.shields.io/badge/Auth0-OIDC_%2B_PKCE-EB5424?logo=auth0&logoColor=white)
 ![Material Design 3](https://img.shields.io/badge/Material_Design-3-757575?logo=materialdesign&logoColor=white)
 ![Expo Web](https://img.shields.io/badge/Expo_Web-responsive-4630EB?logo=googlechrome&logoColor=white)
-![Jest 134 tests](https://img.shields.io/badge/Jest-134_tests-C21325?logo=jest&logoColor=white)
+![Jest 139 tests](https://img.shields.io/badge/Jest-139_tests-C21325?logo=jest&logoColor=white)
 ![Pentest 17/18](https://img.shields.io/badge/Pentest-17%2F18-0F766E)
 
 <img src="docs/screenshots/mobile-auth0-login.png" width="200" alt="Inicio de sesión con Auth0 en Expo Go" />&nbsp;&nbsp;
@@ -38,7 +38,7 @@
 |---|---|---|
 | 🔑 | **Auth0 (OIDC)** | "Continuar con Auth0": Universal Login con Authorization Code + PKCE. Tokens en SecureStore, refresco con rotación, cancelación y errores manejados. Cerrar sesión revoca el token y la sesión SSO. |
 | 🔐 | **Cuenta con correo** | Registro e inicio de sesión con email en Supabase Auth (se mantiene junto a Auth0). La sesión se renueva sola; si no se puede renovar, se cierra. |
-| 📅 | **Eventos (CRUD remoto)** | Lista con pull-to-refresh, detalle, formulario validado para crear y editar, y eliminación con confirmación, todo contra Supabase. Estados de carga, vacío y error de red. |
+| 📅 | **Eventos (CRUD remoto)** | Lista con pull-to-refresh, detalle, formulario validado para crear y editar (fecha y hora con el selector nativo: calendario y reloj Material en Android, ruleta en iOS, `datetime-local` en web), y eliminación con confirmación, todo contra Supabase. Estados de carga, vacío y error de red. |
 | 🌐 | **Móvil + Expo Web** | La misma app corre en Expo Go / emulador y en el navegador (`yarn web`), con columna centrada de 720 px en pantallas anchas y alternativas web para lo que es solo nativo. |
 | ♿ | **Material Design 3 y accesibilidad** | Tokens MD3 con dirección visual propia ("libreta de campo": verde de carta, tipografía Atkinson Hyperlegible y un "sello" con lugar, precisión y hora en cada tarjeta), áreas táctiles de 48 dp, contraste AA, roles, etiquetas, estados y anuncios *live* para lectores de pantalla. |
 | 📝 | **Tareas** | Crear con título, descripción, foto y ubicación; editar título, descripción y foto; eliminar con confirmación. |
@@ -65,7 +65,7 @@ Capturas de la app en Expo Go (móvil) y en el navegador (Expo Web), en [`docs/s
 | <img src="docs/screenshots/mobile-events-md3.png" width="200" alt="Lista de eventos con tarjetas Material Design 3, pestañas Tareas y Eventos y botón Nuevo evento en el móvil" /> | Android · Expo Go (`<dispositivo>`, `<resolución>`, Android `<versión>`) | `mobile-events-md3.png` — Lista/CRUD de eventos con Material Design 3 en móvil |
 | <img src="docs/screenshots/web-events-md3.png" width="320" alt="App en el navegador con la lista de eventos centrada en una columna de 720 píxeles sobre un escritorio ancho" /> | Expo Web · `<navegador>` (`1440×900`, `<SO>`) | `web-events-md3.png` — App en el navegador (Expo Web) con diseño responsivo MD3 y CRUD de eventos |
 | <img src="docs/screenshots/web-event-form-a11y.png" width="320" alt="Formulario de creación de evento en el navegador con errores de validación marcados bajo cada campo" /> | Expo Web · `<navegador>` (`1440×900`, `<SO>`) | `web-event-form-a11y.png` — Formulario de creación/edición de evento en Expo Web con validaciones MD3 |
-| <img src="docs/screenshots/yarn-jest-pass.png" width="320" alt="Terminal con la salida de yarn jest: 12 suites y 134 pruebas aprobadas" /> | Terminal · Linux (`yarn jest`) | `yarn-jest-pass.png` — `yarn jest` con todas las pruebas en verde (12 suites, 134 tests) |
+| <img src="docs/screenshots/yarn-jest-pass.png" width="320" alt="Terminal con la salida de yarn jest: 13 suites y 139 pruebas aprobadas" /> | Terminal · Linux (`yarn jest`) | `yarn-jest-pass.png` — `yarn jest` con todas las pruebas en verde (13 suites, 139 tests) |
 
 ## Arquitectura
 
@@ -207,7 +207,7 @@ La auditoría completa (dependencias, permisos, secretos, almacenamiento y **18 
 
 ```bash
 yarn tsc --noEmit                                                                 # tipos
-yarn jest                                                                         # 134 tests unitarios, de componente, accesibilidad y web
+yarn jest                                                                         # 139 tests unitarios, de componente, accesibilidad y web
 yarn expo export --platform android --output-dir /tmp/check && rm -rf /tmp/check  # smoke bundle (Metro)
 yarn expo export --platform web --output-dir /tmp/web && rm -rf /tmp/web        # smoke bundle web
 ```
@@ -223,7 +223,8 @@ yarn expo export --platform web --output-dir /tmp/web && rm -rf /tmp/web        
 | `App.test.tsx` | login/logout, estados de sincronización | `auth`, `storage`, `sync` |
 | `auth0.test.ts` | PKCE + *audience*, tokens solo en SecureStore, cancelación, `access_denied`, red, refresco con rotación, `invalid_grant`, logout | `expo-auth-session`, `expo-web-browser` |
 | `events.test.ts` | CRUD (rutas, payloads, sin `owner_id`), ids codificados, errores HTTP/PostgREST, validación y fechas | `fetch` |
-| `EventsScreen.test.tsx` | vacío, error + reintentar, pull-to-refresh, detalle, validación anunciada, crear, error del servidor, eliminar con confirmación | `events` |
+| `EventsScreen.test.tsx` | vacío, error + reintentar, pull-to-refresh, detalle, validación anunciada (fecha sin elegir), crear eligiendo fecha y hora, error del servidor, eliminar con confirmación | `events` |
+| `DateTimeField.test.tsx` | diálogos Material de 24 h en Android (solo aplica al confirmar), ruleta de iOS con "Listo", `datetime-local` en web con `aria-invalid`, combinar fecha y hora | `@react-native-community/datetimepicker` |
 | `web.test.ts` | `Platform.OS = 'web'`: `sessionStorage`/`localStorage` en vez de SecureStore, `Alert` → `window.confirm`, permisos sin "Abrir ajustes", foto sin filesystem | `expo-secure-store`, `expo-file-system` |
 | `a11y.test.tsx` | contraste WCAG AA de los roles MD3, 48 dp, roles, etiquetas y estados, errores de Auth0 como alerta, orden y énfasis del login, pestañas protegidas | `auth`, `storage`, `events` |
 
@@ -292,6 +293,7 @@ src/events.ts         # CRUD de eventos contra PostgREST, validación y mapeo de
 src/EventsScreen.tsx  # lista con pull-to-refresh, estados vacío/error, navegación a detalle y formulario
 src/EventDetail.tsx   # detalle de un evento con editar/eliminar
 src/EventForm.tsx     # formulario validado de alta/edición de eventos
+src/DateTimeField.tsx # selector nativo de fecha y hora (.web.tsx: input datetime-local)
 src/TaskForm.tsx      # formulario de alta/edición (foto, GPS en el alta)
 src/TaskItem.tsx      # tarjeta: miniatura, ubicación con coordenadas, estado de sincronización
 __tests__/            # Jest: auth, auth0, storage, sync, events, photos, location, TaskForm, App, EventsScreen, a11y, web
@@ -350,7 +352,6 @@ La regla queda escrita en `AGENTS.md` y `CLAUDE.md`, para que cualquier agente m
 - La sincronización solo sube cambios: no descarga tareas creadas en otro dispositivo.
 - No hay recuperación de contraseña (con correo), CAPTCHA ni certificate pinning.
 - En Expo Go, la URL de callback de Auth0 (`exp://<IP>:8081/--/auth`) cambia con la IP de la red y hay que actualizarla en Auth0.
-- La fecha del evento se escribe como texto `AAAA-MM-DD HH:mm` (sin selector nativo, para no agregar dependencias).
 - Los eventos solo existen en el servidor: sin conexión no se pueden ver ni editar.
 - Al llegar al tope de 500 tareas, la sincronización se detiene (con su mensaje) hasta eliminar tareas; las nuevas quedan `pending`.
 - En Expo Web no hay keystore: la sesión vive en `sessionStorage` (al cerrar la pestaña hay que volver a entrar) y la clave AES en `localStorage` junto a las tareas, así que en web el cifrado local casi no protege (riesgo 10). Las fotos quedan como `blob:` y no sobreviven a la recarga; el GPS depende del permiso del navegador.

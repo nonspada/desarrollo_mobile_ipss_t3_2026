@@ -27,6 +27,7 @@ como indica `AGENTS.md`.
 | `expo-auth-session` + `expo-web-browser` | Examen — Auth0 | Authorization Code + PKCE con Universal Login en el navegador del sistema; funcionan en Expo Go (a diferencia de `react-native-auth0`, que requiere módulos nativos). |
 | `expo-constants` | Examen — Auth0 en Expo Go | Detecta Expo Go (`expoGoConfig`) para armar la URL de retorno `exp://<IP>:8081/--/auth`. |
 | `react-native-web` + `react-dom` + `@expo/metro-runtime` | Examen — Expo Web | Runtime oficial de Expo para ejecutar la misma app en el navegador (`yarn web`). |
+| `@react-native-community/datetimepicker` | Examen — Eventos | Selector nativo de fecha y hora (incluido en Expo Go). No soporta web: allí `DateTimeField.web.tsx` usa `<input type="datetime-local">`. |
 | `expo-font` + `@expo-google-fonts/atkinson-hyperlegible-next` / `-mono` | Examen — MD3 y accesibilidad | Tipografía Atkinson Hyperlegible (Braille Institute, pensada para baja visión); la variante mono se usa para coordenadas, horas y fechas. |
 | `@react-native-async-storage/async-storage` | 2, 3, 4 — persistencia de usuarios/tareas | Paquete de referencia recomendado por la documentación de Expo/React Native para persistencia clave-valor no sensible (lista de usuarios con hash, tareas por usuario). Mantenido por la org `react-native-async-storage`, instalable vía `expo install`. |
 

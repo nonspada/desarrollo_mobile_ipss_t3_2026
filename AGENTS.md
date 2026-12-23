@@ -31,7 +31,7 @@ Mobile To-Do app (MyToDos), multi-user, with camera/GPS peripherals, Supabase ba
 - `src/` — `types`, `config` (env), `api` (HTTPS-only fetch), `auth` (session adapter: Supabase or
   Auth0), `auth0` (PKCE login/refresh/revoke), `crypto` (AES-GCM per-user key), `secureStore`
   (SecureStore; web: sessionStorage, or localStorage with `persistent`), `webAlert` (Alert → window.confirm on web), `storage`
-  (encrypted AsyncStorage), `sync` (push/import), `events` (remote Events CRUD), `sanitize`, `permissions`,
+  (encrypted AsyncStorage), `sync` (push/import), `events` (remote Events CRUD), `DateTimeField` (native date/time picker; `.web.tsx` uses `datetime-local`), `sanitize`, `permissions`,
   `photos`, `location`, `theme` (MD3 tokens), `ui` (shared accessible MD3 components) and the screens.
 - `__tests__/` Jest suites · `test-utils/` deterministic native mocks · `e2e/` Appium specs ·
   `supabase/schema.sql` table + RLS.
@@ -48,6 +48,7 @@ Mobile To-Do app (MyToDos), multi-user, with camera/GPS peripherals, Supabase ba
   "Libreta de campo": map-green seed, Atkinson Hyperlegible (one face per weight via `fonts`), outlined
   cards with a mono `stamp` line; change role values, not roles. Interactive elements
   must be ≥48dp with Spanish `accessibilityLabel`/role/state; announce errors with live regions.
+- Event date/time uses `@react-native-community/datetimepicker` with each platform's native style (Material dialogs on Android, spinner on iOS); no hand-typed dates.
 - Expo Web is supported (`yarn web`): native-only APIs go through fallbacks (`secureStore`, `webAlert`,
   `Platform.OS === 'web'` in `photos`/`permissions`); never import SecureStore or expo-file-system directly elsewhere.
 
