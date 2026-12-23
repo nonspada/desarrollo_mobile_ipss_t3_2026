@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { EVENT_STATUSES, LOCATION_MAX, formatEventDate, parseEventDate, validateEvent, type EventErrors } from './events';
+import DateTimeField from './DateTimeField';
+import { EVENT_STATUSES, LOCATION_MAX, validateEvent, type EventErrors } from './events';
 import { DESCRIPTION_MAX, TITLE_MAX } from './sanitize';
 import { md3, spacing, typography } from './theme';
 import type { EventInput, EventItem, EventStatus } from './types';
@@ -25,7 +26,7 @@ const toNumber = (text: string) => (text.trim() ? Number(text.trim().replace(','
 export default function EventForm({ event, saving, serverError, onSubmit, onCancel }: Props) {
   const [title, setTitle] = useState(event?.title ?? '');
   const [description, setDescription] = useState(event?.description ?? '');
-  const [date, setDate] = useState(event ? formatEventDate(event.eventDate) : '');
+  const [date, setDate] = useState<Date | null>(event ? new Date(event.eventDate) : null);
   const [location, setLocation] = useState(event?.location ?? '');
   const [latitude, setLatitude] = useState(event?.latitude?.toString() ?? '');
   const [longitude, setLongitude] = useState(event?.longitude?.toString() ?? '');
@@ -37,7 +38,7 @@ export default function EventForm({ event, saving, serverError, onSubmit, onCanc
     const input: EventInput = {
       title,
       description,
-      eventDate: parseEventDate(date) ?? '',
+      eventDate: date ? date.toISOString() : '',
       location,
       latitude: toNumber(latitude),
       longitude: toNumber(longitude),
@@ -61,16 +62,7 @@ export default function EventForm({ event, saving, serverError, onSubmit, onCanc
       ) : null}
       {serverError ? <StatusMessage tone="error" testID="event-form-server-error">{serverError}</StatusMessage> : null}
       <TextField label="Título" testID="event-title" value={title} onChangeText={setTitle} maxLength={TITLE_MAX} error={errors.title} />
-      <TextField
-        label="Fecha y hora"
-        testID="event-date"
-        value={date}
-        onChangeText={setDate}
-        placeholder="AAAA-MM-DD HH:mm"
-        helper="Ejemplo: 2026-12-24 20:30"
-        keyboardType="numbers-and-punctuation"
-        error={errors.eventDate}
-      />
+      <DateTimeField label="Fecha y hora" testID="event-date" value={date} onChange={setDate} error={errors.eventDate} />
       <TextField
         label="Descripción"
         testID="event-description"

@@ -80,7 +80,7 @@ export function validateEvent(input: EventInput): { payload: EventPayload | null
   const { latitude, longitude } = input;
 
   if (!title) errors.title = 'El título es obligatorio.';
-  if (!eventDate) errors.eventDate = 'Usa el formato AAAA-MM-DD HH:mm con una fecha válida.';
+  if (!eventDate) errors.eventDate = 'Elige la fecha y la hora del evento.';
   if (!EVENT_STATUSES.includes(input.status)) errors.status = 'Estado no válido.';
   if (imageUrl && !/^https:\/\/\S+$/i.test(imageUrl)) errors.imageUrl = 'La URL de la imagen debe comenzar con https://.';
   const hasLat = latitude !== null && latitude !== undefined;

@@ -62,3 +62,16 @@ export function createSecureStoreMock() {
     deleteItemAsync: jest.fn(async (key: string) => void store.delete(key)),
   };
 }
+
+/**
+ * @react-native-community/datetimepicker: the inline (iOS) picker renders as a plain View whose
+ * onChange tests fire by hand; the Android dialog API is a jest.fn tests can resolve.
+ */
+export function dateTimePicker() {
+  const { createElement } = require('react');
+  return {
+    __esModule: true,
+    default: (props: Record<string, unknown>) => createElement('View', props),
+    DateTimePickerAndroid: { open: jest.fn(), dismiss: jest.fn() },
+  };
+}

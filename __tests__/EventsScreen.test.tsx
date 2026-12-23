@@ -10,11 +10,21 @@ jest.mock('../src/events', () => {
   };
 });
 
+jest.mock('@react-native-community/datetimepicker', () => require('../test-utils/nativeMocks').dateTimePicker());
+
 import { Alert } from 'react-native';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import EventsScreen from '../src/EventsScreen';
 import * as events from '../src/events';
 import type { EventItem } from '../src/types';
+
+/** Picks day and time through the inline (iOS) spinner, as a user would. */
+async function pickDate(view: Awaited<ReturnType<typeof render>>, date: Date) {
+  for (const part of ['day', 'time'] as const) {
+    await fireEvent.press(view.getByTestId(`event-date-${part}`));
+    await fireEvent(view.getByTestId('event-date-picker'), 'onChange', { type: 'set' }, date);
+  }
+}
 
 const listEvents = events.listEvents as jest.Mock;
 const getEvent = events.getEvent as jest.Mock;
@@ -94,11 +104,13 @@ describe('EventsScreen', () => {
     const view = await render(<EventsScreen getToken={getToken} />);
     await fireEvent.press(await view.findByRole('button', { name: 'Crear nuevo evento' }));
 
-    await fireEvent.changeText(view.getByLabelText('Fecha y hora'), '31-12-2026');
     await fireEvent.press(view.getByRole('button', { name: 'Crear evento' }));
 
     expect(view.getByText('Revisa 2 campos marcados.')).toBeTruthy();
     expect(view.getByText('El título es obligatorio.')).toBeTruthy();
+    expect(view.getByText('Elige la fecha y la hora del evento.')).toBeTruthy();
+    expect(view.getByRole('button', { name: 'Fecha del evento: sin elegir' }).props.accessibilityHint)
+      .toBe('Error: Elige la fecha y la hora del evento.');
     expect(view.getByLabelText('Título').props.accessibilityHint).toBe('Error: El título es obligatorio.');
     expect(createEvent).not.toHaveBeenCalled();
   });
@@ -110,14 +122,18 @@ describe('EventsScreen', () => {
     await fireEvent.press(await view.findByRole('button', { name: 'Crear nuevo evento' }));
 
     await fireEvent.changeText(view.getByLabelText('Título'), 'Nuevo');
-    await fireEvent.changeText(view.getByLabelText('Fecha y hora'), '2026-12-30 18:00');
+    await pickDate(view, new Date(2026, 11, 30, 18, 0));
     const completed = view.getByRole('radio', { name: 'Realizado' });
     await fireEvent.press(completed);
     expect(view.getByRole('radio', { name: 'Realizado' }).props.accessibilityState).toMatchObject({ checked: true });
     await fireEvent.press(view.getByRole('button', { name: 'Crear evento' }));
 
     await waitFor(() => expect(createEvent).toHaveBeenCalled());
-    expect(createEvent.mock.calls[0][0]).toMatchObject({ title: 'Nuevo', status: 'completed' });
+    expect(createEvent.mock.calls[0][0]).toMatchObject({
+      title: 'Nuevo',
+      status: 'completed',
+      eventDate: new Date(2026, 11, 30, 18, 0).toISOString(),
+    });
     expect(await view.findByText('Evento creado.')).toBeTruthy();
     expect(view.getByTestId('events-notice').props.accessibilityLiveRegion).toBe('polite');
   });
@@ -128,7 +144,7 @@ describe('EventsScreen', () => {
     const view = await render(<EventsScreen getToken={getToken} />);
     await fireEvent.press(await view.findByRole('button', { name: 'Crear nuevo evento' }));
     await fireEvent.changeText(view.getByLabelText('Título'), 'Uno más');
-    await fireEvent.changeText(view.getByLabelText('Fecha y hora'), '2026-12-30 18:00');
+    await pickDate(view, new Date(2026, 11, 30, 18, 0));
     await fireEvent.press(view.getByRole('button', { name: 'Crear evento' }));
 
     expect(await view.findByText(/máximo de 200 eventos/)).toBeTruthy();
