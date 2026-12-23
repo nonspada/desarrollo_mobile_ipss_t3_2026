@@ -33,7 +33,11 @@ alter table public.events add constraint events_status_valid check (status in ('
 alter table public.events drop constraint if exists events_coordinates_valid;
 alter table public.events add constraint events_coordinates_valid check (
   (latitude is null and longitude is null)
-  or (latitude between -90 and 90 and longitude between -180 and 180 and not (latitude = 0 and longitude = 0))
+  -- Explicit NOT NULLs: with one side null the range test yields NULL, and CHECK treats NULL as
+  -- a pass (found by P18: latitude without longitude was accepted).
+  or (latitude is not null and longitude is not null
+      and latitude between -90 and 90 and longitude between -180 and 180
+      and not (latitude = 0 and longitude = 0))
 );
 alter table public.events drop constraint if exists events_image_url_https;
 alter table public.events add constraint events_image_url_https
