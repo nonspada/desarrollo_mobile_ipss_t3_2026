@@ -7,8 +7,8 @@ graph TD
   App["App.tsx (auth state + routing condicional)"]
   App --> Login["LoginScreen.tsx"]
   App --> Main["Pantalla de tareas (actual)"]
-  Main --> Form["TaskForm.tsx (+ foto + GPS)"]
-  Main --> List["FlatList"]
+  Main --> List["FlatList + '+ Agregar nueva tarea'"]
+  Main --> Form["TaskForm.tsx (+ foto + GPS), vista aparte"]
   List --> Item["TaskItem.tsx (+ miniatura + badge ubicación)"]
   App -.-> Auth["auth.ts"]
   App -.-> Storage["storage.ts (AsyncStorage namespaced)"]
@@ -23,6 +23,9 @@ graph TD
   `storage.ts` filtradas/namespaced por `currentUser.id`.
 - Sin usuario activo → se renderiza `LoginScreen`, no la lista. Mismo patrón condicional
   que ya existe para `editingTask`.
+- Con sesión, la pestaña Tareas muestra primero la lista. "+ Agregar nueva tarea" (o "Editar" en una
+  tarjeta) abre `TaskForm` en su propia vista, como el formulario de Eventos; "Cancelar" o guardar
+  vuelven a la lista, y guardar muestra un aviso ("Tarea agregada." / "Tarea actualizada.").
 
 ## Flujo: login / registro
 
