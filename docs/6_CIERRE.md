@@ -104,6 +104,7 @@ que las ramas de la matriz de `5_MVP.md` queden cubiertas explícitamente.
 | Documentación: `EXAMEN_SETUP.md`, `EVENTS_API.md`, README, auditoría | ✅ | `docs(examen)` |
 | Expo Web: `react-native-web`, `secureStore.ts` (SecureStore/`sessionStorage`), `webAlert.ts`, foto y permisos sin APIs nativas, columna de 720 px | ✅ | `a65a265`, `621845a`, `c57db0d` |
 | Capturas nuevas en `docs/screenshots/` referenciadas en "Demostración" del README | ⏳ Capturas pendientes (manuales) | `docs(examen)` |
+| Dirección visual "Libreta de campo" sobre MD3: paleta verde de carta, Atkinson Hyperlegible, tarjetas con riel de sincronización, sello y bloque de día | ✅ | `346b8bd`, `e580625` |
 | Login Auth0 en Expo Go contra el tenant real y pestaña Eventos cargada con el token de Auth0 (Third-Party Auth + Action `role`) | ✅ Probado en un teléfono | `0d528d0` |
 | P18 en vivo (validación + cuota de 200): encontró que `latitude` sin `longitude` pasaba el CHECK; corregido | ✅ | `c4f2f4c` |
 | P17 en vivo: aislamiento probado con cuentas de Supabase; falta con dos cuentas de Auth0 | ⏳ Parcial | — |
@@ -115,7 +116,8 @@ que las ramas de la matriz de `5_MVP.md` queden cubiertas explícitamente.
 - MD3 con tokens propios, sin `react-native-paper`: evita dependencias nativas extra y un rediseño completo.
 - Fecha del evento escrita como texto validado, sin `@react-native-community/datetimepicker`, para no sumar otra dependencia nativa.
 - Pestañas Tareas/Eventos con estado en `App.tsx`; se mantiene la decisión de no usar librería de navegación.
+- Diseño: identidad dentro de MD3 en vez de un tema genérico. Se cambian los valores de los roles (no los roles), la tipografía pasa a Atkinson Hyperlegible por su foco en baja visión y los metadatos reales de la app (coordenadas, precisión, hora, sincronización) forman el "sello" de cada tarjeta. Las fuentes cargan sin bloquear el arranque.
 - Redirect de Auth0 en Expo Go: en SDK 58, `Constants.executionEnvironment` no siempre es `storeClient` dentro de Expo Go, y `makeRedirectUri` devolvía `mytodos://auth` (esquema que Expo Go no abre: el navegador quedaba en "Redirecting to mytodos://auth"). `getRedirectUri()` detecta Expo Go por `expoGoConfig` y arma `exp://<IP>:8081/--/auth`.
 - Expo Web con alternativas en vez de ramas por plataforma en cada pantalla: `secureStore.ts` usa `sessionStorage` (el navegador no tiene keystore; se acepta como riesgo 10) y `webAlert.ts` reemplaza `Alert.alert`, que en `react-native-web` no hace nada y se saltaba las confirmaciones de borrado. El AES-GCM de `expo-crypto` funciona en web sin cambios.
 
-**Verificación:** `yarn tsc --noEmit` ✅ · `yarn expo export --platform android` ✅ · `yarn expo export --platform web` ✅ (login renderizado en Chromium headless a 1440 y 375 px) · `yarn jest` 124/124 ✅ (12 suites).
+**Verificación:** `yarn tsc --noEmit` ✅ · `yarn expo export --platform android` ✅ · `yarn expo export --platform web` ✅ (login renderizado en Chromium headless a 1440 y 375 px) · `yarn jest` 128/128 ✅ (12 suites).

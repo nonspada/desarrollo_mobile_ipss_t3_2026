@@ -11,7 +11,7 @@
 ![Auth0](https://img.shields.io/badge/Auth0-OIDC_%2B_PKCE-EB5424?logo=auth0&logoColor=white)
 ![Material Design 3](https://img.shields.io/badge/Material_Design-3-757575?logo=materialdesign&logoColor=white)
 ![Expo Web](https://img.shields.io/badge/Expo_Web-responsive-4630EB?logo=googlechrome&logoColor=white)
-![Jest 124 tests](https://img.shields.io/badge/Jest-124_tests-C21325?logo=jest&logoColor=white)
+![Jest 128 tests](https://img.shields.io/badge/Jest-128_tests-C21325?logo=jest&logoColor=white)
 ![Pentest 17/18](https://img.shields.io/badge/Pentest-17%2F18-0F766E)
 
 <img src="docs/screenshots/mobile-auth0-login.png" width="200" alt="Inicio de sesión con Auth0 en Expo Go" />&nbsp;&nbsp;
@@ -40,7 +40,7 @@
 | 🔐 | **Cuenta con correo** | Registro e inicio de sesión con email en Supabase Auth (se mantiene junto a Auth0). La sesión se renueva sola; si no se puede renovar, se cierra. |
 | 📅 | **Eventos (CRUD remoto)** | Lista con pull-to-refresh, detalle, formulario validado para crear y editar, y eliminación con confirmación, todo contra Supabase. Estados de carga, vacío y error de red. |
 | 🌐 | **Móvil + Expo Web** | La misma app corre en Expo Go / emulador y en el navegador (`yarn web`), con columna centrada de 720 px en pantallas anchas y alternativas web para lo que es solo nativo. |
-| ♿ | **Material Design 3 y accesibilidad** | Tokens MD3, áreas táctiles de 48 dp, contraste AA, roles, etiquetas, estados y anuncios *live* para lectores de pantalla. |
+| ♿ | **Material Design 3 y accesibilidad** | Tokens MD3 con dirección visual propia ("libreta de campo": verde de carta, tipografía Atkinson Hyperlegible y un "sello" con lugar, precisión y hora en cada tarjeta), áreas táctiles de 48 dp, contraste AA, roles, etiquetas, estados y anuncios *live* para lectores de pantalla. |
 | 📝 | **Tareas** | Crear con título, descripción, foto y ubicación; editar título, descripción y foto; eliminar con confirmación. |
 | 📷 | **Cámara y galería** | Foto con la cámara nativa o desde la galería. Se comprime y se copia al almacenamiento permanente de la app. |
 | 📍 | **GPS** | Latitud, longitud, precisión y hora al guardar la tarea, con timeout de 8 s. |
@@ -65,7 +65,7 @@ Capturas de la app en Expo Go (móvil) y en el navegador (Expo Web), en [`docs/s
 | <img src="docs/screenshots/mobile-events-md3.png" width="200" alt="Lista de eventos con tarjetas Material Design 3, pestañas Tareas y Eventos y botón Nuevo evento en el móvil" /> | Android · Expo Go (`<dispositivo>`, `<resolución>`, Android `<versión>`) | `mobile-events-md3.png` — Lista/CRUD de eventos con Material Design 3 en móvil |
 | <img src="docs/screenshots/web-events-md3.png" width="320" alt="App en el navegador con la lista de eventos centrada en una columna de 720 píxeles sobre un escritorio ancho" /> | Expo Web · `<navegador>` (`1440×900`, `<SO>`) | `web-events-md3.png` — App en el navegador (Expo Web) con diseño responsivo MD3 y CRUD de eventos |
 | <img src="docs/screenshots/web-event-form-a11y.png" width="320" alt="Formulario de creación de evento en el navegador con errores de validación marcados bajo cada campo" /> | Expo Web · `<navegador>` (`1440×900`, `<SO>`) | `web-event-form-a11y.png` — Formulario de creación/edición de evento en Expo Web con validaciones MD3 |
-| <img src="docs/screenshots/yarn-jest-pass.png" width="320" alt="Terminal con la salida de yarn jest: 12 suites y 124 pruebas aprobadas" /> | Terminal · Linux (`yarn jest`) | `yarn-jest-pass.png` — `yarn jest` con todas las pruebas en verde (12 suites, 124 tests) |
+| <img src="docs/screenshots/yarn-jest-pass.png" width="320" alt="Terminal con la salida de yarn jest: 12 suites y 128 pruebas aprobadas" /> | Terminal · Linux (`yarn jest`) | `yarn-jest-pass.png` — `yarn jest` con todas las pruebas en verde (12 suites, 128 tests) |
 
 ## Arquitectura
 
@@ -134,7 +134,7 @@ Detalle en [`docs/2_DOMAIN.md`](docs/2_DOMAIN.md).
 | Pruebas | `jest` + `jest-expo` + `@testing-library/react-native` | `30.5.2` / `58.0.15` / `14.1.0` |
 | Pruebas E2E (`e2e/`, proyecto aparte) | Appium + UiAutomator2/XCUITest + WebdriverIO | `^4.1` / `^10.2` |
 
-La app no usa librerías de red ni de cifrado de terceros: la red usa `fetch` y el cifrado usa `expo-crypto`. Auth0 usa `expo-auth-session` y `expo-web-browser`, que funcionan en Expo Go, y Expo Web usa `react-native-web`. MD3 se implementa con tokens propios, sin `react-native-paper`. Detalle en [`docs/3_STACK.md`](docs/3_STACK.md).
+La app no usa librerías de red ni de cifrado de terceros: la red usa `fetch` y el cifrado usa `expo-crypto`. Auth0 usa `expo-auth-session` y `expo-web-browser`, que funcionan en Expo Go, y Expo Web usa `react-native-web`. La tipografía es Atkinson Hyperlegible (`expo-font` + `@expo-google-fonts`), creada por el Braille Institute para personas con baja visión. MD3 se implementa con tokens propios, sin `react-native-paper`. Detalle en [`docs/3_STACK.md`](docs/3_STACK.md).
 
 </details>
 
@@ -207,7 +207,7 @@ La auditoría completa (dependencias, permisos, secretos, almacenamiento y **18 
 
 ```bash
 yarn tsc --noEmit                                                                 # tipos
-yarn jest                                                                         # 124 tests unitarios, de componente, accesibilidad y web
+yarn jest                                                                         # 128 tests unitarios, de componente, accesibilidad y web
 yarn expo export --platform android --output-dir /tmp/check && rm -rf /tmp/check  # smoke bundle (Metro)
 yarn expo export --platform web --output-dir /tmp/web && rm -rf /tmp/web        # smoke bundle web
 ```

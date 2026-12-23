@@ -95,6 +95,7 @@ Después de editar `.env`, iniciar con `yarn expo start -c` para que Expo vuelva
 | Componentes compartidos | `src/ui.tsx`: `Button` (filled/tonal/outlined/text/danger), `TextField`, `StatusMessage`, `SegmentedButtons` | Revisión de código |
 | Áreas táctiles ≥ 48×48 dp | `TOUCH_TARGET = 48` en botones, segmentos, íconos y tarjetas | `a11y.test.tsx` |
 | Contraste WCAG AA | 4.5:1 para texto y 3:1 para bordes y componentes, calculado para cada par de colores usado | `a11y.test.tsx` |
+| Tipografía legible | Atkinson Hyperlegible (cuerpo y títulos) y su variante mono para datos (coordenadas, horas); escala MD3 con una fuente por peso | Revisar las tarjetas de tareas y eventos |
 | Roles, etiquetas y pistas | `accessibilityRole` (`button`, `tab`, `radio`, `header`, `alert`), etiquetas en español que incluyen el nombre del elemento ("Eliminar evento Demo") | `EventsScreen.test.tsx`, `a11y.test.tsx` |
 | Estados | `disabled`, `busy`, `selected` (pestañas) y `checked` (estado del evento) | Tests de estado |
 | Regiones *live* | Errores de validación y de red (`assertive`); confirmaciones CRUD y contadores (`polite`) | `a11y.test.tsx`, `EventsScreen.test.tsx` |

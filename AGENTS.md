@@ -44,7 +44,9 @@ Mobile To-Do app (MyToDos), multi-user, with camera/GPS peripherals, Supabase ba
 - No ESLint configured; don't add it unless asked.
 - Auth0 via `expo-auth-session` (Expo Go), coexisting with Supabase Auth behind `src/auth.ts`.
   Supabase trusts Auth0 JWTs through Third-Party Auth; RLS uses `auth.jwt()->>'sub'`, never `auth.uid()`.
-- MD3 via own tokens in `src/theme.ts` + `src/ui.tsx` (no `react-native-paper`). Interactive elements
+- MD3 via own tokens in `src/theme.ts` + `src/ui.tsx` (no `react-native-paper`). Visual direction
+  "Libreta de campo": map-green seed, Atkinson Hyperlegible (one face per weight via `fonts`), outlined
+  cards with a mono `stamp` line; change role values, not roles. Interactive elements
   must be ≥48dp with Spanish `accessibilityLabel`/role/state; announce errors with live regions.
 - Expo Web is supported (`yarn web`): native-only APIs go through fallbacks (`secureStore`, `webAlert`,
   `Platform.OS === 'web'` in `photos`/`permissions`); never import SecureStore or expo-file-system directly elsewhere.
