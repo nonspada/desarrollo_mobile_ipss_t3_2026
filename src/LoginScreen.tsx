@@ -71,15 +71,6 @@ export default function LoginScreen({ onAuthenticated }: Props) {
           <Text style={styles.title} accessibilityRole="header">
             {mode === 'login' ? 'Iniciar sesión' : 'Crear cuenta'}
           </Text>
-          <Button
-            testID="login-auth0"
-            label="Continuar con Auth0"
-            hint="Abre el inicio de sesión seguro de Auth0 en el navegador"
-            onPress={() => run('auth0', auth.loginWithAuth0)}
-            disabled={busy}
-            busy={loading === 'auth0'}
-          />
-          <Text style={styles.divider}>o con tu correo</Text>
           <TextField
             label="Correo electrónico"
             testID="login-email"
@@ -110,11 +101,20 @@ export default function LoginScreen({ onAuthenticated }: Props) {
           {error ? <StatusMessage tone="error" testID="login-error">{error}</StatusMessage> : null}
           <Button
             testID="login-submit"
-            variant="tonal"
             label={mode === 'login' ? 'Entrar' : 'Registrarme'}
             onPress={handleSubmit}
             disabled={busy || !username.trim() || !password}
             busy={loading === 'password'}
+          />
+          <Text style={styles.divider}>o con</Text>
+          <Button
+            testID="login-auth0"
+            variant="outlined"
+            label="Continuar con Auth0"
+            hint="Abre el inicio de sesión seguro de Auth0 en el navegador"
+            onPress={() => run('auth0', auth.loginWithAuth0)}
+            disabled={busy}
+            busy={loading === 'auth0'}
           />
           <Button
             variant="text"

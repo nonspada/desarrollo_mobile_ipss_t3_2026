@@ -104,6 +104,20 @@ describe('LoginScreen with Auth0', () => {
     expect(view.getByRole('button', { name: 'Ocultar contraseña' })).toBeTruthy();
   });
 
+  it('puts the email form first with the only filled button, and Auth0 below as outlined', async () => {
+    const view = await render(<LoginScreen onAuthenticated={jest.fn()} />);
+    const buttons = view.getAllByRole('button').map((node) => ({
+      name: node.props.accessibilityLabel,
+      bg: StyleSheet.flatten(node.props.style).backgroundColor,
+    }));
+    const names = buttons.map((b) => b.name);
+
+    expect(names.indexOf('Continuar con Auth0')).toBeGreaterThan(names.indexOf('Entrar'));
+    expect(names.indexOf('Continuar con Auth0')).toBeLessThan(names.indexOf('¿No tienes cuenta? Regístrate'));
+    expect(buttons.filter((b) => b.bg === md3.primary).map((b) => b.name)).toEqual(['Entrar']);
+    expect(buttons.find((b) => b.name === 'Continuar con Auth0')?.bg).toBe('transparent');
+  });
+
   it('logs in through Auth0 and hands the user to the app', async () => {
     const user = { id: 'auth0|abc', email: 'ana@example.com' };
     loginWithAuth0.mockResolvedValue(user);
