@@ -18,7 +18,7 @@ sequenceDiagram
     SB->>SB: RLS: owner_id = auth.jwt()->>'sub'
 ```
 
-- **Coexistencia**: Auth0 es el botón principal ("Continuar con Auth0") y el login con correo de Supabase sigue disponible. Las dos sesiones usan el mismo formato en `expo-secure-store`, con un campo `provider`. `getAccessToken()` renueva el token con el proveedor que corresponde y `logout()` cierra la sesión en el proveedor correcto.
+- **Coexistencia**: El login con correo de Supabase es la acción principal (botón "Entrar", filled) y "Continuar con Auth0" va debajo como alternativa (outlined), para mantener un solo botón de máximo énfasis según MD3. Las dos sesiones usan el mismo formato en `expo-secure-store`, con un campo `provider`. `getAccessToken()` renueva el token con el proveedor que corresponde y `logout()` cierra la sesión en el proveedor correcto.
 - **Tokens**: el access, refresh e ID token se guardan solo en SecureStore (Keychain o Keystore). El refresh token se rota en cada uso. Si Auth0 lo rechaza (`invalid_grant`), la sesión se borra. Si falla por falta de red, la sesión se mantiene y la sincronización se reintenta después.
 - **Cancelar o errores**: si el usuario cierra el navegador, la app muestra "Inicio de sesión cancelado.". Para `access_denied` muestra "Auth0 rechazó el acceso a la cuenta.". Cada error se anuncia al lector de pantalla con una región *live*.
 - **Cerrar sesión**: revoca el refresh token (`/oauth/revoke`) y abre `/v2/logout` para borrar la cookie de Universal Login. Así, el siguiente inicio pide credenciales de nuevo.
