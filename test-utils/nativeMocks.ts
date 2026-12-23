@@ -4,7 +4,7 @@
  * jest.mock('expo-crypto', () => require('../test-utils/nativeMocks').expoCrypto) etc.
  * The AES mock uses Node's real AES-256-GCM so tamper/wrong-key cases behave like the device.
  */
-import { createCipheriv, createDecipheriv, randomBytes } from 'crypto';
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'crypto';
 
 const toBuffer = (input: string | Uint8Array | ArrayBuffer) =>
   typeof input === 'string' ? Buffer.from(input, 'base64') : Buffer.from(input as Uint8Array);
@@ -49,6 +49,8 @@ export const expoCrypto = {
     return new Uint8Array(Buffer.concat([decipher.update(bytes.subarray(12, bytes.length - 16)), decipher.final()]));
   },
   randomUUID: () => randomBytes(16).toString('hex'),
+  CryptoDigestAlgorithm: { SHA256: 'SHA-256' },
+  digestStringAsync: async (_algorithm: string, data: string) => createHash('sha256').update(data).digest('hex'),
 };
 
 export function createSecureStoreMock() {

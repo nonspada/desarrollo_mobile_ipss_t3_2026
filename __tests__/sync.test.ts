@@ -6,6 +6,8 @@ jest.mock('../src/config', () => ({
   },
 }));
 
+jest.mock('expo-crypto', () => require('../test-utils/nativeMocks').expoCrypto);
+
 import { deleteRemoteTask, importTasks, pushPendingTasks } from '../src/sync';
 import type { Task } from '../src/types';
 
@@ -93,6 +95,19 @@ describe('importTasks', () => {
       photoUri: null,
       location: null,
     });
+  });
+
+  it('gives each owner its own stable id, even when Auth0 subjects share a prefix', async () => {
+    fetchMock.mockReturnValue(reply(200, [{ id: 1, title: 'Comprar pan' }]));
+
+    const [a] = await importTasks('google-oauth2|111', []);
+    const [b] = await importTasks('google-oauth2|222', []);
+    const [again] = await importTasks('google-oauth2|111', []);
+
+    expect(a.id).not.toBe(b.id);
+    expect(again.id).toBe(a.id);
+    expect(a.id).toMatch(/^import-[0-9a-f]{40}$/);
+    expect(a.id.length).toBeLessThanOrEqual(64);
   });
 
   it('skips duplicates already imported and repeated within the payload', async () => {

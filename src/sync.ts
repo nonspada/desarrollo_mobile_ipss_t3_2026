@@ -1,3 +1,4 @@
+import * as Crypto from 'expo-crypto';
 import { ApiError, assertHttps, requestJson } from './api';
 import { config } from './config';
 import { DESCRIPTION_MAX, TITLE_MAX, sanitizeText } from './sanitize';
@@ -52,6 +53,17 @@ interface ExternalTodo {
 }
 
 /**
+ * Deterministic id per (owner, source, remote id): re-imports upsert instead of duplicating, and
+ * owners never collide. A prefix of the owner id is not enough: Auth0 subjects share prefixes
+ * ("auth0|…", "google-oauth2|…"), and RLS then blocks the second owner's upsert on that id.
+ * 7 + 40 hex chars stays under the 64-char id limit in schema.sql.
+ */
+async function importId(ownerId: string, host: string, remoteId: string): Promise<string> {
+  const digest = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, `${ownerId}\n${host}\n${remoteId}`);
+  return `import-${digest.slice(0, 40)}`;
+}
+
+/**
  * Fetches todos from an external REST API (JSONPlaceholder-shaped by default) and
  * maps them to new local tasks, skipping anything already imported or invalid.
  */
@@ -72,7 +84,7 @@ export async function importTasks(ownerId: string, existing: Task[], url = confi
     if (!remoteId || !title || seen.has(externalId)) continue;
     seen.add(externalId);
     imported.push({
-      id: `import-${host}-${remoteId}-${ownerId.slice(0, 8)}`,
+      id: await importId(ownerId, host, remoteId),
       ownerId,
       title,
       description: sanitizeText(item.completed === true ? 'Importada · completada' : 'Importada', DESCRIPTION_MAX),
