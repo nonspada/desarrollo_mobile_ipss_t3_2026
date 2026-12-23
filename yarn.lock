@@ -1122,6 +1122,20 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@expo-google-fonts/atkinson-hyperlegible-mono@npm:^0.4.1":
+  version: 0.4.1
+  resolution: "@expo-google-fonts/atkinson-hyperlegible-mono@npm:0.4.1"
+  checksum: 10c0/2bd4a40fbfd2e0eed0e8234d760bf5832d4ed870f1cc65c71a5853a156d3dd45b386883b41d2d855c5251aa40a07723d53fc1406e34c2558d7f63e557fb397e6
+  languageName: node
+  linkType: hard
+
+"@expo-google-fonts/atkinson-hyperlegible-next@npm:^0.4.1":
+  version: 0.4.1
+  resolution: "@expo-google-fonts/atkinson-hyperlegible-next@npm:0.4.1"
+  checksum: 10c0/3163ba8c3ef0c0290587ed2a97beefcf7608888862a114bc70a6899b638f4e2df46a182b0976d0b68cfbbfb7e134dd7a3e1b004a14ba92aa03511cf85b1f686a
+  languageName: node
+  linkType: hard
+
 "@expo/cli@npm:^58.1.18":
   version: 58.1.18
   resolution: "@expo/cli@npm:58.1.18"
@@ -3996,6 +4010,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "desarrollo_mobile@workspace:."
   dependencies:
+    "@expo-google-fonts/atkinson-hyperlegible-mono": "npm:^0.4.1"
+    "@expo-google-fonts/atkinson-hyperlegible-next": "npm:^0.4.1"
     "@expo/metro-runtime": "npm:~58.0.19"
     "@react-native-async-storage/async-storage": "npm:2.2.0"
     "@react-native/jest-preset": "npm:0.88.1"
@@ -4008,6 +4024,7 @@ __metadata:
     expo-constants: "npm:~58.0.16"
     expo-crypto: "npm:~58.0.8"
     expo-file-system: "npm:~58.0.14"
+    expo-font: "npm:~58.0.12"
     expo-image-picker: "npm:~58.0.10"
     expo-location: "npm:~58.0.22"
     expo-secure-store: "npm:~58.0.3"
@@ -4356,6 +4373,17 @@ __metadata:
     react: "*"
     react-native: "*"
   checksum: 10c0/238d03dfb63e9d2dbe2d03c8bc87ea87909fa22057b788c36e7421f41a23a2754c60773e30c2e28c6ba29b01406d53a57b9bc86bce60bf575613e4eff835b1c9
+  languageName: node
+  linkType: hard
+
+"expo-font@npm:~58.0.12":
+  version: 58.0.12
+  resolution: "expo-font@npm:58.0.12"
+  peerDependencies:
+    expo: "*"
+    react: "*"
+    react-native: "*"
+  checksum: 10c0/72c21fc92846b9ea4404c89dd7e62e7d40f63290e0100e65123770cb122b7d9ae70078cbcc7a01056028a16fffdeb57bd05429786ea447e683a3fb696a57ca61
   languageName: node
   linkType: hard
 
