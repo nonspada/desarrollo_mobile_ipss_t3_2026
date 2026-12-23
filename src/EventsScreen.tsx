@@ -4,7 +4,7 @@ import EventDetail, { formatDateTime } from './EventDetail';
 import EventForm, { STATUS_LABEL } from './EventForm';
 import * as events from './events';
 import { TOUCH_TARGET, fonts, md3, outlinedCard, shape, spacing, typography } from './theme';
-import type { EventInput, EventItem } from './types';
+import type { EventInput, EventItem, EventStatus } from './types';
 import { Button, StatusMessage } from './ui';
 
 /** Day block parts ("14", "ENE", "15:00") in local time; the card's accessibilityLabel keeps the full date. */
@@ -250,8 +250,11 @@ export default function EventsScreen({ getToken }: Props) {
                         {time}
                         {item.location ? ` · ${item.location}` : ''}
                       </Text>
-                      <View style={[styles.chip, item.status === 'completed' && styles.chipDone, cancelled && styles.chipCancelled]}>
-                        <Text style={[styles.chipText, item.status === 'completed' && styles.chipTextDone, cancelled && styles.chipTextCancelled]}>{STATUS_LABEL[item.status]}</Text>
+                      <View testID={`event-status-chip-${item.id}`} style={[styles.chip, { backgroundColor: STATUS_CHIP[item.status].bg }]}>
+                        <Text style={[styles.chipText, { color: STATUS_CHIP[item.status].fg }]}>
+                          <Text importantForAccessibility="no" accessibilityElementsHidden>{STATUS_CHIP[item.status].icon} </Text>
+                          {STATUS_LABEL[item.status]}
+                        </Text>
                       </View>
                     </View>
                   </>
@@ -264,6 +267,16 @@ export default function EventsScreen({ getToken }: Props) {
     </View>
   );
 }
+
+/**
+ * Status chips: three different MD3 container roles plus an icon, so the state never depends on
+ * hue alone. Scheduled reuses tertiary amber, which already marks "pending" on task cards.
+ */
+export const STATUS_CHIP: Record<EventStatus, { bg: string; fg: string; icon: string }> = {
+  scheduled: { bg: md3.tertiaryContainer, fg: md3.onTertiaryContainer, icon: '○' },
+  completed: { bg: md3.primaryContainer, fg: md3.onPrimaryContainer, icon: '✓' },
+  cancelled: { bg: md3.errorContainer, fg: md3.onErrorContainer, icon: '✕' },
+};
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
@@ -315,11 +328,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
     borderRadius: shape.small,
-    backgroundColor: md3.secondaryContainer,
   },
-  chipDone: { backgroundColor: md3.primaryContainer },
-  chipTextDone: { color: md3.onPrimaryContainer },
-  chipCancelled: { backgroundColor: md3.errorContainer },
-  chipText: { ...typography.labelMedium, color: md3.onSecondaryContainer },
-  chipTextCancelled: { color: md3.onErrorContainer },
+  chipText: { ...typography.labelMedium },
 });

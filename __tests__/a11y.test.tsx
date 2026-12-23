@@ -21,6 +21,7 @@ import { StyleSheet } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
 import App from '../App';
 import * as auth from '../src/auth';
+import { STATUS_CHIP } from '../src/EventsScreen';
 import LoginScreen from '../src/LoginScreen';
 import { TOUCH_TARGET, md3 } from '../src/theme';
 import { Button } from '../src/ui';
@@ -70,6 +71,20 @@ describe('MD3 color roles meet WCAG AA', () => {
     ['primary', 'surface'],
   ] as const)('UI component %s on %s ≥ 3:1', (fg, bg) => {
     expect(contrast(md3[fg], md3[bg])).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('event status chips', () => {
+  it('use a different color role and icon per status, each readable at AA', () => {
+    const chips = Object.values(STATUS_CHIP);
+    expect(new Set(chips.map((chip) => chip.bg)).size).toBe(chips.length);
+    expect(new Set(chips.map((chip) => chip.icon)).size).toBe(chips.length);
+    for (const chip of chips) expect(contrast(chip.fg, chip.bg)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('does not reuse the two greens that made "Programado" and "Realizado" look alike', () => {
+    expect(STATUS_CHIP.scheduled.bg).toBe(md3.tertiaryContainer);
+    expect(STATUS_CHIP.completed.bg).toBe(md3.primaryContainer);
   });
 });
 
