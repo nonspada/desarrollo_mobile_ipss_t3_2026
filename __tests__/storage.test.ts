@@ -61,6 +61,16 @@ describe('encryption at rest', () => {
     await expect(storage.getTasks('user-a')).rejects.toThrow();
   });
 
+  it('keeps an unreadable payload aside so the next save cannot destroy it', async () => {
+    await AsyncStorage.setItem('tasks:user-a', 'v1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA');
+
+    await expect(storage.getTasks('user-a')).rejects.toThrow();
+    await storage.saveTasks('user-a', [task('t2', 'user-a', 'nueva')]);
+
+    expect(await AsyncStorage.getItem(storage.unreadableKey('user-a'))).toBe('v1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA');
+    expect((await storage.getTasks('user-a')).map((t) => t.id)).toEqual(['t2']);
+  });
+
   it('migrates legacy plain-JSON tasks transparently', async () => {
     await AsyncStorage.setItem('tasks:user-a', JSON.stringify([task('t1', 'user-a', 'Legacy')]));
 

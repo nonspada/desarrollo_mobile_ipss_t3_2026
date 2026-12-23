@@ -192,7 +192,7 @@ La configuración de Auth0 (app Native, callback `exp://<IP>:8081/--/auth` y `my
 | Capa | Medida |
 |---|---|
 | Autenticación | Auth0 (Authorization Code + PKCE, refresh con rotación, revocación al salir) o Supabase Auth; refresco automático y cierre forzado si el refresh es rechazado |
-| Datos en el dispositivo | AES-256-GCM con una clave por usuario; tokens y claves solo en `expo-secure-store`; `allowBackup=false`. En web, `sessionStorage` (se borra al cerrar la pestaña) |
+| Datos en el dispositivo | AES-256-GCM con una clave por usuario; tokens y claves solo en `expo-secure-store`; `allowBackup=false`. En web, la sesión en `sessionStorage` (se borra al cerrar la pestaña) y la clave en `localStorage` |
 | Red | Solo HTTPS (`INSECURE_URL` si no), timeout de 10 s, sin `service_role` en la app |
 | Servidor | RLS por `owner_id` = `sub` verificado (Supabase o Auth0); sin acceso para usuarios anónimos; 500 tareas y 200 eventos por usuario, tamaño acotado por fila |
 | Entradas | Texto sanitizado (caracteres de control, largo máximo 120/1000) e importación validada |
@@ -224,7 +224,7 @@ yarn expo export --platform web --output-dir /tmp/web && rm -rf /tmp/web        
 | `auth0.test.ts` | PKCE + *audience*, tokens solo en SecureStore, cancelación, `access_denied`, red, refresco con rotación, `invalid_grant`, logout | `expo-auth-session`, `expo-web-browser` |
 | `events.test.ts` | CRUD (rutas, payloads, sin `owner_id`), ids codificados, errores HTTP/PostgREST, validación y fechas | `fetch` |
 | `EventsScreen.test.tsx` | vacío, error + reintentar, pull-to-refresh, detalle, validación anunciada, crear, error del servidor, eliminar con confirmación | `events` |
-| `web.test.ts` | `Platform.OS = 'web'`: `sessionStorage` en vez de SecureStore, `Alert` → `window.confirm`, permisos sin "Abrir ajustes", foto sin filesystem | `expo-secure-store`, `expo-file-system` |
+| `web.test.ts` | `Platform.OS = 'web'`: `sessionStorage`/`localStorage` en vez de SecureStore, `Alert` → `window.confirm`, permisos sin "Abrir ajustes", foto sin filesystem | `expo-secure-store`, `expo-file-system` |
 | `a11y.test.tsx` | contraste WCAG AA de los roles MD3, 48 dp, roles, etiquetas y estados, errores de Auth0 como alerta, pestañas protegidas | `auth`, `storage`, `events` |
 
 No hay ESLint configurado.
@@ -279,7 +279,7 @@ src/api.ts            # fetch JSON: solo HTTPS, timeout, ApiError
 src/auth.ts           # adaptador de sesión (Supabase o Auth0): login, refresco y logout en SecureStore
 src/auth0.ts          # Auth0 Universal Login: PKCE, intercambio de código, refresco, revocación
 src/crypto.ts         # AES-256-GCM con una clave por usuario (expo-crypto + SecureStore)
-src/secureStore.ts    # SecureStore en móvil; sessionStorage en web
+src/secureStore.ts    # SecureStore en móvil; sessionStorage (sesión) o localStorage (clave) en web
 src/webAlert.ts       # Alert.alert → window.confirm/alert en web (react-native-web no lo implementa)
 src/storage.ts        # tareas cifradas en AsyncStorage, por usuario, con migración de tareas sin cifrar
 src/sync.ts           # subida de pendientes, borrado remoto e importación externa sin duplicados
@@ -353,6 +353,6 @@ La regla queda escrita en `AGENTS.md` y `CLAUDE.md`, para que cualquier agente m
 - La fecha del evento se escribe como texto `AAAA-MM-DD HH:mm` (sin selector nativo, para no agregar dependencias).
 - Los eventos solo existen en el servidor: sin conexión no se pueden ver ni editar.
 - Al llegar al tope de 500 tareas, la sincronización se detiene (con su mensaje) hasta eliminar tareas; las nuevas quedan `pending`.
-- En Expo Web no hay keystore: la sesión y la clave AES viven en `sessionStorage`, así que al cerrar la pestaña hay que volver a entrar y las tareas locales ya no se pueden descifrar (aviso "No se pudieron descifrar tus tareas locales"). Las sincronizadas siguen en Supabase, pero la app no las descarga. Las fotos quedan como `blob:` y no sobreviven a la recarga; el GPS depende del permiso del navegador.
+- En Expo Web no hay keystore: la sesión vive en `sessionStorage` (al cerrar la pestaña hay que volver a entrar) y la clave AES en `localStorage` junto a las tareas, así que en web el cifrado local casi no protege (riesgo 10). Las fotos quedan como `blob:` y no sobreviven a la recarga; el GPS depende del permiso del navegador.
 - Una foto por tarea, sin recorte; la ubicación se muestra como coordenadas, sin mapa.
 - Umbral de precisión GPS (50 m) fijo en `location.ts`, no configurable desde la UI.

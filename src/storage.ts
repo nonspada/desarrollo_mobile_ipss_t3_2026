@@ -3,6 +3,8 @@ import { decryptString, encryptString, isEncrypted } from './crypto';
 import type { Task } from './types';
 
 const tasksKey = (userId: string) => `tasks:${userId}`;
+/** Last payload that failed to decrypt; kept so the next save can't destroy it. */
+export const unreadableKey = (userId: string) => `tasks:${userId}:unreadable`;
 
 /**
  * Tasks are stored AES-GCM encrypted with the owner's key. Plain-JSON payloads
@@ -11,7 +13,14 @@ const tasksKey = (userId: string) => `tasks:${userId}`;
 export async function getTasks(userId: string): Promise<Task[]> {
   const raw = await AsyncStorage.getItem(tasksKey(userId));
   if (!raw) return [];
-  const json = isEncrypted(raw) ? await decryptString(userId, raw) : raw;
+  let json: string;
+  try {
+    json = isEncrypted(raw) ? await decryptString(userId, raw) : raw;
+  } catch (error) {
+    // Wrong/lost key or tampering: set the payload aside before the caller saves over it.
+    await AsyncStorage.setItem(unreadableKey(userId), raw);
+    throw error;
+  }
   // Legacy plain tasks predate sync: treat them as never uploaded.
   return (JSON.parse(json) as Task[]).map((task) => ({
     ...task,

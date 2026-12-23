@@ -30,7 +30,7 @@ Mobile To-Do app (MyToDos), multi-user, with camera/GPS peripherals, Supabase ba
 - `App.tsx` — session gate, task list, sync/import. No navigation library (2 screens; decided).
 - `src/` — `types`, `config` (env), `api` (HTTPS-only fetch), `auth` (session adapter: Supabase or
   Auth0), `auth0` (PKCE login/refresh/revoke), `crypto` (AES-GCM per-user key), `secureStore`
-  (SecureStore; sessionStorage on web), `webAlert` (Alert → window.confirm on web), `storage`
+  (SecureStore; web: sessionStorage, or localStorage with `persistent`), `webAlert` (Alert → window.confirm on web), `storage`
   (encrypted AsyncStorage), `sync` (push/import), `events` (remote Events CRUD), `sanitize`, `permissions`,
   `photos`, `location`, `theme` (MD3 tokens), `ui` (shared accessible MD3 components) and the screens.
 - `__tests__/` Jest suites · `test-utils/` deterministic native mocks · `e2e/` Appium specs ·

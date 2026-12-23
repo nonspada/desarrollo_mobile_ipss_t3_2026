@@ -10,13 +10,14 @@ const keyCache = new Map<string, AESEncryptionKey>();
 async function getKey(userId: string): Promise<AESEncryptionKey> {
   const cached = keyCache.get(userId);
   if (cached) return cached;
-  const stored = await SecureStore.getItem(keyName(userId));
+  // persistent: on web the key must outlive the tab, like the encrypted tasks it unlocks.
+  const stored = await SecureStore.getItem(keyName(userId), { persistent: true });
   let key: AESEncryptionKey;
   if (stored) {
     key = await AESEncryptionKey.import(stored, 'base64');
   } else {
     key = await AESEncryptionKey.generate(AESKeySize.AES256);
-    await SecureStore.setItem(keyName(userId), await key.encoded('base64'));
+    await SecureStore.setItem(keyName(userId), await key.encoded('base64'), { persistent: true });
   }
   keyCache.set(userId, key);
   return key;

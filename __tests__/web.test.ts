@@ -33,11 +33,13 @@ class MemoryStorage {
 beforeEach(() => {
   jest.replaceProperty(Platform, 'OS', 'web');
   (globalThis as { sessionStorage?: unknown }).sessionStorage = new MemoryStorage();
+  (globalThis as { localStorage?: unknown }).localStorage = new MemoryStorage();
 });
 
 afterEach(() => {
   jest.restoreAllMocks();
   delete (globalThis as { sessionStorage?: unknown }).sessionStorage;
+  delete (globalThis as { localStorage?: unknown }).localStorage;
 });
 
 describe('secureStore on web', () => {
@@ -49,6 +51,13 @@ describe('secureStore on web', () => {
     expect(await store.getItem('session')).toBeNull();
     expect(NativeSecureStore.setItemAsync).not.toHaveBeenCalled();
     expect(NativeSecureStore.getItemAsync).not.toHaveBeenCalled();
+  });
+
+  it('keeps persistent items (the AES key) in localStorage so they outlive the tab', async () => {
+    await store.setItem('enc.key.u', 'k1', { persistent: true });
+    (globalThis as { sessionStorage?: unknown }).sessionStorage = new MemoryStorage(); // tab closed
+    expect(await store.getItem('enc.key.u', { persistent: true })).toBe('k1');
+    expect(await store.getItem('enc.key.u')).toBeNull();
   });
 
   it('returns null instead of crashing when sessionStorage is unavailable', async () => {

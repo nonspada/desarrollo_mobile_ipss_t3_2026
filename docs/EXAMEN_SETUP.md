@@ -59,7 +59,7 @@ Para correr la app en el navegador (`yarn web`), agregar estos valores en la mis
 - En web, `makeRedirectUri` devuelve `<origen>/auth`. El login se abre en una ventana emergente que vuelve a `/auth` y se cierra sola (`WebBrowser.maybeCompleteAuthSession()`), así que hay que permitir las ventanas emergentes de `localhost`.
 - *Allowed Web Origins* y *CORS* son necesarios porque el navegador llama a `/oauth/token` desde JavaScript.
 - Si Expo usa otro puerto (por ejemplo `8082`) o se publica en otro dominio, registrar ese origen exacto con HTTPS. `localhost` solo se acepta para desarrollo.
-- En web, la sesión y la clave AES quedan en `sessionStorage` (no hay keystore): se borran al cerrar la pestaña. Ver el riesgo residual 10 en [`SECURITY_AUDIT.md`](../SECURITY_AUDIT.md).
+- En web no hay keystore: la sesión queda en `sessionStorage` (se borra al cerrar la pestaña) y la clave AES en `localStorage`, junto a las tareas. Ver el riesgo residual 10 en [`SECURITY_AUDIT.md`](../SECURITY_AUDIT.md).
 
 ## 3. Supabase
 
