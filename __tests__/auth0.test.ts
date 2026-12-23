@@ -205,6 +205,25 @@ describe('Auth0 session lifecycle', () => {
   });
 });
 
+describe('Auth0 logout on web', () => {
+  it('redirects the page to /v2/logout instead of opening a popup the browser would block', async () => {
+    const { Platform } = jest.requireActual<typeof import('react-native')>('react-native');
+    jest.replaceProperty(Platform, 'OS', 'web');
+    const assign = jest.fn();
+    const original = Object.getOwnPropertyDescriptor(globalThis, 'location');
+    Object.defineProperty(globalThis, 'location', { value: { assign }, configurable: true });
+    try {
+      await auth0.logout('auth0-refresh-1');
+      expect(assign).toHaveBeenCalledWith(expect.stringMatching(/^https:\/\/tenant\.us\.auth0\.com\/v2\/logout\?client_id=client-123&returnTo=/));
+      expect(openBrowser).not.toHaveBeenCalled();
+    } finally {
+      if (original) Object.defineProperty(globalThis, 'location', original);
+      else delete (globalThis as { location?: unknown }).location;
+      jest.restoreAllMocks();
+    }
+  });
+});
+
 describe('safeKey', () => {
   it('keeps Supabase uuids and makes Auth0 ids SecureStore-safe', () => {
     expect(safeKey('1b4e28ba-2fa1-11d2-883f-0016d3cca427')).toBe('1b4e28ba-2fa1-11d2-883f-0016d3cca427');

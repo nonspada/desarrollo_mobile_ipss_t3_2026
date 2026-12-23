@@ -135,6 +135,13 @@ export async function logout(refreshToken: string): Promise<void> {
   try {
     const returnTo = getRedirectUri();
     const url = `${issuer()}/v2/logout?client_id=${encodeURIComponent(config.auth0ClientId)}&returnTo=${encodeURIComponent(returnTo)}`;
+    if (Platform.OS === 'web') {
+      // A popup opened after the awaits above has lost the click's user activation and gets
+      // blocked silently, leaving the Auth0 SSO cookie alive. A top-level redirect is never blocked;
+      // Auth0 sends the browser back to returnTo (an Allowed Logout URL) with the login screen.
+      globalThis.location.assign(url);
+      return;
+    }
     await WebBrowser.openAuthSessionAsync(url, returnTo);
   } catch {
     // User closed the browser: the app session is already gone.
