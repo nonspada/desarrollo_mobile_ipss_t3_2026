@@ -12,6 +12,12 @@ jest.mock('../src/storage', () => ({
   saveTasks: jest.fn().mockResolvedValue(undefined),
 }));
 
+jest.mock('../src/location', () => ({
+  captureLocation: jest.fn().mockResolvedValue({
+    status: 'unavailable', latitude: null, longitude: null, accuracyMeters: null, capturedAt: null,
+  }),
+}));
+
 jest.mock('../src/events', () => ({
   ...jest.requireActual('../src/events'),
   listEvents: jest.fn().mockResolvedValue([]),
@@ -178,11 +184,35 @@ describe('App navigation guard and tabs', () => {
     expect(await view.findByText('Aún no tienes eventos')).toBeTruthy();
   });
 
-  it('enables "Agregar tarea" only once a title is typed', async () => {
+  it('lists tasks first and opens the form only from "Agregar nueva tarea"', async () => {
     const view = await render(<App />);
-    const title = await view.findByLabelText('Título');
+
+    expect(await view.findByText(/Aún no hay tareas/)).toBeTruthy();
+    expect(view.queryByLabelText('Título')).toBeNull();
+
+    await fireEvent.press(view.getByRole('button', { name: 'Agregar nueva tarea' }));
+    expect(view.getByRole('header', { name: 'Nueva tarea' })).toBeTruthy();
+    expect(view.queryByTestId('sync-button')).toBeNull();
+
+    await fireEvent.press(view.getByRole('button', { name: 'Cancelar' }));
+    expect(view.queryByLabelText('Título')).toBeNull();
+    expect(view.getByRole('button', { name: 'Agregar nueva tarea' })).toBeTruthy();
+  });
+
+  it('enables "Agregar tarea" once a title is typed and returns to the list with a notice', async () => {
+    const view = await render(<App />);
+    await fireEvent.press(await view.findByRole('button', { name: 'Agregar nueva tarea' }));
+
+    const title = view.getByLabelText('Título');
     expect(view.getByRole('button', { name: 'Agregar tarea' }).props.accessibilityState.disabled).toBe(true);
     await fireEvent.changeText(title, 'Comprar pan');
     expect(view.getByRole('button', { name: 'Agregar tarea' }).props.accessibilityState.disabled).toBe(false);
+    await fireEvent.press(view.getByRole('button', { name: 'Agregar tarea' }));
+
+    expect(await view.findByText('Tarea agregada.')).toBeTruthy();
+    expect(view.getByTestId('task-notice').props.accessibilityLiveRegion).toBe('polite');
+    expect(view.getByText('Comprar pan')).toBeTruthy();
+    expect(view.getByText('1 tarea')).toBeTruthy();
+    expect(view.queryByLabelText('Título')).toBeNull();
   });
 });

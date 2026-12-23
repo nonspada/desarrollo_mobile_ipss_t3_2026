@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Platform, SafeAreaView, StatusBar as RNStatusBar, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Platform, SafeAreaView, ScrollView, StatusBar as RNStatusBar, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import {
@@ -49,6 +49,9 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
+  // Like Events: the list comes first and the form opens on demand (new task or edit).
+  const [creatingTask, setCreatingTask] = useState(false);
+  const [taskNotice, setTaskNotice] = useState<string | null>(null);
   const [networkBusy, setNetworkBusy] = useState<'sync' | 'import' | null>(null);
   const [networkError, setNetworkError] = useState<string | null>(null);
   const [tab, setTab] = useState<'tasks' | 'events'>('tasks');
@@ -87,6 +90,8 @@ export default function App() {
       setCurrentUser(null);
       setTasks([]);
       setEditingTask(null);
+      setCreatingTask(false);
+      setTaskNotice(null);
       setTab('tasks');
     }
   };
@@ -163,6 +168,8 @@ export default function App() {
     };
     if (!task.title) return;
     persistTasks(currentUser.id, (current) => [...current, task]);
+    setCreatingTask(false);
+    setTaskNotice('Tarea agregada.');
   };
 
   const handleUpdate = (title: string, description: string, photoUri: string | null) => {
@@ -180,6 +187,7 @@ export default function App() {
       current.map((task) => (task.id === editingTask.id ? { ...task, ...changes } : task))
     );
     setEditingTask(null);
+    setTaskNotice('Tarea actualizada.');
   };
 
   const handleDelete = (id: string) => {
@@ -235,6 +243,20 @@ export default function App() {
       </View>
       {tab === 'events' ? (
         <EventsScreen getToken={requireToken} />
+      ) : creatingTask || editingTask ? (
+        <ScrollView keyboardShouldPersistTaps="handled">
+          <TaskForm
+            key={editingTask?.id ?? 'new'}
+            editingTask={editingTask}
+            ownerId={currentUser.id}
+            onCreate={handleCreate}
+            onUpdate={handleUpdate}
+            onCancelEdit={() => {
+              setEditingTask(null);
+              setCreatingTask(false);
+            }}
+          />
+        </ScrollView>
       ) : (
         <>
           <View style={styles.syncRow}>
@@ -260,28 +282,40 @@ export default function App() {
               {pendingLabel(tasks.filter((task) => task.syncStatus !== 'synced').length)}
             </Text>
           </View>
-          {networkError ? (
+          <View style={styles.toolbar}>
+            <Text style={styles.taskCount}>{`${tasks.length} ${tasks.length === 1 ? 'tarea' : 'tareas'}`}</Text>
+            <Button
+              testID="task-new"
+              label="+ Agregar nueva tarea"
+              accessibilityLabel="Agregar nueva tarea"
+              onPress={() => {
+                setTaskNotice(null);
+                setCreatingTask(true);
+              }}
+            />
+          </View>
+          {taskNotice || networkError ? (
             <View style={styles.messageRow}>
-              <StatusMessage tone="error" testID="network-error">{networkError}</StatusMessage>
+              {taskNotice ? <StatusMessage tone="success" testID="task-notice">{taskNotice}</StatusMessage> : null}
+              {networkError ? <StatusMessage tone="error" testID="network-error">{networkError}</StatusMessage> : null}
             </View>
           ) : null}
-          <TaskForm
-            key={editingTask?.id ?? 'new'}
-            editingTask={editingTask}
-            ownerId={currentUser.id}
-            onCreate={handleCreate}
-            onUpdate={handleUpdate}
-            onCancelEdit={() => setEditingTask(null)}
-          />
           <FlatList
             data={tasks}
             keyExtractor={(task) => task.id}
             contentContainerStyle={styles.list}
             ListEmptyComponent={
-              <Text style={styles.empty}>No hay tareas pendientes. ¡Agrega una!</Text>
+              <Text style={styles.empty}>Aún no hay tareas. Crea la primera con “Agregar nueva tarea”.</Text>
             }
             renderItem={({ item }) => (
-              <TaskItem task={item} onEdit={setEditingTask} onDelete={handleDelete} />
+              <TaskItem
+                task={item}
+                onEdit={(task) => {
+                  setTaskNotice(null);
+                  setEditingTask(task);
+                }}
+                onDelete={handleDelete}
+              />
             )}
           />
         </>
@@ -328,6 +362,15 @@ const styles = StyleSheet.create({
     paddingTop: spacing.sm,
   },
   pendingCount: { ...typography.labelMedium, marginLeft: 'auto', color: md3.onSurfaceVariant },
+  toolbar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.sm,
+  },
+  taskCount: { ...typography.labelMedium, color: md3.onSurfaceVariant },
   messageRow: { paddingHorizontal: spacing.lg },
   list: { paddingBottom: spacing.xl },
   empty: { ...typography.bodyLarge, textAlign: 'center', marginTop: spacing.xxl, color: md3.onSurfaceVariant },

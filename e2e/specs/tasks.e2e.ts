@@ -12,6 +12,7 @@ describe('Task creation with peripherals', () => {
     await driver.setGeoLocation({ latitude: -33.4489, longitude: -70.6693, altitude: 570 });
     const title = unique();
 
+    await (await byTestId('task-new')).click();
     await (await byTestId('task-title')).setValue(title);
     await (await byTestId('task-submit')).click();
 
@@ -24,6 +25,7 @@ describe('Task creation with peripherals', () => {
     if (!driver.isAndroid) this.skip(); // iOS simulators have no camera
     const title = unique();
 
+    await (await byTestId('task-new')).click();
     await (await byTestId('take-photo')).click();
     await takePictureInSystemCamera();
     await (await byTestId('photo-preview')).waitForDisplayed();

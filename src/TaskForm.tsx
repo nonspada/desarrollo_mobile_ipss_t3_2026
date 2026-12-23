@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Image, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, StyleSheet, Text, View } from 'react-native';
 import { captureLocation } from './location';
-import { TOUCH_TARGET, md3, shape, spacing } from './theme';
+import { TOUCH_TARGET, md3, shape, spacing, typography } from './theme';
 import { Button, TextField } from './ui';
 import { showPermissionAlert } from './permissions';
 import { capturePhoto, type PhotoSource } from './photos';
@@ -64,6 +64,7 @@ export default function TaskForm({ editingTask, ownerId, onCreate, onUpdate, onC
 
   return (
     <View style={styles.form}>
+      <Text style={styles.title} accessibilityRole="header">{editingTask ? 'Editar tarea' : 'Nueva tarea'}</Text>
       <TextField
         label="Título"
         testID="task-title"
@@ -110,7 +111,13 @@ export default function TaskForm({ editingTask, ownerId, onCreate, onUpdate, onC
         )}
       </View>
       <View style={styles.actions}>
-        {editingTask && <Button variant="outlined" label="Cancelar" hint="Descarta los cambios de la tarea" onPress={handleCancel} />}
+        <Button
+          variant="outlined"
+          label="Cancelar"
+          hint={editingTask ? 'Descarta los cambios de la tarea' : 'Vuelve a la lista sin guardar'}
+          onPress={handleCancel}
+          disabled={submitting}
+        />
         <Button
           testID="task-submit"
           label={editingTask ? 'Guardar cambios' : 'Agregar tarea'}
@@ -125,11 +132,8 @@ export default function TaskForm({ editingTask, ownerId, onCreate, onUpdate, onC
 }
 
 const styles = StyleSheet.create({
-  form: {
-    padding: spacing.lg,
-    borderBottomWidth: 1,
-    borderBottomColor: md3.outlineVariant,
-  },
+  form: { padding: spacing.lg, paddingBottom: spacing.xxl },
+  title: { ...typography.titleLarge, color: md3.onSurface, marginBottom: spacing.md },
   photoRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
