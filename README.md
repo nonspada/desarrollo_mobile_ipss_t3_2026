@@ -54,12 +54,18 @@
 
 ## Demostración
 
+### Video
+
+<!-- Reemplazar VIDEO_ID por el id del video de YouTube (lo que va después de youtu.be/). -->
+[![Video de demostración de MyToDos en YouTube](https://img.youtube.com/vi/VIDEO_ID/hqdefault.jpg)](https://youtu.be/VIDEO_ID)
+
+Recorrido completo por la app en el móvil y en el navegador: inicio de sesión, tareas con cámara y GPS, sincronización y CRUD de eventos.
+
+### Capturas
+
 Recorrido por la app en el orden en que se usa. Las capturas están en [`docs/screenshots/`](docs/screenshots/).
 
-> [!NOTE]
-> Las coordenadas GPS reales están tapadas en las tarjetas de tareas y la parte inferior de las fotos de la cámara está difuminada porque mostraba una ruta local del equipo. Las cuentas y los datos de la web son de prueba.
-
-### Móvil · Android · Expo Go (1080×2400)
+#### Móvil · Android · Expo Go (1080×2400)
 
 **Inicio de sesión y tareas**
 
@@ -99,7 +105,7 @@ Recorrido por la app en el orden en que se usa. Las capturas están en [`docs/sc
 </tr>
 </table>
 
-### Navegador · Expo Web · Firefox en Linux (ventana de 1918×923)
+#### Navegador · Expo Web · Firefox en Linux (ventana de 1918×923)
 
 <table>
 <tr>
@@ -127,7 +133,7 @@ Recorrido por la app en el orden en que se usa. Las capturas están en [`docs/sc
 </tr>
 </table>
 
-### Pruebas · Terminal Linux
+#### Pruebas · Terminal Linux
 
 <table>
 <tr>
