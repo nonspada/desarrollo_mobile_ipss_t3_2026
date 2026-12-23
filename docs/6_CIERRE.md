@@ -103,7 +103,7 @@ que las ramas de la matriz de `5_MVP.md` queden cubiertas explícitamente.
 | Tests: servicio de eventos, pantallas, Auth0 y accesibilidad | ✅ | `2d1fd01` |
 | Documentación: `EXAMEN_SETUP.md`, `EVENTS_API.md`, README, auditoría | ✅ | `docs(examen)` |
 | Expo Web: `react-native-web`, `secureStore.ts` (SecureStore/`sessionStorage`), `webAlert.ts`, foto y permisos sin APIs nativas, columna de 720 px | ✅ | `a65a265`, `621845a`, `c57db0d` |
-| Capturas nuevas en `docs/screenshots/` referenciadas en "Demostración" del README | ⏳ Capturas pendientes (manuales) | `docs(examen)` |
+| Capturas en `docs/screenshots/` (15 de móvil, 11 de web y la de `yarn jest`) en "Demostración" del README, en orden de uso; coordenadas reales tapadas y ruta local difuminada en las fotos de la cámara | ✅ | `docs(screenshots)` |
 | Dirección visual "Libreta de campo" sobre MD3: paleta verde de carta, Atkinson Hyperlegible, tarjetas con riel de sincronización, sello y bloque de día | ✅ | `346b8bd`, `e580625` |
 | Login Auth0 en Expo Go contra el tenant real y pestaña Eventos cargada con el token de Auth0 (Third-Party Auth + Action `role`) | ✅ Probado en un teléfono | `0d528d0` |
 | Code review de la rama (4 hallazgos importantes, todos corregidos con test): refresco concurrente con rotación cerraba la sesión; ids de tareas importadas chocaban entre usuarios de Auth0; en web la clave AES duraba menos que las tareas; en web el logout de Auth0 quedaba bloqueado | ✅ | `10ef8a7`, `98cf35a`, `f9ea5db`, `eea065f` |

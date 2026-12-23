@@ -14,7 +14,7 @@
 ![Jest 142 tests](https://img.shields.io/badge/Jest-142_tests-C21325?logo=jest&logoColor=white)
 ![Pentest 17/18](https://img.shields.io/badge/Pentest-17%2F18-0F766E)
 
-<img src="docs/screenshots/mobile-auth0-login.png" width="200" alt="Inicio de sesión con Auth0 en Expo Go" />&nbsp;&nbsp;
+<img src="docs/screenshots/mobile-auth0-login.png" width="200" alt="Inicio de sesión en Expo Go con correo y la opción Continuar con Auth0" />&nbsp;&nbsp;
 <img src="docs/screenshots/mobile-events-md3.png" width="200" alt="Lista de eventos con Material Design 3 en el móvil" />&nbsp;&nbsp;
 <img src="docs/screenshots/web-events-md3.png" width="360" alt="Lista de eventos en Expo Web con diseño responsivo" />
 
@@ -54,18 +54,86 @@
 
 ## Demostración
 
-Capturas de la app en Expo Go (móvil) y en el navegador (Expo Web), en [`docs/screenshots/`](docs/screenshots/).
+Recorrido por la app en el orden en que se usa. Las capturas están en [`docs/screenshots/`](docs/screenshots/).
 
-> [!IMPORTANT]
-> **Pendientes de captura manual antes de la entrega:** las 5 imágenes de la tabla. Hasta entonces los enlaces aparecen rotos. Censurar correo, contraseña, URL/keys de Supabase y coordenadas.
+> [!NOTE]
+> Las coordenadas GPS reales están tapadas en las tarjetas de tareas y la parte inferior de las fotos de la cámara está difuminada porque mostraba una ruta local del equipo. Las cuentas y los datos de la web son de prueba.
 
-| Captura | Entorno | Qué muestra |
-|---|---|---|
-| <img src="docs/screenshots/mobile-auth0-login.png" width="200" alt="Pantalla de inicio de sesión con el botón Continuar con Auth0 y el Universal Login de Auth0 abierto en Expo Go" /> | Android · Expo Go (`<dispositivo>`, `<resolución>`, Android `<versión>`) | `mobile-auth0-login.png` — Inicio de sesión Auth0 en Expo Go / emulador móvil |
-| <img src="docs/screenshots/mobile-events-md3.png" width="200" alt="Lista de eventos con tarjetas Material Design 3, pestañas Tareas y Eventos y botón Nuevo evento en el móvil" /> | Android · Expo Go (`<dispositivo>`, `<resolución>`, Android `<versión>`) | `mobile-events-md3.png` — Lista/CRUD de eventos con Material Design 3 en móvil |
-| <img src="docs/screenshots/web-events-md3.png" width="320" alt="App en el navegador con la lista de eventos centrada en una columna de 720 píxeles sobre un escritorio ancho" /> | Expo Web · `<navegador>` (`1440×900`, `<SO>`) | `web-events-md3.png` — App en el navegador (Expo Web) con diseño responsivo MD3 y CRUD de eventos |
-| <img src="docs/screenshots/web-event-form-a11y.png" width="320" alt="Formulario de creación de evento en el navegador con errores de validación marcados bajo cada campo" /> | Expo Web · `<navegador>` (`1440×900`, `<SO>`) | `web-event-form-a11y.png` — Formulario de creación/edición de evento en Expo Web con validaciones MD3 |
-| <img src="docs/screenshots/yarn-jest-pass.png" width="320" alt="Terminal con la salida de yarn jest: 13 suites y 142 pruebas aprobadas" /> | Terminal · Linux (`yarn jest`) | `yarn-jest-pass.png` — `yarn jest` con todas las pruebas en verde (13 suites, 142 tests) |
+### Móvil · Android · Expo Go (1080×2400)
+
+**Inicio de sesión y tareas**
+
+<table>
+<tr>
+<td align="center" valign="top"><img src="docs/screenshots/mobile-auth0-login.png" width="180" alt="Pantalla de inicio de sesión en el móvil con correo y contraseña arriba, botón Entrar y, debajo, Continuar con Auth0" /><br /><sub><b>1. Login: correo arriba y Auth0 como alternativa</b></sub></td>
+<td align="center" valign="top"><img src="docs/screenshots/mobile-tasks-empty.png" width="180" alt="Pestaña Tareas vacía con el contador en cero y el botón Agregar nueva tarea" /><br /><sub><b>2. Lista vacía con «Agregar nueva tarea»</b></sub></td>
+<td align="center" valign="top"><img src="docs/screenshots/mobile-task-form.png" width="180" alt="Formulario Nueva tarea con título, descripción, botones Cámara y Galería, Cancelar y Agregar tarea deshabilitado" /><br /><sub><b>3. Formulario «Nueva tarea»</b></sub></td>
+<td align="center" valign="top"><img src="docs/screenshots/mobile-location-permission.png" width="180" alt="Diálogo de Android que pide permiso de ubicación a Expo Go al guardar la tarea" /><br /><sub><b>4. Permiso de ubicación pedido al guardar</b></sub></td>
+</tr>
+<tr>
+<td align="center" valign="top"><img src="docs/screenshots/mobile-task-created.png" width="180" alt="Lista con una tarea recién creada, aviso Tarea agregada y estado pendiente de sincronizar; coordenadas censuradas" /><br /><sub><b>5. Tarea creada con ubicación y aviso</b></sub></td>
+<td align="center" valign="top"><img src="docs/screenshots/mobile-tasks-pending.png" width="180" alt="Dos tareas con riel ámbar y estado pendiente de sincronizar; contador 2 pendientes; coordenadas censuradas" /><br /><sub><b>6. Dos tareas pendientes de sincronizar</b></sub></td>
+<td align="center" valign="top"><img src="docs/screenshots/mobile-tasks-synced.png" width="180" alt="Las dos tareas con riel verde y estado sincronizada tras pulsar Sincronizar; contador 0 pendientes; coordenadas censuradas" /><br /><sub><b>7. Tras «Sincronizar»: 0 pendientes</b></sub></td>
+<td align="center" valign="top"><img src="docs/screenshots/mobile-task-delete-confirm.png" width="180" alt="Diálogo Eliminar tarea con las opciones Cancelar y Eliminar sobre la lista" /><br /><sub><b>8. Confirmación antes de eliminar</b></sub></td>
+</tr>
+</table>
+
+**Cámara**
+
+<table>
+<tr>
+<td align="center" valign="top"><img src="docs/screenshots/mobile-camera-capture.png" width="180" alt="Cámara nativa de Android abierta desde el botón Cámara del formulario; parte inferior difuminada" /><br /><sub><b>9. Cámara nativa abierta desde el formulario</b></sub></td>
+<td align="center" valign="top"><img src="docs/screenshots/mobile-camera-preview.png" width="180" alt="Vista previa de la foto tomada antes de confirmarla; parte inferior difuminada" /><br /><sub><b>10. Vista previa antes de confirmar</b></sub></td>
+<td align="center" valign="top"><img src="docs/screenshots/mobile-task-photo.png" width="180" alt="Tarea con miniatura de la foto adjunta, ubicación poco precisa de ±100 m y estado pendiente; coordenadas censuradas" /><br /><sub><b>11. Tarea con foto y ubicación poco precisa</b></sub></td>
+</tr>
+</table>
+
+**Eventos**
+
+<table>
+<tr>
+<td align="center" valign="top"><img src="docs/screenshots/mobile-events-md3.png" width="180" alt="Lista de eventos en el móvil con bloque de día y chips Realizado en verde, Cancelado en rojo tachado y Programado en ámbar" /><br /><sub><b>12. Eventos con los tres estados</b></sub></td>
+<td align="center" valign="top"><img src="docs/screenshots/mobile-event-detail.png" width="180" alt="Detalle del evento Dune: Part Three con fecha, estado Realizado, lugar y fecha de actualización, y botones Editar y Eliminar" /><br /><sub><b>13. Detalle de un evento realizado</b></sub></td>
+<td align="center" valign="top"><img src="docs/screenshots/mobile-event-edit-datetime.png" width="180" alt="Formulario Editar evento con la fecha y la hora en dos campos del selector nativo y el estado Programado" /><br /><sub><b>14. Editar con el selector de fecha y hora</b></sub></td>
+<td align="center" valign="top"><img src="docs/screenshots/mobile-event-detail-scheduled.png" width="180" alt="Detalle de un evento programado con descripción y fecha de actualización" /><br /><sub><b>15. Detalle de un evento programado</b></sub></td>
+</tr>
+</table>
+
+### Navegador · Expo Web · Firefox en Linux (ventana de 1918×923)
+
+<table>
+<tr>
+<td align="center" valign="top"><img src="docs/screenshots/web-login.png" width="400" alt="Pantalla de inicio de sesión en el navegador, centrada en una tarjeta sobre un escritorio ancho" /><br /><sub><b>16. Login en el navegador</b></sub></td>
+<td align="center" valign="top"><img src="docs/screenshots/web-login-filled.png" width="400" alt="Login en el navegador con un correo de prueba y la contraseña enmascarada; el botón Entrar ya está habilitado" /><br /><sub><b>17. Login con datos: «Entrar» se habilita</b></sub></td>
+</tr>
+<tr>
+<td align="center" valign="top"><img src="docs/screenshots/web-tasks-imported.png" width="400" alt="Pestaña Tareas en el navegador con cuatro tareas importadas pendientes de sincronizar en la columna de 720 píxeles" /><br /><sub><b>18. Tareas importadas desde la API externa</b></sub></td>
+<td align="center" valign="top"><img src="docs/screenshots/web-events-md3.png" width="400" alt="Lista de eventos en el navegador centrada en una columna de 720 píxeles con los chips Realizado, Programado y Cancelado" /><br /><sub><b>19. Eventos en Expo Web (columna de 720 px)</b></sub></td>
+</tr>
+<tr>
+<td align="center" valign="top"><img src="docs/screenshots/web-event-detail-image.png" width="400" alt="Detalle de un evento cancelado con la imagen cargada desde su URL" /><br /><sub><b>20. Detalle con imagen desde URL</b></sub></td>
+<td align="center" valign="top"><img src="docs/screenshots/web-event-edit.png" width="400" alt="Formulario Editar evento en el navegador con el campo de fecha y hora del navegador" /><br /><sub><b>21. Editar evento</b></sub></td>
+</tr>
+<tr>
+<td align="center" valign="top"><img src="docs/screenshots/web-event-form-new.png" width="400" alt="Formulario Nuevo evento vacío en el navegador" /><br /><sub><b>22. Formulario «Nuevo evento»</b></sub></td>
+<td align="center" valign="top"><img src="docs/screenshots/web-event-form-filled.png" width="400" alt="Formulario Nuevo evento con título, fecha y hora, descripción y lugar completados" /><br /><sub><b>23. Formulario completo</b></sub></td>
+</tr>
+<tr>
+<td align="center" valign="top"><img src="docs/screenshots/web-event-created.png" width="400" alt="Detalle del evento recién creado con el aviso Evento creado" /><br /><sub><b>24. Evento creado</b></sub></td>
+<td align="center" valign="top"><img src="docs/screenshots/web-events-updated.png" width="400" alt="Lista con cuatro eventos tras crear uno nuevo, con el aviso Evento creado" /><br /><sub><b>25. Lista actualizada</b></sub></td>
+</tr>
+<tr>
+<td align="center" valign="top"><img src="docs/screenshots/web-event-form-a11y.png" width="400" alt="Formulario Nuevo evento con el aviso Revisa 2 campos marcados y errores en rojo bajo Título y Fecha y hora" /><br /><sub><b>26. Validación accesible: errores por campo</b></sub></td>
+</tr>
+</table>
+
+### Pruebas · Terminal Linux
+
+<table>
+<tr>
+<td align="center" valign="top"><img src="docs/screenshots/yarn-jest-pass.png" width="480" alt="Terminal con yarn jest --silent: 13 suites y 142 pruebas aprobadas" /><br /><sub><b>27. yarn jest: 13 suites, 142 tests en verde</b></sub></td>
+</tr>
+</table>
 
 ## Arquitectura
 
