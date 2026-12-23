@@ -157,6 +157,21 @@ describe('Auth0 session lifecycle', () => {
     expect(storedSession()).toMatchObject({ provider: 'auth0', refreshToken: 'auth0-refresh-2' });
   });
 
+  it('shares one refresh between concurrent callers (rotation would reject the second)', async () => {
+    seed(1_000);
+    let release: (value: unknown) => void = () => undefined;
+    refreshMock.mockReturnValue(new Promise((resolve) => (release = resolve)));
+
+    const first = auth.getAccessToken();
+    const second = auth.getAccessToken();
+    await new Promise((r) => setTimeout(r, 0));
+    release(tokenResponse({ accessToken: 'new-access', refreshToken: 'auth0-refresh-2' }));
+
+    await expect(Promise.all([first, second])).resolves.toEqual(['new-access', 'new-access']);
+    expect(refreshMock).toHaveBeenCalledTimes(1);
+    expect(secureStore.has('session.v2')).toBe(true);
+  });
+
   it('wipes the session when Auth0 rejects the refresh token', async () => {
     seed(1_000);
     refreshMock.mockRejectedValue(Object.assign(new Error('expired'), { code: 'invalid_grant' }));

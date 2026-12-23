@@ -127,6 +127,17 @@ export async function getAccessToken(): Promise<string | null> {
   const session = await readSession();
   if (!session) return null;
   if (session.expiresAt - Date.now() > REFRESH_MARGIN_MS) return session.accessToken;
+  // Single flight: both providers rotate refresh tokens, so two parallel refreshes would send the
+  // same token twice; the second is rejected as reuse and wipes the session (spurious logout).
+  inFlightRefresh ??= refreshSession(session).finally(() => {
+    inFlightRefresh = null;
+  });
+  return inFlightRefresh;
+}
+
+let inFlightRefresh: Promise<string | null> | null = null;
+
+async function refreshSession(session: Session): Promise<string | null> {
   if (providerOf(session) === 'auth0') return refreshAuth0(session);
   try {
     const data = await requestJson<SupabaseAuthResponse>(authUrl('token?grant_type=refresh_token'), {
