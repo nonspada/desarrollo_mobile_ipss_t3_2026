@@ -4,7 +4,7 @@ Separate Yarn project so Appium/WebdriverIO never enter the app bundle or root `
 
 ## Prerequisites
 - Android SDK + an emulator running (`adb devices` shows it), JDK 17+.
-- A build with the app's testIDs: `npx expo prebuild -p android && (cd android && ./gradlew assembleRelease)`
+- A build with the app's testIDs: `yarn expo prebuild -p android && (cd android && ./gradlew assembleRelease)`
   → `android/app/build/outputs/apk/release/app-release.apk` (Expo Go is not targetable by testID).
 - A confirmed Supabase test user and a root `.env` filled from `.env.example` **before** building.
 

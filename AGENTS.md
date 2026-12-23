@@ -12,13 +12,14 @@ Mobile To-Do app (MyToDos), multi-user, with camera/GPS peripherals, Supabase ba
 3. `docs/3_STACK.md` — inherited stack and allowed packages.
 4. `docs/4_DESIGN.md` — screens, permission flow, task components.
 5. `docs/5_MVP.md` — acceptance criteria.
-6. `docs/6_CIERRE.md` — technical log, decisions, milestone status (EV3 section at the end).
+6. `docs/6_CIERRE.md` — technical log, decisions, milestone status (one section per phase at the end).
 7. `SECURITY_AUDIT.md` — security findings and accepted residual risks.
 
 ## Stack and package manager
 - **Expo SDK 58 (Expo Go, managed) + React Native 0.88 + TypeScript strict + Yarn 4 (Berry).**
 - **Yarn only**, never `npm`/`pnpm`. `nodeLinker: node-modules` (PnP breaks Metro/Expo).
-- Add packages with `npx expo install <pkg>` (SDK-compatible version), then check `yarn.lock`.
+- Add packages with `yarn expo install <pkg>` (SDK-compatible version; `npx` falls back to npm
+  and changes nothing), then check `yarn.lock`.
   **Ask before installing anything.** The app has no third-party networking/crypto deps on purpose:
   `fetch` for HTTP, `expo-crypto` for AES-GCM.
 - If `yarn install` fails with "... are quarantined": `npmMinimalAgeGate` is already `0` in

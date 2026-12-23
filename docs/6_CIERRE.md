@@ -66,7 +66,7 @@ que las ramas de la matriz de `5_MVP.md` queden cubiertas explícitamente.
 
 ---
 
-## EV3 — Periféricos, API REST, seguridad y E2E (rama `EV3`)
+## Fase 2 — Periféricos, API REST, seguridad y E2E
 
 | Hito | Estado | Commit |
 |---|---|---|
@@ -92,7 +92,7 @@ que las ramas de la matriz de `5_MVP.md` queden cubiertas explícitamente.
 
 ---
 
-## Examen — Auth0, Eventos (CRUD remoto) y Material Design 3 (rama `EXAMEN`)
+## Fase 3 — Auth0, Eventos (CRUD remoto), Material Design 3 y Expo Web
 
 | Hito | Estado | Commit |
 |---|---|---|
@@ -108,7 +108,7 @@ que las ramas de la matriz de `5_MVP.md` queden cubiertas explícitamente.
 
 **Decisiones:**
 - `expo-auth-session` en lugar de `react-native-auth0`, porque la app corre en Expo Go y no tiene módulos nativos propios.
-- Auth0 **coexiste** con Supabase Auth detrás de `src/auth.ts`: App, la sincronización y los 47 tests de EV3 no cambian. Las sesiones guardadas antes no tienen `provider` y se tratan como de Supabase.
+- Auth0 **coexiste** con Supabase Auth detrás de `src/auth.ts`: App, la sincronización y los 47 tests existentes no cambian. Las sesiones guardadas antes no tienen `provider` y se tratan como de Supabase.
 - RLS por `auth.jwt()->>'sub'` en lugar de `auth.uid()`: el `sub` de Auth0 (`auth0|…`) no es un uuid. `safeKey()` adapta ese id para las claves de SecureStore y las carpetas de fotos; los uuid quedan iguales, así que no hace falta migrar claves.
 - MD3 con tokens propios, sin `react-native-paper`: evita dependencias nativas extra y un rediseño completo.
 - Fecha del evento escrita como texto validado, sin `@react-native-community/datetimepicker`, para no sumar otra dependencia nativa.

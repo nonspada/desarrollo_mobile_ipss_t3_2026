@@ -1,11 +1,11 @@
-# Auditoría de seguridad y pentest — EV3 + Examen
+# Auditoría de seguridad y pentest — Examen
 
-**Proyecto:** MyToDos (`desarrollo_mobile_ipss_t3_2026`) · **Rama:** `EV3` · **Fecha:** 2026-12-11
+**Proyecto:** MyToDos (`desarrollo_mobile_ipss_t3_2026`) · **Rama:** `EXAMEN` · **Fecha:** 2026-12-11 (actualizada el 2026-12-22)
 **Alcance:** dependencias npm, permisos nativos, exposición de secretos, almacenamiento local, comunicación con APIs y autenticación.
 
 ## 1. Resumen ejecutivo
 
-| Área | Estado EV2 | Estado EV3 |
+| Área | Versión inicial (solo local) | Estado actual |
 |---|---|---|
 | Autenticación | Local, hash SHA-256 de un solo paso guardado en AsyncStorage | Supabase Auth (JWT + refresh token), sin contraseñas en el dispositivo |
 | Sesión | `userId` en SecureStore | Tokens en SecureStore (Keychain / Android Keystore), refresco automático y cierre forzado si expira |
@@ -63,7 +63,7 @@ Verificado con `yarn expo config --type introspect`.
 | Historial git (`git log --all -p`) con patrones de JWT (`eyJhbGciOi`), `service_role`, claves privadas y API keys | ✅ Sin coincidencias reales |
 | Variables `EXPO_PUBLIC_*` | ⚠️ Quedan incrustadas en el bundle **por diseño**. Solo contienen la URL y la *anon key* de Supabase, el dominio, el Client ID y el *audience* de Auth0, que son públicos (app Native sin *client secret*; PKCE reemplaza al secreto). La protección la da RLS. **Nunca** poner la `service_role` / `sb_secret_` key en `.env` |
 | Credenciales de prueba E2E | Se pasan como variables de entorno (`E2E_EMAIL`/`E2E_PASSWORD`) y no se versionan |
-| Usuario `admin/admin123` sembrado en EV2 | ✅ **Eliminado**: era una credencial por defecto conocida |
+| Usuario `admin/admin123` sembrado en la versión inicial | ✅ **Eliminado**: era una credencial por defecto conocida |
 
 ## 5. Almacenamiento local
 
@@ -75,7 +75,7 @@ Verificado con `yarn expo config --type introspect`.
 | Fotos | `documentDirectory/photos/<userId>/` | Sandbox de la app; **no cifradas** (ver riesgos) |
 | Contraseñas | — | Ya no se guardan localmente (las maneja Supabase con bcrypt) |
 
-Las tareas en JSON plano de EV2 se leen una vez y se vuelven a cifrar en el siguiente guardado.
+Las tareas antiguas en JSON plano se leen una vez y se vuelven a cifrar en el siguiente guardado.
 
 ## 6. Escenarios de prueba (pentest) y resultado
 
@@ -109,7 +109,7 @@ Ejecutar: `yarn jest` (124 tests, 12 suites).
 2. **Borrado sin conexión:** si una tarea sincronizada se borra sin red, no se elimina en el servidor. *Mejora:* guardar una lista de borrados pendientes.
 3. **Sin certificate pinning:** se confía en las CA del sistema. *Mejora:* pinning con un dev build (no se puede en Expo Go).
 4. **Registro abierto y rate limiting:** cualquiera con la Publishable key (va dentro de la app) puede crear cuentas. Supabase limita registros e inicios de sesión por IP (la app muestra `RATE_LIMITED` en 429) y P13 acota lo que guarda cada cuenta, pero muchas cuentas desde muchas IPs aún pueden consumir la cuota del plan. En el plan Free no hay cobros extra: al llegar a 500 MB la base queda en solo lectura. *Mitigación:* desactivar "Allow new users to sign up" fuera de las demos y revisar *Usage*; en producción, CAPTCHA (hCaptcha/Turnstile) en Supabase Auth.
-5. **Dispositivo con root/jailbreak:** no se detecta. Fuera del alcance de EV3.
+5. **Dispositivo con root/jailbreak:** no se detecta. Fuera del alcance del proyecto.
 6. **Confirmación de email:** recomendada en Supabase. La app ya maneja el estado `CONFIRM_EMAIL`.
 7. **ID token sin verificar la firma en el cliente:** se usa solo para mostrar el email o nombre. Llega directo del endpoint `/oauth/token` por TLS (flujo con código), y la autorización real depende del access token, que Supabase sí verifica. *Mejora:* validar `iss`, `aud` y `exp` del ID token si se usa para algo más.
 8. **Sin cascada al borrar usuarios:** `auth0_migration.sql` quita la FK `tasks.owner_id → auth.users` (los usuarios de Auth0 no existen en esa tabla). Borrar un usuario de Supabase ya no borra sus tareas. *Mitigación:* limpiarlas manualmente o con una función programada.

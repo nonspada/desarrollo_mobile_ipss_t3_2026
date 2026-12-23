@@ -61,7 +61,7 @@ describe('encryption at rest', () => {
     await expect(storage.getTasks('user-a')).rejects.toThrow();
   });
 
-  it('migrates legacy plain-JSON tasks from EV2 transparently', async () => {
+  it('migrates legacy plain-JSON tasks transparently', async () => {
     await AsyncStorage.setItem('tasks:user-a', JSON.stringify([task('t1', 'user-a', 'Legacy')]));
 
     const tasks = await storage.getTasks('user-a');

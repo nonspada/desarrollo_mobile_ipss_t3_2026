@@ -1,6 +1,6 @@
 # Configuración del Examen: Auth0, Eventos y MD3
 
-Guía para dejar funcionando la rama `EXAMEN`. Los pasos de Supabase para tareas (EV3) siguen en el [README](../README.md#puesta-en-marcha) y se hacen antes que estos.
+Guía para dejar funcionando la rama `EXAMEN`. Los pasos de Supabase para tareas siguen en el [README](../README.md#puesta-en-marcha) y se hacen antes que estos.
 
 ## 1. Cómo encaja Auth0 con lo existente
 
@@ -65,7 +65,7 @@ Para correr la app en el navegador (`yarn web`), agregar estos valores en la mis
 
 1. En **Authentication → Sign In / Providers → Third-Party Auth → Add provider → Auth0**, indicar el tenant (y la región, si corresponde). Desde ese momento Supabase acepta los JWT firmados por ese tenant.
 2. En el **SQL Editor**, ejecutar en este orden:
-   1. [`supabase/schema.sql`](../supabase/schema.sql), si aún no se ejecutó (EV3).
+   1. [`supabase/schema.sql`](../supabase/schema.sql), si aún no se ejecutó.
    2. [`supabase/auth0_migration.sql`](../supabase/auth0_migration.sql). Cambia `tasks.owner_id` a `text` y reescribe sus políticas con `auth.jwt()->>'sub'`, para que los usuarios de Auth0 también puedan sincronizar tareas.
    3. [`supabase/events_schema.sql`](../supabase/events_schema.sql). Crea la tabla `events` con sus restricciones, índices, el trigger de `updated_at`, el límite de 200 eventos y las políticas RLS.
 
@@ -80,7 +80,7 @@ Para correr la app en el navegador (`yarn web`), agregar estos valores en la mis
 |---|---|---|
 | `EXPO_PUBLIC_SUPABASE_URL` | `https://<ref>.supabase.co` | Sin `/rest/v1` |
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | `sb_publishable_…` | Publishable key; nunca `sb_secret_…` ni `service_role` |
-| `EXPO_PUBLIC_IMPORT_URL` | JSONPlaceholder | Importación de tareas (EV3) |
+| `EXPO_PUBLIC_IMPORT_URL` | JSONPlaceholder | Importación de tareas |
 | `EXPO_PUBLIC_AUTH0_DOMAIN` | `mi-tenant.us.auth0.com` | Sin `https://` |
 | `EXPO_PUBLIC_AUTH0_CLIENT_ID` | `abc123…` | Client ID de la app Native |
 | `EXPO_PUBLIC_AUTH0_AUDIENCE` | `https://mytodos-api` | Opcional para el login, obligatorio para hablar con Supabase |

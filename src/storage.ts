@@ -6,13 +6,13 @@ const tasksKey = (userId: string) => `tasks:${userId}`;
 
 /**
  * Tasks are stored AES-GCM encrypted with the owner's key. Plain-JSON payloads
- * from EV2 are still readable and get encrypted on the next save.
+ * from the pre-encryption version are still readable and get encrypted on the next save.
  */
 export async function getTasks(userId: string): Promise<Task[]> {
   const raw = await AsyncStorage.getItem(tasksKey(userId));
   if (!raw) return [];
   const json = isEncrypted(raw) ? await decryptString(userId, raw) : raw;
-  // EV2 tasks predate sync: treat them as never uploaded.
+  // Legacy plain tasks predate sync: treat them as never uploaded.
   return (JSON.parse(json) as Task[]).map((task) => ({
     ...task,
     updatedAt: task.updatedAt ?? task.createdAt,

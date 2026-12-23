@@ -22,7 +22,7 @@
 
 | | |
 |---|---|
-| **Evaluación** | Examen (rama `EXAMEN`, sobre la base de `EV3`) |
+| **Evaluación** | Examen (rama `EXAMEN`) |
 | **Alumno** | Patricio Aliste Salas |
 | **Profesor** | Boris Belmar Muñoz |
 
@@ -54,7 +54,7 @@
 
 ## Demostración
 
-Capturas de EV3 en un Android físico con Expo Go, conectado a Supabase. La contraseña y las coordenadas GPS están censuradas.
+Capturas del módulo de tareas en un Android físico con Expo Go, conectado a Supabase. La contraseña y las coordenadas GPS están censuradas.
 
 <table>
   <tr>
@@ -81,7 +81,7 @@ Capturas de EV3 en un Android físico con Expo Go, conectado a Supabase. La cont
 
 ## Evidencia Examen
 
-Capturas nuevas del Examen, en [`docs/screenshots/examen/`](docs/screenshots/examen/) (no reutilizan las de EV2 ni EV3).
+Capturas nuevas del Examen, en [`docs/screenshots/examen/`](docs/screenshots/examen/) (distintas de las de [Demostración](#demostración)).
 
 > [!IMPORTANT]
 > **Pendientes de captura manual antes de la entrega:** las 5 imágenes de la tabla. Hasta entonces los enlaces aparecen rotos. Censurar correo, contraseña, URL/keys de Supabase y coordenadas.
@@ -161,7 +161,7 @@ Detalle en [`docs/2_DOMAIN.md`](docs/2_DOMAIN.md).
 | Pruebas | `jest` + `jest-expo` + `@testing-library/react-native` | `30.5.2` / `58.0.15` / `14.1.0` |
 | Pruebas E2E (`e2e/`, proyecto aparte) | Appium + UiAutomator2/XCUITest + WebdriverIO | `^4.1` / `^10.2` |
 
-EV3 no agrega dependencias a la app: la red usa `fetch` y el cifrado usa `expo-crypto`, que ya estaba instalado. El Examen solo agrega `expo-auth-session` y `expo-web-browser`, que funcionan en Expo Go. MD3 se implementa con tokens propios, sin `react-native-paper`. Detalle en [`docs/3_STACK.md`](docs/3_STACK.md).
+La app no usa librerías de red ni de cifrado de terceros: la red usa `fetch` y el cifrado usa `expo-crypto`. Auth0 usa `expo-auth-session` y `expo-web-browser`, que funcionan en Expo Go, y Expo Web usa `react-native-web`. MD3 se implementa con tokens propios, sin `react-native-paper`. Detalle en [`docs/3_STACK.md`](docs/3_STACK.md).
 
 </details>
 
@@ -242,7 +242,7 @@ yarn expo export --platform web --output-dir /tmp/web && rm -rf /tmp/web        
 | Suite | Cubre | Mock clave |
 |---|---|---|
 | `auth.test.ts` | login/registro, errores genéricos, validación previa, refresco de token, sesión expirada, logout sin red | `fetch`, `expo-secure-store` |
-| `storage.test.ts` | aislamiento por usuario, cifrado en reposo, detección de manipulación, migración de EV2, orden de escrituras | AES real de Node, `AsyncStorage` |
+| `storage.test.ts` | aislamiento por usuario, cifrado en reposo, detección de manipulación, migración de tareas sin cifrar, orden de escrituras | AES real de Node, `AsyncStorage` |
 | `sync.test.ts` | upsert de pendientes, errores de red/servidor, importación, deduplicación, sanitización, HTTPS, timeout | `fetch` |
 | `location.test.ts` | permiso denegado, precisión aceptable/baja, error de hardware, coordenadas `(0,0)` | `expo-location` |
 | `photos.test.ts` | cámara/galería, denegado vs. bloqueado, cancelación, copia persistente, fallo de filesystem | `expo-image-picker`, `expo-file-system` |
@@ -308,7 +308,7 @@ src/auth0.ts          # Auth0 Universal Login: PKCE, intercambio de código, ref
 src/crypto.ts         # AES-256-GCM con una clave por usuario (expo-crypto + SecureStore)
 src/secureStore.ts    # SecureStore en móvil; sessionStorage en web
 src/webAlert.ts       # Alert.alert → window.confirm/alert en web (react-native-web no lo implementa)
-src/storage.ts        # tareas cifradas en AsyncStorage, por usuario, con migración desde EV2
+src/storage.ts        # tareas cifradas en AsyncStorage, por usuario, con migración de tareas sin cifrar
 src/sync.ts           # subida de pendientes, borrado remoto e importación externa sin duplicados
 src/sanitize.ts       # limpieza de texto y validación de email
 src/permissions.ts    # alerta "Permiso requerido" con el botón "Abrir ajustes"
@@ -343,7 +343,7 @@ docs/                 # documentación de producto y decisiones técnicas
 | [`3_STACK.md`](docs/3_STACK.md) | Stack heredado, justificación de cada paquete y configuración nativa |
 | [`4_DESIGN.md`](docs/4_DESIGN.md) | Diagramas de componentes y flujos (login, alta de tarea con foto + GPS) |
 | [`5_MVP.md`](docs/5_MVP.md) | Historias de usuario, criterios de aceptación y matriz de estados de permisos |
-| [`6_CIERRE.md`](docs/6_CIERRE.md) | Verificación, checklist de cierre, riesgos, trabajo futuro y bitácora de EV3 |
+| [`6_CIERRE.md`](docs/6_CIERRE.md) | Verificación, checklist de cierre, riesgos, trabajo futuro y bitácora técnica por fase |
 | [`EXAMEN_SETUP.md`](docs/EXAMEN_SETUP.md) | Configuración de Auth0 y Supabase, variables, checklist MD3/accesibilidad y pruebas manuales |
 | [`EVENTS_API.md`](docs/EVENTS_API.md) | Contrato de la API de eventos: rutas, payloads, códigos y ejemplos curl |
 | [`SECURITY_AUDIT.md`](SECURITY_AUDIT.md) | Auditoría de dependencias, permisos, secretos y almacenamiento; pentest |
@@ -352,7 +352,7 @@ docs/                 # documentación de producto y decisiones técnicas
 
 ## Desarrollo asistido por IA
 
-EV1 y EV2 se desarrollaron con el arnés **OMP** (`.omp/AGENTS.md`). Desde EV3 se usa **Claude Code**: las convenciones de OMP se fusionaron en [`AGENTS.md`](AGENTS.md), [`CLAUDE.md`](CLAUDE.md) lo importa y agrega lo propio del arnés, y `.claude/` versiona solo los permisos compartidos ([`settings.json`](.claude/settings.json)) y las skills ([`efficiency`](.claude/skills/efficiency/SKILL.md)). Las notas personales y `settings.local.json` siguen ignorados por git.
+El proyecto comenzó con el arnés **OMP** (`.omp/AGENTS.md`) y hoy usa **Claude Code**: las convenciones de OMP se fusionaron en [`AGENTS.md`](AGENTS.md), [`CLAUDE.md`](CLAUDE.md) lo importa y agrega lo propio del arnés, y `.claude/` versiona solo los permisos compartidos ([`settings.json`](.claude/settings.json)) y las skills ([`efficiency`](.claude/skills/efficiency/SKILL.md)). Las notas personales y `settings.local.json` siguen ignorados por git.
 
 <details>
 <summary><b>Por qué los prompts y skills están en inglés</b></summary>

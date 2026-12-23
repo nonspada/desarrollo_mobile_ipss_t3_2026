@@ -12,7 +12,7 @@
 | Status bar | `expo-status-bar` | `~58.0.4` |
 
 No se cambia versión de Expo/RN/React/TS ni el `nodeLinker`. Todo paquete nuevo se agrega
-con `npx expo install <pkg>` (resuelve la versión compatible con el SDK instalado), tal
+con `yarn expo install <pkg>` (resuelve la versión compatible con el SDK instalado), tal
 como indica `AGENTS.md`.
 
 ## Paquetes nuevos (oficiales, mínimos necesarios)
