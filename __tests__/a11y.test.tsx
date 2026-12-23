@@ -55,6 +55,11 @@ describe('MD3 color roles meet WCAG AA', () => {
     ['primary', 'background'],
     ['error', 'surfaceContainerLowest'],
     ['onTertiary', 'tertiary'],
+    ['onTertiaryContainer', 'tertiaryContainer'],
+    // Outlined cards are paper-white: stamps, pending status and the day block sit on it.
+    ['onSurfaceVariant', 'surfaceContainerLowest'],
+    ['tertiary', 'surfaceContainerLowest'],
+    ['onPrimaryContainer', 'surfaceContainerLowest'],
   ] as const)('text %s on %s ≥ 4.5:1', (fg, bg) => {
     expect(contrast(md3[fg], md3[bg])).toBeGreaterThanOrEqual(4.5);
   });

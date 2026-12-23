@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as auth from './auth';
-import { MAX_CONTENT_WIDTH, elevation, md3, shape, spacing, typography } from './theme';
+import { MAX_CONTENT_WIDTH, fonts, md3, outlinedCard, shape, spacing, typography } from './theme';
 import { Button, StatusMessage, TextField } from './ui';
 import type { User } from './types';
 
@@ -66,6 +66,7 @@ export default function LoginScreen({ onAuthenticated }: Props) {
           <Text style={styles.badgeMark}>✓</Text>
         </View>
         <Text style={styles.appTitle} accessibilityRole="header">MyToDos</Text>
+        <Text style={styles.tagline}>Qué hacer, dónde y cuándo.</Text>
         <View style={styles.card}>
           <Text style={styles.title} accessibilityRole="header">
             {mode === 'login' ? 'Iniciar sesión' : 'Crear cuenta'}
@@ -144,14 +145,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: spacing.sm,
   },
-  badgeMark: { fontSize: 26, fontWeight: '700', color: md3.onPrimaryContainer },
-  appTitle: { ...typography.headlineSmall, textAlign: 'center', color: md3.onSurface, marginBottom: spacing.lg },
+  badgeMark: { fontFamily: fonts.bold, fontSize: 26, color: md3.onPrimaryContainer },
+  appTitle: { ...typography.headlineSmall, fontSize: 28, lineHeight: 36, textAlign: 'center', color: md3.onSurface },
+  tagline: { ...typography.stamp, textAlign: 'center', color: md3.onSurfaceVariant, marginTop: spacing.xs, marginBottom: spacing.xl },
   card: {
-    ...elevation.level1,
+    ...outlinedCard,
     width: '100%',
     maxWidth: MAX_CONTENT_WIDTH * 0.65,
     alignSelf: 'center',
-    borderRadius: shape.extraLarge,
+    borderRadius: shape.large,
     padding: spacing.xl,
   },
   title: { ...typography.titleLarge, textAlign: 'center', color: md3.onSurface, marginBottom: spacing.lg },

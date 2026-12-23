@@ -1,6 +1,6 @@
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { STATUS_LABEL } from './EventForm';
-import { elevation, md3, shape, spacing, typography } from './theme';
+import { md3, outlinedCard, shape, spacing, typography } from './theme';
 import type { EventItem } from './types';
 import { Button } from './ui';
 
@@ -63,7 +63,7 @@ export default function EventDetail({ event, deleting, onEdit, onDelete, onBack 
 const styles = StyleSheet.create({
   container: { padding: spacing.lg, paddingBottom: spacing.xxl },
   back: { alignSelf: 'flex-start', paddingHorizontal: spacing.md },
-  card: { ...elevation.level1, borderRadius: shape.large, padding: spacing.lg },
+  card: { ...outlinedCard, padding: spacing.lg },
   title: { ...typography.titleLarge, color: md3.onSurface, marginBottom: spacing.md },
   image: { width: '100%', aspectRatio: 16 / 9, borderRadius: shape.medium, marginBottom: spacing.md },
   field: { marginBottom: spacing.md },

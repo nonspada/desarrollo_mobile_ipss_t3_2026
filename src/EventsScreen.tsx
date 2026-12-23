@@ -3,9 +3,19 @@ import { ActivityIndicator, Alert, FlatList, Pressable, RefreshControl, StyleShe
 import EventDetail, { formatDateTime } from './EventDetail';
 import EventForm, { STATUS_LABEL } from './EventForm';
 import * as events from './events';
-import { TOUCH_TARGET, elevation, md3, shape, spacing, typography } from './theme';
+import { TOUCH_TARGET, fonts, md3, outlinedCard, shape, spacing, typography } from './theme';
 import type { EventInput, EventItem } from './types';
 import { Button, StatusMessage } from './ui';
+
+/** Day block parts ("14", "ENE", "15:00") in local time; the card's accessibilityLabel keeps the full date. */
+function dayParts(iso: string) {
+  const date = new Date(iso);
+  return {
+    day: String(date.getDate()),
+    month: date.toLocaleString('es-CL', { month: 'short' }).replace('.', '').toUpperCase(),
+    time: date.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false }),
+  };
+}
 
 const EVENT_ERRORS: Record<string, string> = {
   NETWORK: 'Sin conexión con el servidor.',
@@ -225,14 +235,28 @@ export default function EventsScreen({ getToken }: Props) {
               android_ripple={{ color: md3.outlineVariant }}
               style={({ pressed }) => [styles.card, pressed && styles.pressed]}
             >
-              <Text style={styles.cardTitle}>{item.title}</Text>
-              <Text style={styles.cardMeta}>{formatDateTime(item.eventDate)}</Text>
-              {item.location ? <Text style={styles.cardMeta}>📍 {item.location}</Text> : null}
-              <View style={[styles.chip, item.status === 'cancelled' && styles.chipCancelled]}>
-                <Text style={[styles.chipText, item.status === 'cancelled' && styles.chipTextCancelled]}>
-                  {STATUS_LABEL[item.status]}
-                </Text>
-              </View>
+              {(() => {
+                const { day, month, time } = dayParts(item.eventDate);
+                const cancelled = item.status === 'cancelled';
+                return (
+                  <>
+                    <View style={[styles.dayBlock, cancelled && styles.dayBlockCancelled]}>
+                      <Text style={[styles.day, cancelled && styles.dayCancelled]}>{day}</Text>
+                      <Text style={[styles.month, cancelled && styles.dayCancelled]}>{month}</Text>
+                    </View>
+                    <View style={styles.cardBody}>
+                      <Text style={[styles.cardTitle, cancelled && styles.cardTitleCancelled]}>{item.title}</Text>
+                      <Text style={styles.cardStamp}>
+                        {time}
+                        {item.location ? ` · ${item.location}` : ''}
+                      </Text>
+                      <View style={[styles.chip, item.status === 'completed' && styles.chipDone, cancelled && styles.chipCancelled]}>
+                        <Text style={[styles.chipText, item.status === 'completed' && styles.chipTextDone, cancelled && styles.chipTextCancelled]}>{STATUS_LABEL[item.status]}</Text>
+                      </View>
+                    </View>
+                  </>
+                );
+              })()}
             </Pressable>
           )}
         />
@@ -258,17 +282,33 @@ const styles = StyleSheet.create({
   emptyTitle: { ...typography.titleMedium, color: md3.onSurface, textAlign: 'center' },
   emptyText: { ...typography.bodyMedium, color: md3.onSurfaceVariant, textAlign: 'center' },
   card: {
-    ...elevation.level1,
+    ...outlinedCard,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.md,
     minHeight: TOUCH_TARGET,
-    borderRadius: shape.medium,
-    padding: spacing.lg,
+    padding: spacing.md,
     marginHorizontal: spacing.lg,
-    marginVertical: spacing.sm - 2,
+    marginVertical: spacing.xs + 2,
     overflow: 'hidden',
   },
-  pressed: { opacity: 0.85 },
+  pressed: { backgroundColor: md3.surfaceContainerLow },
+  // Day block: events are dated, so the date leads the card like a calendar tab.
+  dayBlock: {
+    width: 56,
+    paddingVertical: spacing.sm,
+    borderRadius: shape.small,
+    alignItems: 'center',
+    backgroundColor: md3.primaryContainer,
+  },
+  dayBlockCancelled: { backgroundColor: md3.surfaceVariant },
+  day: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 26, color: md3.onPrimaryContainer },
+  month: { ...typography.stamp, fontFamily: fonts.monoMedium, letterSpacing: 1, color: md3.onPrimaryContainer },
+  dayCancelled: { color: md3.onSurfaceVariant },
+  cardBody: { flex: 1 },
   cardTitle: { ...typography.titleMedium, color: md3.onSurface },
-  cardMeta: { ...typography.bodyMedium, color: md3.onSurfaceVariant, marginTop: spacing.xs },
+  cardTitleCancelled: { textDecorationLine: 'line-through', color: md3.onSurfaceVariant },
+  cardStamp: { ...typography.stamp, color: md3.onSurfaceVariant, marginTop: spacing.xs },
   chip: {
     alignSelf: 'flex-start',
     marginTop: spacing.sm,
@@ -277,6 +317,8 @@ const styles = StyleSheet.create({
     borderRadius: shape.small,
     backgroundColor: md3.secondaryContainer,
   },
+  chipDone: { backgroundColor: md3.primaryContainer },
+  chipTextDone: { color: md3.onPrimaryContainer },
   chipCancelled: { backgroundColor: md3.errorContainer },
   chipText: { ...typography.labelMedium, color: md3.onSecondaryContainer },
   chipTextCancelled: { color: md3.onErrorContainer },

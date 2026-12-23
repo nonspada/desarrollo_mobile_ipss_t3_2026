@@ -1,50 +1,69 @@
 import type { TextStyle, ViewStyle } from 'react-native';
 
 /**
- * Material Design 3 tokens (light scheme, blue seed). Every text/background pair used by the
- * app meets WCAG AA; __tests__/a11y.test.tsx checks the ratios so a palette change can't regress it.
+ * Material Design 3 tokens, light scheme. Direction "Libreta de campo": a surveyor's notebook where
+ * each entry is stamped with place and time. Seed: map green #1D6B4F; tertiary amber marks pending
+ * work. Every text/background pair meets WCAG AA; __tests__/a11y.test.tsx checks the ratios.
  */
 export const md3 = {
-  primary: '#1F5FBF',
+  primary: '#1D6B4F',
   onPrimary: '#FFFFFF',
-  primaryContainer: '#D8E2FF',
-  onPrimaryContainer: '#001A41',
-  secondary: '#565E71',
+  primaryContainer: '#B3EFD0',
+  onPrimaryContainer: '#002115',
+  secondary: '#4D6357',
   onSecondary: '#FFFFFF',
-  secondaryContainer: '#DAE2F9',
-  onSecondaryContainer: '#131C2B',
-  tertiary: '#0F766E',
+  secondaryContainer: '#CFE9D9',
+  onSecondaryContainer: '#0A1F15',
+  tertiary: '#8A5A00',
   onTertiary: '#FFFFFF',
+  tertiaryContainer: '#FFDDB3',
+  onTertiaryContainer: '#2B1700',
   error: '#B3261E',
   onError: '#FFFFFF',
   errorContainer: '#F9DEDC',
   onErrorContainer: '#410E0B',
-  background: '#F8F9FF',
-  onBackground: '#191C20',
-  surface: '#F8F9FF',
-  onSurface: '#191C20',
-  surfaceVariant: '#E0E2EC',
-  onSurfaceVariant: '#44474E',
+  background: '#F3F6F4',
+  onBackground: '#171D1A',
+  surface: '#F3F6F4',
+  onSurface: '#171D1A',
+  surfaceVariant: '#DCE5DE',
+  onSurfaceVariant: '#46524C',
   surfaceContainerLowest: '#FFFFFF',
-  surfaceContainerLow: '#F2F3FA',
-  surfaceContainer: '#ECEEF4',
-  surfaceContainerHigh: '#E6E8EE',
-  outline: '#74777F',
-  outlineVariant: '#C4C6D0',
+  surfaceContainerLow: '#EDF1EE',
+  surfaceContainer: '#E7ECE8',
+  surfaceContainerHigh: '#E1E7E3',
+  outline: '#6F7A73',
+  outlineVariant: '#C3CDC7',
   scrim: '#000000',
+} as const;
+
+/**
+ * Atkinson Hyperlegible (Braille Institute, designed for low vision). One family per weight:
+ * Android ignores fontWeight on custom fonts, so each style names its exact face. Until the fonts
+ * load (or if they fail) React Native falls back to the system font.
+ */
+export const fonts = {
+  regular: 'AtkinsonHyperlegibleNext_400Regular',
+  medium: 'AtkinsonHyperlegibleNext_500Medium',
+  semiBold: 'AtkinsonHyperlegibleNext_600SemiBold',
+  bold: 'AtkinsonHyperlegibleNext_700Bold',
+  mono: 'AtkinsonHyperlegibleMono_400Regular',
+  monoMedium: 'AtkinsonHyperlegibleMono_500Medium',
 } as const;
 
 /** MD3 type scale. Sizes scale with the OS font setting (allowFontScaling is on by default). */
 export const typography = {
-  headlineSmall: { fontSize: 24, lineHeight: 32, fontWeight: '500' },
-  titleLarge: { fontSize: 22, lineHeight: 28, fontWeight: '500' },
-  titleMedium: { fontSize: 16, lineHeight: 24, fontWeight: '600', letterSpacing: 0.15 },
-  titleSmall: { fontSize: 14, lineHeight: 20, fontWeight: '600', letterSpacing: 0.1 },
-  bodyLarge: { fontSize: 16, lineHeight: 24, fontWeight: '400', letterSpacing: 0.5 },
-  bodyMedium: { fontSize: 14, lineHeight: 20, fontWeight: '400', letterSpacing: 0.25 },
-  bodySmall: { fontSize: 12, lineHeight: 16, fontWeight: '400', letterSpacing: 0.4 },
-  labelLarge: { fontSize: 14, lineHeight: 20, fontWeight: '600', letterSpacing: 0.1 },
-  labelMedium: { fontSize: 12, lineHeight: 16, fontWeight: '600', letterSpacing: 0.5 },
+  headlineSmall: { fontFamily: fonts.bold, fontSize: 24, lineHeight: 32 },
+  titleLarge: { fontFamily: fonts.semiBold, fontSize: 22, lineHeight: 28 },
+  titleMedium: { fontFamily: fonts.semiBold, fontSize: 16, lineHeight: 24, letterSpacing: 0.15 },
+  titleSmall: { fontFamily: fonts.semiBold, fontSize: 14, lineHeight: 20, letterSpacing: 0.1 },
+  bodyLarge: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 24, letterSpacing: 0.3 },
+  bodyMedium: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, letterSpacing: 0.2 },
+  bodySmall: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 16, letterSpacing: 0.3 },
+  labelLarge: { fontFamily: fonts.semiBold, fontSize: 14, lineHeight: 20, letterSpacing: 0.1 },
+  labelMedium: { fontFamily: fonts.semiBold, fontSize: 12, lineHeight: 16, letterSpacing: 0.5 },
+  /** Signature "stamp": place, accuracy and time of an entry, in the mono face. */
+  stamp: { fontFamily: fonts.mono, fontSize: 12, lineHeight: 18, letterSpacing: 0.2 },
 } satisfies Record<string, TextStyle>;
 
 /** MD3 shape scale (corner radii). */
@@ -78,3 +97,11 @@ export const elevation = {
     elevation: 3,
   },
 } satisfies Record<string, ViewStyle>;
+
+/** MD3 outlined card: the notebook's entries sit on paper-white with a hairline edge, no shadow. */
+export const outlinedCard = {
+  backgroundColor: md3.surfaceContainerLowest,
+  borderWidth: 1,
+  borderColor: md3.outlineVariant,
+  borderRadius: shape.medium,
+} satisfies ViewStyle;

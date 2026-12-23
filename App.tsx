@@ -1,6 +1,14 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Platform, SafeAreaView, StatusBar as RNStatusBar, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { useFonts } from 'expo-font';
+import {
+  AtkinsonHyperlegibleNext_400Regular,
+  AtkinsonHyperlegibleNext_500Medium,
+  AtkinsonHyperlegibleNext_600SemiBold,
+  AtkinsonHyperlegibleNext_700Bold,
+} from '@expo-google-fonts/atkinson-hyperlegible-next';
+import { AtkinsonHyperlegibleMono_400Regular, AtkinsonHyperlegibleMono_500Medium } from '@expo-google-fonts/atkinson-hyperlegible-mono';
 import * as Crypto from 'expo-crypto';
 import * as auth from './src/auth';
 import LoginScreen from './src/LoginScreen';
@@ -28,6 +36,15 @@ const syncErrorMessage = (error: unknown) =>
   SYNC_ERRORS[error instanceof Error ? error.message : ''] ?? 'No se pudo completar la operación.';
 
 export default function App() {
+  // Non-blocking: text renders in the system font until Atkinson loads (or if loading fails).
+  useFonts({
+    AtkinsonHyperlegibleNext_400Regular,
+    AtkinsonHyperlegibleNext_500Medium,
+    AtkinsonHyperlegibleNext_600SemiBold,
+    AtkinsonHyperlegibleNext_700Bold,
+    AtkinsonHyperlegibleMono_400Regular,
+    AtkinsonHyperlegibleMono_500Medium,
+  });
   const [restoringSession, setRestoringSession] = useState(true);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
