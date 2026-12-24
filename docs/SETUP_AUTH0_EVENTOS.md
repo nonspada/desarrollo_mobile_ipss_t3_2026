@@ -46,20 +46,34 @@ sequenceDiagram
    };
    ```
 
-### 2.1 URLs para Expo Web
+### 2.1 Auth0 en Expo Web (aplicación SPA)
 
-Para correr la app en el navegador (`yarn web`), agregar estos valores en la misma aplicación de Auth0, separados por coma de los anteriores:
+En el navegador, la app canjea el código por el token con JavaScript, así que Auth0 tiene que permitir el origen de la página (*Allowed Web Origins* y *CORS*). Esos campos están en las aplicaciones de tipo **Single Page Application**, no en la Native que usa el teléfono. Por eso la web usa su propia aplicación:
 
-| Campo (Settings → Application URIs) | Valor |
-|---|---|
-| Allowed Callback URLs | `exp://<IP-LAN>:8081/--/auth, mytodos://auth, http://localhost:8081/auth` |
-| Allowed Logout URLs | `exp://<IP-LAN>:8081/--/auth, mytodos://auth, http://localhost:8081/auth` |
-| Allowed Web Origins | `http://localhost:8081` |
-| Allowed Origins (CORS) | `http://localhost:8081` |
+1. **Applications → Applications → Create Application** → nombre `MyTodos Web` → tipo **Single Page Web Applications** → **Create**.
+2. En **Settings → Application URIs**:
 
-- En web, `makeRedirectUri` devuelve `<origen>/auth`. El login se abre en una ventana emergente que vuelve a `/auth` y se cierra sola (`WebBrowser.maybeCompleteAuthSession()`), así que hay que permitir las ventanas emergentes de `localhost`.
-- *Allowed Web Origins* y *CORS* son necesarios porque el navegador llama a `/oauth/token` desde JavaScript.
-- Si Expo usa otro puerto (por ejemplo `8082`) o se publica en otro dominio, registrar ese origen exacto con HTTPS. `localhost` solo se acepta para desarrollo.
+   | Campo | Valor |
+   |---|---|
+   | Allowed Callback URLs | `http://localhost:8081/auth` |
+   | Allowed Logout URLs | `http://localhost:8081/auth` |
+   | Allowed Web Origins | `http://localhost:8081` |
+   | Allowed Origins (CORS) | `http://localhost:8081` |
+
+   Guardar con **Save Changes**.
+3. En **Settings → Refresh Token Rotation**, dejar **Rotation** activado (viene así en las SPA nuevas).
+4. **Applications → APIs → `https://mytodos-api-v2` → Application Access**: autorizar **MyTodos Web** para *User Access*. Sin esto, Auth0 responde "Client … is not authorized to access resource server".
+5. Copiar el **Client ID** de *MyTodos Web* en `.env`:
+   ```bash
+   EXPO_PUBLIC_AUTH0_WEB_CLIENT_ID=<Client ID de MyTodos Web>
+   ```
+   y reiniciar con `yarn web` (las variables `EXPO_PUBLIC_*` se leen al arrancar).
+
+No hay que tocar nada más. La Action de *Post Login* corre para todas las aplicaciones del tenant y Supabase confía en los tokens del tenant, no de una aplicación en particular. Si `EXPO_PUBLIC_AUTH0_WEB_CLIENT_ID` queda vacío, la web usa el Client ID de la app Native.
+
+- El login se abre en una **ventana emergente** que vuelve a `/auth` y se cierra sola (`WebBrowser.maybeCompleteAuthSession()`), así que el navegador debe permitir las ventanas emergentes de `localhost`.
+- Cerrar sesión en la web redirige la página a `/v2/logout`, que borra la sesión de Auth0 y vuelve a la pantalla de login.
+- Si Expo usa otro puerto (por ejemplo `8082`) o se publica en otro dominio, hay que registrar ese origen exacto, con HTTPS fuera de `localhost`.
 - En web no hay keystore: la sesión queda en `sessionStorage` (se borra al cerrar la pestaña) y la clave AES en `localStorage`, junto a las tareas. Ver el riesgo residual 10 en [`SECURITY_AUDIT.md`](../SECURITY_AUDIT.md).
 
 ## 3. Supabase

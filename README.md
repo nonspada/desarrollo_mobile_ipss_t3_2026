@@ -11,7 +11,7 @@
 ![Auth0](https://img.shields.io/badge/Auth0-OIDC_%2B_PKCE-EB5424?logo=auth0&logoColor=white)
 ![Material Design 3](https://img.shields.io/badge/Material_Design-3-757575?logo=materialdesign&logoColor=white)
 ![Expo Web](https://img.shields.io/badge/Expo_Web-responsive-4630EB?logo=googlechrome&logoColor=white)
-![Jest 142 tests](https://img.shields.io/badge/Jest-142_tests-C21325?logo=jest&logoColor=white)
+![Jest 145 tests](https://img.shields.io/badge/Jest-145_tests-C21325?logo=jest&logoColor=white)
 ![Pentest 18/18](https://img.shields.io/badge/Pentest-18%2F18-0F766E)
 
 <img src="docs/screenshots/mobile-auth0-login.png" width="200" alt="Inicio de sesión en Expo Go con correo y la opción Continuar con Auth0" />&nbsp;&nbsp;
@@ -65,7 +65,7 @@ Recorrido completo por la app en el móvil y en el navegador: inicio de sesión,
 
 Recorrido por la app en el orden en que se usa. Las capturas están en [`docs/screenshots/`](docs/screenshots/).
 
-#### Móvil · Android · Expo Go (1080×2400)
+#### Móvil · Android 16 · Expo Go (1080×2400)
 
 **Inicio de sesión y tareas**
 
@@ -253,7 +253,7 @@ yarn web                # misma app en el navegador (http://localhost:8081)
 
 ### 4. Auth0 y Eventos
 
-La configuración de Auth0 (app Native, callback `exp://<IP>:8081/--/auth` y `mytodos://auth`, API con *audience*, Action `role=authenticated`), la integración Third-Party Auth de Supabase y los scripts `auth0_migration.sql` y `events_schema.sql` se explican paso a paso en [`docs/SETUP_AUTH0_EVENTOS.md`](docs/SETUP_AUTH0_EVENTOS.md). Para Expo Web hay que agregar además `http://localhost:8081/auth` como callback y logout, y `http://localhost:8081` en *Allowed Web Origins* (ver [§2.1](docs/SETUP_AUTH0_EVENTOS.md#21-urls-para-expo-web)). El contrato de la API de eventos está en [`docs/EVENTS_API.md`](docs/EVENTS_API.md).
+La configuración de Auth0 (app Native, callback `exp://<IP>:8081/--/auth` y `mytodos://auth`, API con *audience*, Action `role=authenticated`), la integración Third-Party Auth de Supabase y los scripts `auth0_migration.sql` y `events_schema.sql` se explican paso a paso en [`docs/SETUP_AUTH0_EVENTOS.md`](docs/SETUP_AUTH0_EVENTOS.md). Para Expo Web se usa una segunda aplicación de Auth0 de tipo *Single Page Application* (callback y logout `http://localhost:8081/auth`, origen `http://localhost:8081`), cuyo Client ID va en `EXPO_PUBLIC_AUTH0_WEB_CLIENT_ID` (ver [§2.1](docs/SETUP_AUTH0_EVENTOS.md#21-auth0-en-expo-web-aplicación-spa)). El contrato de la API de eventos está en [`docs/EVENTS_API.md`](docs/EVENTS_API.md).
 
 | Variable | Uso |
 |---|---|
@@ -281,7 +281,7 @@ La auditoría completa (dependencias, permisos, secretos, almacenamiento y **18 
 
 ```bash
 yarn tsc --noEmit                                                                 # tipos
-yarn jest                                                                         # 142 tests unitarios, de componente, accesibilidad y web
+yarn jest                                                                         # 145 tests unitarios, de componente, accesibilidad y web
 yarn expo export --platform android --output-dir /tmp/check && rm -rf /tmp/check  # smoke bundle (Metro)
 yarn expo export --platform web --output-dir /tmp/web && rm -rf /tmp/web        # smoke bundle web
 ```
@@ -299,7 +299,7 @@ yarn expo export --platform web --output-dir /tmp/web && rm -rf /tmp/web        
 | `events.test.ts` | CRUD (rutas, payloads, sin `owner_id`), ids codificados, errores HTTP/PostgREST, validación y fechas | `fetch` |
 | `EventsScreen.test.tsx` | vacío, error + reintentar, pull-to-refresh, detalle, validación anunciada (fecha sin elegir), crear eligiendo fecha y hora, error del servidor, eliminar con confirmación | `events` |
 | `DateTimeField.test.tsx` | diálogos Material de 24 h en Android (solo aplica al confirmar), ruleta de iOS con "Listo", `datetime-local` en web con `aria-invalid`, combinar fecha y hora | `@react-native-community/datetimepicker` |
-| `web.test.ts` | `Platform.OS = 'web'`: `sessionStorage`/`localStorage` en vez de SecureStore, `Alert` → `window.confirm`, permisos sin "Abrir ajustes", foto sin filesystem | `expo-secure-store`, `expo-file-system` |
+| `web.test.ts` | `Platform.OS = 'web'`: `sessionStorage`/`localStorage` en vez de SecureStore, `Alert` → `window.confirm`, permisos sin "Abrir ajustes", foto sin filesystem, Client ID de Auth0 para web con respaldo al Native | `expo-secure-store`, `expo-file-system` |
 | `a11y.test.tsx` | contraste WCAG AA de los roles MD3, 48 dp, roles, etiquetas y estados, errores de Auth0 como alerta, orden y énfasis del login, chips de estado distinguibles, pestañas protegidas, lista de tareas primero y formulario bajo demanda | `auth`, `storage`, `events`, `location` |
 
 No hay ESLint configurado.
