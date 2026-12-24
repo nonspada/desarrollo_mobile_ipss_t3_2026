@@ -31,6 +31,7 @@ jest.mock('expo-constants', () => ({
 const mockPrompt = jest.fn();
 jest.mock('expo-auth-session', () => ({
   ResponseType: { Code: 'code' },
+  Prompt: { Login: 'login' },
   TokenTypeHint: { RefreshToken: 'refresh_token' },
   makeRedirectUri: jest.fn(() => 'mytodos://auth'),
   AuthRequest: jest.fn().mockImplementation((options: unknown) => ({
@@ -91,12 +92,12 @@ describe('auth.loginWithAuth0', () => {
       clientId: 'client-123',
       usePKCE: true,
       responseType: 'code',
+      prompt: 'login', // native logout keeps the Auth0 cookie, so never sign in silently
       extraParams: { audience: 'https://api.mytodos' },
     });
     expect(requestOptions.scopes).toContain('offline_access');
     expect(mockPrompt).toHaveBeenCalledWith(
-      expect.objectContaining({ authorizationEndpoint: 'https://tenant.us.auth0.com/authorize' }),
-      { createTask: false } // keeps the Android Custom Tab in the app's task so it closes on redirect
+      expect.objectContaining({ authorizationEndpoint: 'https://tenant.us.auth0.com/authorize' })
     );
     expect(exchange).toHaveBeenCalledWith(
       expect.objectContaining({ code: 'code-1', extraParams: { code_verifier: 'verifier-xyz' } }),
@@ -189,7 +190,7 @@ describe('Auth0 session lifecycle', () => {
     expect(secureStore.has('session.v2')).toBe(true);
   });
 
-  it('logout clears the local session, revokes the refresh token and ends the Auth0 SSO session', async () => {
+  it('logout clears the local session and revokes the refresh token without a browser round trip', async () => {
     seed(10 * 60_000);
     revoke.mockRejectedValue(new Error('offline'));
 
@@ -200,11 +201,8 @@ describe('Auth0 session lifecycle', () => {
       expect.objectContaining({ token: 'auth0-refresh-1', tokenTypeHint: 'refresh_token' }),
       expect.anything()
     );
-    expect(openBrowser.mock.calls[0][0]).toMatch(
-      /^https:\/\/tenant\.us\.auth0\.com\/v2\/logout\?client_id=client-123&returnTo=mytodos%3A%2F%2Fauth$/
-    );
-    // Without this, Android resurfaces the stale login tab ("Found. Redirecting…") instead of logging out.
-    expect(openBrowser.mock.calls[0][2]).toEqual({ createTask: false });
+    // On Android the /v2/logout Custom Tab could resurface a stale login tab and never come back.
+    expect(openBrowser).not.toHaveBeenCalled();
   });
 });
 

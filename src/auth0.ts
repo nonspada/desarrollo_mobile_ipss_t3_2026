@@ -9,14 +9,6 @@ import type { User } from './types';
 // Closes the in-app browser popup when the redirect lands back in the app (web only; no-op on native).
 WebBrowser.maybeCompleteAuthSession();
 
-/**
- * Android opens Custom Tabs in their own task by default, so after Auth0 redirects back to the app
- * the tab ("Found. Redirecting to exp://…") stays alive in the background. The next login/logout
- * then resurfaces that stale tab instead of loading the new URL. In the app's own task, Android
- * clears the tab as soon as the redirect brings the app to the front. Ignored on iOS and web.
- */
-const BROWSER_OPTIONS = { createTask: false } as const;
-
 export interface Auth0Session {
   accessToken: string;
   refreshToken: string; // '' when offline_access was not granted: the session ends at expiry
@@ -88,9 +80,11 @@ export async function authorize(): Promise<Auth0Session> {
     scopes: SCOPES,
     usePKCE: true,
     responseType: AuthSession.ResponseType.Code,
+    // Always show the credentials form: native logout no longer clears the Auth0 cookie (see logout).
+    prompt: AuthSession.Prompt.Login,
     extraParams: config.auth0Audience ? { audience: config.auth0Audience } : {},
   });
-  const result = await request.promptAsync(discovery(), BROWSER_OPTIONS);
+  const result = await request.promptAsync(discovery());
   if (result.type === 'cancel' || result.type === 'dismiss') throw new Error('AUTH_CANCELLED');
   if (result.type !== 'success' || !result.params.code) {
     const reason = result.type === 'error' ? result.params?.error : undefined;
@@ -127,7 +121,12 @@ export async function refresh(session: Auth0Session): Promise<Auth0Session> {
   }
 }
 
-/** Revokes the refresh token and clears the Universal Login cookie (best effort, never throws). */
+/**
+ * Revokes the refresh token (best effort, never throws). On web it also ends the Auth0 session with a
+ * page redirect. Native apps skip the /v2/logout browser round trip: on Android the Custom Tab could
+ * resurface a stale login tab ("Found. Redirecting to exp://…?code=…") and never return to the app.
+ * Instead every login sends prompt=login, so a leftover Auth0 cookie cannot sign anyone in silently.
+ */
 export async function logout(refreshToken: string): Promise<void> {
   if (!isAuth0Configured()) return;
   try {
@@ -140,18 +139,15 @@ export async function logout(refreshToken: string): Promise<void> {
   } catch {
     // Offline: the local session is wiped anyway.
   }
+  if (Platform.OS !== 'web') return;
   try {
     const returnTo = getRedirectUri();
     const url = `${issuer()}/v2/logout?client_id=${encodeURIComponent(config.auth0ClientId)}&returnTo=${encodeURIComponent(returnTo)}`;
-    if (Platform.OS === 'web') {
-      // A popup opened after the awaits above has lost the click's user activation and gets
-      // blocked silently, leaving the Auth0 SSO cookie alive. A top-level redirect is never blocked;
-      // Auth0 sends the browser back to returnTo (an Allowed Logout URL) with the login screen.
-      globalThis.location.assign(url);
-      return;
-    }
-    await WebBrowser.openAuthSessionAsync(url, returnTo, BROWSER_OPTIONS);
+    // A popup opened after the awaits above has lost the click's user activation and gets
+    // blocked silently, leaving the Auth0 SSO cookie alive. A top-level redirect is never blocked;
+    // Auth0 sends the browser back to returnTo (an Allowed Logout URL) with the login screen.
+    globalThis.location.assign(url);
   } catch {
-    // User closed the browser: the app session is already gone.
+    // Navigation failed: the app session is already gone.
   }
 }
