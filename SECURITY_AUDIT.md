@@ -1,6 +1,6 @@
-# Auditoría de seguridad y pentest — Examen
+# Auditoría de seguridad y pentest
 
-**Proyecto:** MyToDos (`desarrollo_mobile_ipss_t3_2026`) · **Rama:** `EXAMEN` · **Fecha:** 2026-12-11 (actualizada el 2026-12-22)
+**Proyecto:** MyToDos (`desarrollo_mobile_ipss_t3_2026`) · **Fecha:** 2026-12-11 (actualizada el 2026-12-22)
 **Alcance:** dependencias npm, permisos nativos, exposición de secretos, almacenamiento local, comunicación con APIs y autenticación.
 
 ## 1. Resumen ejecutivo
@@ -16,7 +16,7 @@
 | Permisos | Cámara y ubicación | Se agrega galería; micrófono y overlay bloqueados; `allowBackup=false` |
 | Dependencias | Sin auditar | 41 → 30 avisos; los que quedan son de herramientas de build/test (ver §2) |
 
-**Examen (rama `EXAMEN`, 2026-12-17):** se agrega Auth0 (OIDC, Authorization Code + PKCE) junto a Supabase Auth y un CRUD remoto de eventos. Supabase verifica los JWT de Auth0 con **Third-Party Auth** (JWKS del tenant) y RLS compara `owner_id` con `auth.jwt()->>'sub'`. No hay ninguna política abierta de desarrollo: `anon` no tiene permisos sobre `events` ni sobre `tasks`. Ver P14–P18 y los riesgos 7–9. La app también corre en **Expo Web**; allí la sesión queda en `sessionStorage` y la clave AES en `localStorage` (riesgo 10).
+**Auth0 y eventos (2026-12-17):** se agrega Auth0 (OIDC, Authorization Code + PKCE) junto a Supabase Auth y un CRUD remoto de eventos. Supabase verifica los JWT de Auth0 con **Third-Party Auth** (JWKS del tenant) y RLS compara `owner_id` con `auth.jwt()->>'sub'`. No hay ninguna política abierta de desarrollo: `anon` no tiene permisos sobre `events` ni sobre `tasks`. Ver P14–P18 y los riesgos 7–9. La app también corre en **Expo Web**; allí la sesión queda en `sessionStorage` y la clave AES en `localStorage` (riesgo 10).
 
 ## 2. Auditoría de dependencias (`yarn npm audit --all --recursive`)
 

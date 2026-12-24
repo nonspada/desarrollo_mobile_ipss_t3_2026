@@ -101,12 +101,12 @@ que las ramas de la matriz de `5_MVP.md` queden cubiertas explícitamente.
 | Tokens MD3 (`theme.ts`) y componentes accesibles (`ui.tsx`) aplicados a login, tareas y cabecera | ✅ | `95843e4` |
 | CRUD de eventos (`events.ts`, `events_schema.sql`) con lista, detalle, formulario y pestañas | ✅ | `cc7024c` |
 | Tests: servicio de eventos, pantallas, Auth0 y accesibilidad | ✅ | `2d1fd01` |
-| Documentación: `SETUP_AUTH0_EVENTOS.md`, `EVENTS_API.md`, README, auditoría | ✅ | `docs(examen)` |
+| Documentación: `SETUP_AUTH0_EVENTOS.md`, `EVENTS_API.md`, README, auditoría | ✅ | `d64431c` |
 | Expo Web: `react-native-web`, `secureStore.ts` (SecureStore/`sessionStorage`), `webAlert.ts`, foto y permisos sin APIs nativas, columna de 720 px | ✅ | `a65a265`, `621845a`, `c57db0d` |
 | Capturas en `docs/screenshots/` (15 de móvil, 11 de web y la de `yarn jest`) en "Demostración" del README, en orden de uso; coordenadas reales tapadas y ruta local difuminada en las fotos de la cámara | ✅ | `829064b` |
 | Dirección visual "Libreta de campo" sobre MD3: paleta verde de carta, Atkinson Hyperlegible, tarjetas con riel de sincronización, sello y bloque de día | ✅ | `346b8bd`, `e580625` |
 | Login Auth0 en Expo Go contra el tenant real y pestaña Eventos cargada con el token de Auth0 (Third-Party Auth + Action `role`) | ✅ Probado en un teléfono | `0d528d0` |
-| Code review de la rama (4 hallazgos importantes, todos corregidos con test): refresco concurrente con rotación cerraba la sesión; ids de tareas importadas chocaban entre usuarios de Auth0; en web la clave AES duraba menos que las tareas; en web el logout de Auth0 quedaba bloqueado | ✅ | `10ef8a7`, `98cf35a`, `f9ea5db`, `eea065f` |
+| Code review completo (4 hallazgos importantes, todos corregidos con test): refresco concurrente con rotación cerraba la sesión; ids de tareas importadas chocaban entre usuarios de Auth0; en web la clave AES duraba menos que las tareas; en web el logout de Auth0 quedaba bloqueado | ✅ | `10ef8a7`, `98cf35a`, `f9ea5db`, `eea065f` |
 | Pantalla de tareas como la de eventos: primero la lista con "+ Agregar nueva tarea"; el formulario (alta o edición) se abre en su propia vista con "Cancelar" y, al guardar, vuelve a la lista con el aviso "Tarea agregada." o "Tarea actualizada." | ✅ | `37b0afb` |
 | Chips de estado de eventos distinguibles: Programado en ámbar (terciario), Realizado en verde, Cancelado en rojo, cada uno con ícono (○ ✓ ✕) para no depender solo del color | ✅ | `6094b88` |
 | Fecha y hora del evento con selector nativo (`DateTimeField`): diálogos Material de 24 h en Android, ruleta en iOS, `datetime-local` en web; el error "Elige la fecha y la hora del evento." se anuncia igual que en los demás campos | ✅ | `8ce9f12` |
