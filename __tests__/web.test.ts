@@ -94,6 +94,40 @@ describe('webAlert', () => {
   });
 });
 
+describe('Auth0 client on web', () => {
+  const env = { ...process.env };
+  afterEach(() => {
+    process.env = { ...env };
+  });
+  // isolateModules gets a fresh react-native, so the platform is set inside the isolated registry.
+  const loadClientId = (os: 'web' | 'android' = 'web') => {
+    let id = '';
+    jest.isolateModules(() => {
+      require('react-native').Platform.OS = os;
+      id = require('../src/config').config.auth0ClientId;
+    });
+    return id;
+  };
+
+  it('uses the Single Page Application client in the browser', () => {
+    process.env.EXPO_PUBLIC_AUTH0_CLIENT_ID = 'native-client';
+    process.env.EXPO_PUBLIC_AUTH0_WEB_CLIENT_ID = 'spa-client';
+    expect(loadClientId()).toBe('spa-client');
+  });
+
+  it('falls back to the native client when no web client is set', () => {
+    process.env.EXPO_PUBLIC_AUTH0_CLIENT_ID = 'native-client';
+    delete process.env.EXPO_PUBLIC_AUTH0_WEB_CLIENT_ID;
+    expect(loadClientId()).toBe('native-client');
+  });
+
+  it('keeps the native client on the phone even if a web client exists', () => {
+    process.env.EXPO_PUBLIC_AUTH0_CLIENT_ID = 'native-client';
+    process.env.EXPO_PUBLIC_AUTH0_WEB_CLIENT_ID = 'spa-client';
+    expect(loadClientId('android')).toBe('native-client');
+  });
+});
+
 describe('native-only features on web', () => {
   it('omits "Abrir ajustes" from permission alerts', () => {
     const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
