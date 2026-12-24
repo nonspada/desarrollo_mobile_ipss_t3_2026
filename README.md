@@ -56,8 +56,7 @@
 
 ### Video
 
-<!-- Reemplazar VIDEO_ID por el id del video de YouTube (lo que va después de youtu.be/). -->
-[![Video de demostración de MyToDos en YouTube](https://img.youtube.com/vi/VIDEO_ID/hqdefault.jpg)](https://youtu.be/VIDEO_ID)
+[![Video de demostración de MyToDos en YouTube](https://img.youtube.com/vi/A6aujhA5bhQ/hqdefault.jpg)](https://youtu.be/A6aujhA5bhQ)
 
 Recorrido completo por la app en el móvil y en el navegador: inicio de sesión, tareas con cámara y GPS, sincronización y CRUD de eventos.
 
