@@ -36,7 +36,7 @@
 
 | | Funcionalidad | Detalle |
 |---|---|---|
-| 🔑 | **Auth0 (OIDC)** | "Continuar con Auth0": Universal Login con Authorization Code + PKCE. Tokens en SecureStore, refresco con rotación, cancelación y errores manejados. Cerrar sesión revoca el token y la sesión SSO. |
+| 🔑 | **Auth0 (OIDC)** | "Continuar con Auth0": Universal Login con Authorization Code + PKCE. Tokens en SecureStore, refresco con rotación, cancelación y errores manejados. Cerrar sesión revoca el refresh token y cada inicio pide credenciales (`prompt=login`); en la web además se cierra la sesión de Auth0. |
 | 🔐 | **Cuenta con correo** | Registro e inicio de sesión con email en Supabase Auth (se mantiene junto a Auth0). La sesión se renueva sola; si no se puede renovar, se cierra. |
 | 📅 | **Eventos (CRUD remoto)** | Lista con pull-to-refresh, detalle, formulario validado para crear y editar (fecha y hora con el selector nativo: calendario y reloj Material en Android, ruleta en iOS, `datetime-local` en web), y eliminación con confirmación, todo contra Supabase. Estados de carga, vacío y error de red. |
 | 🌐 | **Móvil + Expo Web** | La misma app corre en Expo Go / emulador y en el navegador (`yarn web`), con columna centrada de 720 px en pantallas anchas y alternativas web para lo que es solo nativo. |

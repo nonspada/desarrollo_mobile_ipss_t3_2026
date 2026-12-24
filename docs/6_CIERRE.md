@@ -96,7 +96,7 @@ que las ramas de la matriz de `5_MVP.md` queden cubiertas explícitamente.
 
 | Hito | Estado | Commit |
 |---|---|---|
-| Auth0 Universal Login (Authorization Code + PKCE) con `expo-auth-session`, adaptador de sesión junto a Supabase Auth, refresco con rotación, revocación y logout SSO | ✅ | `8433e9f` |
+| Auth0 Universal Login (Authorization Code + PKCE) con `expo-auth-session`, adaptador de sesión junto a Supabase Auth, refresco con rotación, revocación y logout (SSO en web; `prompt=login` en el móvil) | ✅ | `8433e9f` |
 | `auth0_migration.sql`: `tasks.owner_id` a `text` y RLS por `auth.jwt()->>'sub'` | ✅ Escrito; lo ejecuta el usuario en Supabase | `8433e9f` |
 | Tokens MD3 (`theme.ts`) y componentes accesibles (`ui.tsx`) aplicados a login, tareas y cabecera | ✅ | `95843e4` |
 | CRUD de eventos (`events.ts`, `events_schema.sql`) con lista, detalle, formulario y pestañas | ✅ | `cc7024c` |
@@ -111,7 +111,7 @@ que las ramas de la matriz de `5_MVP.md` queden cubiertas explícitamente.
 | Chips de estado de eventos distinguibles: Programado en ámbar (terciario), Realizado en verde, Cancelado en rojo, cada uno con ícono (○ ✓ ✕) para no depender solo del color | ✅ | `6094b88` |
 | Fecha y hora del evento con selector nativo (`DateTimeField`): diálogos Material de 24 h en Android, ruleta en iOS, `datetime-local` en web; el error "Elige la fecha y la hora del evento." se anuncia igual que en los demás campos | ✅ | `8ce9f12` |
 | Login reordenado: formulario de correo arriba con "Entrar" como único botón filled; "Continuar con Auth0" debajo como outlined (un solo botón de máximo énfasis, MD3) | ✅ | `51e0ce9` |
-| Cierre de sesión de Auth0 en Android: el navegador quedaba en "Found. Redirecting to exp://…?code=…" (la pestaña del login anterior seguía viva en su propia tarea); se abre en la tarea de la app con `createTask: false` | ✅ Corregido; pendiente de confirmar en el teléfono | `59d260b` |
+| Cierre de sesión de Auth0 en Android: el navegador quedaba en "Found. Redirecting to exp://…?code=…" sin volver a la app. Abrir la pestaña en la tarea de la app (`createTask: false`) rompió el login, así que se revirtió: en el móvil el logout ya no abre `/v2/logout` y cada login envía `prompt=login` | ✅ Corregido; pendiente de confirmar en el teléfono | `fdca7c9` |
 | P18 en vivo (validación + cuota de 200): encontró que `latitude` sin `longitude` pasaba el CHECK; corregido | ✅ | `c4f2f4c` |
 | P17 en vivo: aislamiento de eventos probado por API con dos cuentas de Supabase y desde la app con dos cuentas de Auth0 (cada una ve solo sus eventos; tres dueños distintos en la tabla) | ✅ | `9fd363f` |
 
