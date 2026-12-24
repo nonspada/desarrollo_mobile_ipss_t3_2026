@@ -321,8 +321,7 @@ E2E_EMAIL=tester@example.com E2E_PASSWORD='********' yarn test
 | Cámara | Abre la cámara del sistema, toma la foto, muestra la vista previa y guarda la tarea |
 | Sync | "Sincronizar" deja `0 pendientes` sin errores |
 
-> [!NOTE]
-> Las specs están configuradas pero **todavía no se han ejecutado** contra un emulador (ver `docs/6_CIERRE.md`).
+Resultado: **3/3 specs aprobadas** (≈1 min) con el APK de release en un emulador Pixel 7 con Android 15 (`google_apis`, x86_64, cámara `virtualscene`).
 
 </details>
 
