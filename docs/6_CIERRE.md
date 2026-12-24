@@ -112,7 +112,7 @@ que las ramas de la matriz de `5_MVP.md` queden cubiertas explícitamente.
 | Fecha y hora del evento con selector nativo (`DateTimeField`): diálogos Material de 24 h en Android, ruleta en iOS, `datetime-local` en web; el error "Elige la fecha y la hora del evento." se anuncia igual que en los demás campos | ✅ | `8ce9f12` |
 | Login reordenado: formulario de correo arriba con "Entrar" como único botón filled; "Continuar con Auth0" debajo como outlined (un solo botón de máximo énfasis, MD3) | ✅ | `51e0ce9` |
 | P18 en vivo (validación + cuota de 200): encontró que `latitude` sin `longitude` pasaba el CHECK; corregido | ✅ | `c4f2f4c` |
-| P17 en vivo: aislamiento probado con cuentas de Supabase; falta con dos cuentas de Auth0 | ⏳ Parcial | — |
+| P17 en vivo: aislamiento de eventos probado por API con dos cuentas de Supabase y desde la app con dos cuentas de Auth0 (cada una ve solo sus eventos; tres dueños distintos en la tabla) | ✅ | `docs(audit)` |
 
 **Decisiones:**
 - `expo-auth-session` en lugar de `react-native-auth0`, porque la app corre en Expo Go y no tiene módulos nativos propios.
