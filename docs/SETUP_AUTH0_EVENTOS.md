@@ -22,6 +22,7 @@ sequenceDiagram
 - **Tokens**: el access, refresh e ID token se guardan solo en SecureStore (Keychain o Keystore). El refresh token se rota en cada uso. Si Auth0 lo rechaza (`invalid_grant`), la sesión se borra. Si falla por falta de red, la sesión se mantiene y la sincronización se reintenta después.
 - **Cancelar o errores**: si el usuario cierra el navegador, la app muestra "Inicio de sesión cancelado.". Para `access_denied` muestra "Auth0 rechazó el acceso a la cuenta.". Cada error se anuncia al lector de pantalla con una región *live*.
 - **Cerrar sesión**: revoca el refresh token (`/oauth/revoke`) y borra la sesión local. En la web, además, redirige a `/v2/logout` para borrar la cookie de Universal Login. En el móvil no se abre el navegador: en Android la pestaña de Auth0 podía quedar en "Found. Redirecting…" sin volver a la app. En su lugar, cada inicio de sesión envía `prompt=login`, así que Auth0 siempre pide credenciales.
+- **Navegador del teléfono**: el login se abre en el navegador predeterminado. Probado con Firefox en Android: funciona porque la vuelta a la app siempre ocurre después de enviar el formulario. Si el navegador queda en "Found. Redirecting to exp://…", hay que activar en Firefox **Ajustes → Abrir enlaces en aplicaciones** ("Siempre" o "Preguntar").
 
 ## 2. Auth0 Dashboard
 
