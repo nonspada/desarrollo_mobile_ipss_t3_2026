@@ -95,7 +95,8 @@ describe('auth.loginWithAuth0', () => {
     });
     expect(requestOptions.scopes).toContain('offline_access');
     expect(mockPrompt).toHaveBeenCalledWith(
-      expect.objectContaining({ authorizationEndpoint: 'https://tenant.us.auth0.com/authorize' })
+      expect.objectContaining({ authorizationEndpoint: 'https://tenant.us.auth0.com/authorize' }),
+      { createTask: false } // keeps the Android Custom Tab in the app's task so it closes on redirect
     );
     expect(exchange).toHaveBeenCalledWith(
       expect.objectContaining({ code: 'code-1', extraParams: { code_verifier: 'verifier-xyz' } }),
@@ -202,6 +203,8 @@ describe('Auth0 session lifecycle', () => {
     expect(openBrowser.mock.calls[0][0]).toMatch(
       /^https:\/\/tenant\.us\.auth0\.com\/v2\/logout\?client_id=client-123&returnTo=mytodos%3A%2F%2Fauth$/
     );
+    // Without this, Android resurfaces the stale login tab ("Found. Redirecting…") instead of logging out.
+    expect(openBrowser.mock.calls[0][2]).toEqual({ createTask: false });
   });
 });
 

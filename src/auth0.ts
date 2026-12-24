@@ -9,6 +9,14 @@ import type { User } from './types';
 // Closes the in-app browser popup when the redirect lands back in the app (web only; no-op on native).
 WebBrowser.maybeCompleteAuthSession();
 
+/**
+ * Android opens Custom Tabs in their own task by default, so after Auth0 redirects back to the app
+ * the tab ("Found. Redirecting to exp://…") stays alive in the background. The next login/logout
+ * then resurfaces that stale tab instead of loading the new URL. In the app's own task, Android
+ * clears the tab as soon as the redirect brings the app to the front. Ignored on iOS and web.
+ */
+const BROWSER_OPTIONS = { createTask: false } as const;
+
 export interface Auth0Session {
   accessToken: string;
   refreshToken: string; // '' when offline_access was not granted: the session ends at expiry
@@ -82,7 +90,7 @@ export async function authorize(): Promise<Auth0Session> {
     responseType: AuthSession.ResponseType.Code,
     extraParams: config.auth0Audience ? { audience: config.auth0Audience } : {},
   });
-  const result = await request.promptAsync(discovery());
+  const result = await request.promptAsync(discovery(), BROWSER_OPTIONS);
   if (result.type === 'cancel' || result.type === 'dismiss') throw new Error('AUTH_CANCELLED');
   if (result.type !== 'success' || !result.params.code) {
     const reason = result.type === 'error' ? result.params?.error : undefined;
@@ -142,7 +150,7 @@ export async function logout(refreshToken: string): Promise<void> {
       globalThis.location.assign(url);
       return;
     }
-    await WebBrowser.openAuthSessionAsync(url, returnTo);
+    await WebBrowser.openAuthSessionAsync(url, returnTo, BROWSER_OPTIONS);
   } catch {
     // User closed the browser: the app session is already gone.
   }
