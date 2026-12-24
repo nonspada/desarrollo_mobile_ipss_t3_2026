@@ -1,10 +1,9 @@
-import type { Options } from '@wdio/types';
-
 const isIOS = process.env.PLATFORM === 'ios';
 const appPath = process.env.APP_PATH;
 if (!appPath) throw new Error('Set APP_PATH to the built .apk (Android) or .app (iOS simulator). See e2e/README.md.');
 
-export const config: Options.Testrunner = {
+// WDIO 10 moved `capabilities` out of Options.Testrunner; the global WebdriverIO.Config has both.
+export const config: WebdriverIO.Config = {
   runner: 'local',
   specs: ['./specs/**/*.e2e.ts'],
   maxInstances: 1,

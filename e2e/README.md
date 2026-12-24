@@ -12,7 +12,7 @@ Separate Yarn project so Appium/WebdriverIO never enter the app bundle or root `
 ```bash
 cd e2e
 yarn install
-yarn drivers                      # installs the UiAutomator2 driver into ~/.appium
+yarn drivers                      # lists the UiAutomator2 driver (a Yarn devDependency, found by Appium locally)
 APP_PATH=../android/app/build/outputs/apk/release/app-release.apk \
 E2E_EMAIL=tester@example.com E2E_PASSWORD='********' \
 yarn test
