@@ -137,7 +137,7 @@ Recorrido por la app en el orden en que se usa. Las capturas están en [`docs/sc
 
 <table>
 <tr>
-<td align="center" valign="top"><img src="docs/screenshots/yarn-jest-pass.png" width="480" alt="Terminal con yarn jest --silent: 13 suites y 142 pruebas aprobadas" /><br /><sub><b>27. yarn jest: 13 suites, 142 tests en verde</b></sub></td>
+<td align="center" valign="top"><img src="docs/screenshots/yarn-jest-pass.png" width="480" alt="Terminal con yarn jest --silent: 13 suites y 145 pruebas aprobadas" /><br /><sub><b>27. yarn jest: 13 suites, 145 tests en verde</b></sub></td>
 </tr>
 </table>
 

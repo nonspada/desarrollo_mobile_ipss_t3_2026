@@ -113,6 +113,7 @@ que las ramas de la matriz de `5_MVP.md` queden cubiertas explícitamente.
 | Login reordenado: formulario de correo arriba con "Entrar" como único botón filled; "Continuar con Auth0" debajo como outlined (un solo botón de máximo énfasis, MD3) | ✅ | `51e0ce9` |
 | Cierre de sesión de Auth0 en Android: el navegador quedaba en "Found. Redirecting to exp://…?code=…" sin volver a la app. Abrir la pestaña en la tarea de la app (`createTask: false`) rompió el login, así que se revirtió: en el móvil el logout ya no abre `/v2/logout` y cada login envía `prompt=login` | ✅ Probado en el teléfono (Firefox como navegador predeterminado) | `fdca7c9` |
 | Pruebas E2E con Appium ejecutadas por primera vez: APK de release (`expo prebuild` + `gradlew assembleRelease`, JDK 17) en un emulador Pixel 7 con Android 15; GPS simulado, foto con la cámara del sistema y sincronización → **3/3 aprobadas** | ✅ | `f7c3c82`, `fdbaef6` |
+| Login con Auth0 en Expo Web: aplicación *Single Page Application* propia (`EXPO_PUBLIC_AUTH0_WEB_CLIENT_ID`), porque la Native no ofrece *Allowed Web Origins*/CORS; login y cierre de sesión probados en el navegador | ✅ | `f1c9b05` |
 | P18 en vivo (validación + cuota de 200): encontró que `latitude` sin `longitude` pasaba el CHECK; corregido | ✅ | `c4f2f4c` |
 | P17 en vivo: aislamiento de eventos probado por API con dos cuentas de Supabase y desde la app con dos cuentas de Auth0 (cada una ve solo sus eventos; tres dueños distintos en la tabla) | ✅ | `9fd363f` |
 
