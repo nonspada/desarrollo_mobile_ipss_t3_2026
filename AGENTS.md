@@ -76,6 +76,6 @@ yarn expo export --platform web --output-dir /tmp/web && rm -rf /tmp/web
 Then update `docs/6_CIERRE.md`.
 
 ## Git
-- Real history, no squashing. Work on the current evaluation branch (`EXAMEN`); never commit to `main`.
+- Real history, no squashing. Work on the current working branch; never commit to `main`.
 - Commits in **English**, conventional style (`feat(sync): ...`), imperative, with a body that explains
   the *why* of non-obvious decisions (tooling workarounds, package changes, trade-offs).

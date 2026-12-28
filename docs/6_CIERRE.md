@@ -130,3 +130,17 @@ que las ramas de la matriz de `5_MVP.md` queden cubiertas explícitamente.
 - Expo Web con alternativas en vez de ramas por plataforma en cada pantalla: `secureStore.ts` usa `sessionStorage` para la sesión y `localStorage` para la clave AES, que debe durar lo mismo que las tareas (el navegador no tiene keystore; se acepta como riesgo 10) y `webAlert.ts` reemplaza `Alert.alert`, que en `react-native-web` no hace nada y se saltaba las confirmaciones de borrado. El AES-GCM de `expo-crypto` funciona en web sin cambios.
 
 **Verificación:** `yarn tsc --noEmit` ✅ · `yarn expo export --platform android` ✅ · `yarn expo export --platform web` ✅ (login renderizado en Chromium headless a 1440 y 375 px) · `yarn jest` 145/145 ✅ (13 suites).
+
+## Fase 4 — Documentación del framework y patrones de diseño
+
+Solo documentación: no cambian el código, las dependencias ni la configuración de la app.
+
+| Entregable | Estado | Commit |
+|---|---|---|
+| README: comparación de frameworks, tres patrones de diseño con sus archivos y explicación de componentes, estado, hooks y Expo | ✅ | `ec19eaa` |
+| README: diagrama de arquitectura con la capa de servicios de `src/` y enlaces a las secciones nuevas en "Contenido" | ✅ | — |
+
+**Decisiones:**
+- Los patrones y hooks citados son los que existen en el código. La app no usa Context ni hooks propios, y el README lo dice en vez de agregarlos solo para mencionarlos.
+
+**Verificación:** no se volvieron a ejecutar las pruebas porque no se modificó código; siguen vigentes los resultados de la Fase 3.

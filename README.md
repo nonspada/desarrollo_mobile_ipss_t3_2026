@@ -28,7 +28,7 @@
 
 ## Contenido
 
-[Funcionalidades](#funcionalidades) · [Demostración](#demostración) · [Arquitectura](#arquitectura) · [Puesta en marcha](#puesta-en-marcha) · [Seguridad](#seguridad) · [Calidad y pruebas](#calidad-y-pruebas) · [Estructura](#estructura) · [Documentación](#documentación) · [Desarrollo asistido por IA](#desarrollo-asistido-por-ia) · [Limitaciones](#limitaciones)
+[Funcionalidades](#funcionalidades) · [Demostración](#demostración) · [Arquitectura](#arquitectura) ([comparación de frameworks](#comparación-de-frameworks), [patrones de diseño](#patrones-de-diseño-aplicados), [cómo funciona por debajo](#cómo-funciona-el-framework-por-debajo)) · [Puesta en marcha](#puesta-en-marcha) · [Seguridad](#seguridad) · [Calidad y pruebas](#calidad-y-pruebas) · [Estructura](#estructura) · [Documentación](#documentación) · [Desarrollo asistido por IA](#desarrollo-asistido-por-ia) · [Limitaciones](#limitaciones)
 
 ---
 
@@ -146,9 +146,20 @@ Recorrido por la app en el orden en que se usa. Las capturas están en [`docs/sc
 flowchart LR
     subgraph Dispositivo
         UI["App.tsx (pestañas Tareas/Eventos)<br/>LoginScreen · TaskForm · TaskItem · EventsScreen"]
+        subgraph Servicios["Servicios (src/)"]
+            PER["photos.ts · location.ts"]
+            AU["auth.ts<br/>adaptador de sesión"]
+            AU0["auth0.ts<br/>PKCE"]
+            EV["events.ts<br/>CRUD de eventos"]
+            SY["sync.ts<br/>subida e importación"]
+            ST["storage.ts<br/>tareas por usuario"]
+            CR["crypto.ts<br/>AES-256-GCM"]
+            SEC["secureStore.ts<br/>móvil o web"]
+            API["api.ts<br/>fetch · solo HTTPS"]
+        end
         HW["Cámara / Galería / GPS"]
         LS[("AsyncStorage<br/>tareas cifradas AES-256-GCM")]
-        SS[("SecureStore<br/>tokens + clave por usuario")]
+        SS[("SecureStore (móvil)<br/>Web Storage (web)<br/>tokens + clave por usuario")]
     end
     subgraph Supabase
         AUTH["Auth<br/>/auth/v1 (JWT)"]
@@ -158,13 +169,22 @@ flowchart LR
     EXT["API externa<br/>(JSONPlaceholder)"]
     A0["Auth0<br/>Universal Login (PKCE)"]
 
-    UI --- HW
-    UI --> LS
-    UI --> SS
-    UI -- "HTTPS · fetch" --> AUTH
-    UI -- "HTTPS · upsert" --> REST --> DB
-    UI -- "HTTPS · import" --> EXT
-    UI -- "HTTPS · OIDC" --> A0
+    UI --> PER --> HW
+    UI --> AU
+    UI --> EV
+    UI --> SY
+    UI --> ST
+    AU --> AU0
+    AU --> SEC
+    AU --> API
+    EV --> API
+    SY --> API
+    ST --> CR --> SEC --> SS
+    ST --> LS
+    API -- "HTTPS · sesión" --> AUTH
+    API -- "HTTPS · tareas y eventos" --> REST --> DB
+    API -- "HTTPS · importación" --> EXT
+    AU0 -- "HTTPS · OIDC" --> A0
     A0 -. "JWKS (Third-Party Auth)" .-> REST
 ```
 
