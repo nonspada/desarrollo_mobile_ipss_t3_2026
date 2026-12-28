@@ -11,7 +11,7 @@ const REFRESH_MARGIN_MS = 60_000;
 
 /**
  * One session shape for both identity providers (adapter): the rest of the app only sees
- * getAccessToken/restoreSession/logout. Sessions saved before EXAMEN have no provider → Supabase.
+ * getAccessToken/restoreSession/logout. Sessions saved before Auth0 support have no provider → Supabase.
  */
 interface Session {
   provider?: 'supabase' | 'auth0';

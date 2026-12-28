@@ -1,4 +1,4 @@
--- EXAMEN: lets Auth0 users (Supabase Third-Party Auth) own and sync tasks. Run AFTER schema.sql.
+-- Lets Auth0 users (Supabase Third-Party Auth) own and sync tasks. Run AFTER schema.sql.
 -- Safe to re-run. Auth0 subjects look like "auth0|abc": they are not uuids and don't exist in
 -- auth.users, so owner_id becomes text and policies compare it with the verified JWT "sub" claim.
 -- That claim is the user's uuid for Supabase Auth tokens, so email/password users keep working.

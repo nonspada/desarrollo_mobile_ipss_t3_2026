@@ -1,4 +1,4 @@
--- EXAMEN: remote Events CRUD. Run in the Supabase SQL editor (safe to re-run).
+-- Remote Events CRUD. Run in the Supabase SQL editor (safe to re-run).
 -- Identity: RLS compares owner_id with the verified JWT "sub" claim. Supabase Auth tokens carry
 -- the user's uuid; Auth0 access tokens are accepted through Supabase Third-Party Auth (Auth0
 -- integration + an Auth0 Action adding role=authenticated). anon has NO access at all: there is

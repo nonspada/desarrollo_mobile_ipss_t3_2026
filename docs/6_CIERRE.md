@@ -133,7 +133,7 @@ que las ramas de la matriz de `5_MVP.md` queden cubiertas explícitamente.
 
 ## Fase 4 — Documentación del framework y patrones de diseño
 
-Solo documentación: no cambian el código, las dependencias ni la configuración de la app.
+Solo documentación y comentarios: no cambian el comportamiento, las dependencias ni la configuración de la app.
 
 | Entregable | Estado | Commit |
 |---|---|---|
@@ -143,4 +143,4 @@ Solo documentación: no cambian el código, las dependencias ni la configuració
 **Decisiones:**
 - Los patrones y hooks citados son los que existen en el código. La app no usa Context ni hooks propios, y el README lo dice en vez de agregarlos solo para mencionarlos.
 
-**Verificación:** no se volvieron a ejecutar las pruebas porque no se modificó código; siguen vigentes los resultados de la Fase 3.
+**Verificación:** no se volvieron a ejecutar las pruebas porque en el código solo cambiaron comentarios; siguen vigentes los resultados de la Fase 3.
