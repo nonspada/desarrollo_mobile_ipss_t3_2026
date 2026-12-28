@@ -211,6 +211,45 @@ La app no usa librerías de red ni de cifrado de terceros: la red usa `fetch` y 
 
 </details>
 
+### Comparación de frameworks
+
+| Framework | Fortalezas | Debilidades |
+|---|---|---|
+| **React Native + Expo** | Un solo código TypeScript para Android, iOS y web; componentes nativos reales; SDK con cámara, GPS y almacenamiento seguro; recarga rápida y pruebas en Expo Go sin compilar | Expo Go solo incluye los módulos nativos de su SDK (otros exigen un *development build*); actualizar el SDK obliga a alinear versiones; la web necesita alternativas para lo que es solo nativo |
+| **Flutter** | Interfaz idéntica en todas las plataformas gracias a su propio motor de renderizado; animaciones fluidas; buen tooling | Exige aprender Dart; dibuja sus propios widgets en vez de usar los del sistema; en web la descarga inicial es más pesada y se integra menos con el DOM |
+| **Ionic / Capacitor** | Reutiliza HTML, CSS y JavaScript; muy buena opción si ya existe una app web; acceso nativo mediante plugins | La interfaz corre en un WebView: menor rendimiento en listas o animaciones exigentes y sensación menos nativa |
+| **Nativo (Kotlin / Swift)** | Máximo rendimiento; acceso inmediato y completo a las API del sistema; herramientas oficiales | Dos códigos, dos lenguajes y más costo de desarrollo y mantenimiento; no cubre la web con el mismo código |
+
+React Native + Expo es la opción que mejor calza con este proyecto: una sola base TypeScript corre en Android, iOS y Expo Web, y el SDK de Expo resuelve cámara, GPS, almacenamiento seguro y login sin mantener proyectos nativos.
+
+### Patrones de diseño aplicados
+
+#### 1. Adapter (adaptador de sesión)
+
+- **Dónde:** [`src/auth.ts`](src/auth.ts) (`Session`, `toSession`, `loginWithAuth0`, `getAccessToken`, `restoreSession`, `logout`), que envuelve a [`src/auth0.ts`](src/auth0.ts) (`authorize`, `refresh`).
+- **Problema que resuelve:** Supabase Auth y Auth0 entregan, renuevan y revocan los tokens de forma distinta.
+- **Beneficio:** ambos se convierten a una misma `Session`. `App.tsx` pide un token con `getAccessToken()` sin saber qué proveedor lo emitió, y las reglas de renovación y cierre de sesión quedan en un solo lugar, probado en `__tests__/auth.test.ts` y `__tests__/auth0.test.ts`.
+
+#### 2. Service / Repository (capa de acceso a datos)
+
+- **Dónde:** [`src/events.ts`](src/events.ts) (`listEvents`, `getEvent`, `createEvent`, `updateEvent`, `deleteEvent`, `mapError`), sobre `requestJson` de [`src/api.ts`](src/api.ts); y [`src/storage.ts`](src/storage.ts) (`getTasks`, `saveTasks`).
+- **Problema que resuelve:** evita que las pantallas conozcan las rutas de PostgREST, los códigos de error HTTP o el cifrado de las tareas.
+- **Beneficio:** `EventsScreen` trabaja con `EventItem` y errores estables, y `App.tsx` con `Task[]` ya descifradas. Las pruebas de interfaz (`__tests__/EventsScreen.test.tsx`, `__tests__/App.test.tsx`) reemplazan estos módulos por mocks y corren sin red.
+
+#### 3. Strategy / Fallback por plataforma
+
+- **Dónde:** [`src/secureStore.ts`](src/secureStore.ts) (`getItem`, `setItem`, `deleteItem`), [`src/webAlert.ts`](src/webAlert.ts) (`webAlert`) y [`src/DateTimeField.tsx`](src/DateTimeField.tsx) / [`src/DateTimeField.web.tsx`](src/DateTimeField.web.tsx).
+- **Problema que resuelve:** el navegador no tiene Keystore/Keychain, `react-native-web` no implementa `Alert.alert` y el selector de fecha nativo no existe en web.
+- **Beneficio:** la interfaz es la misma y cambia la implementación: por `Platform.OS` en los dos primeros casos, y por la extensión `.web.tsx`, que Metro elige al empaquetar, en el tercero. El resto del código no se llena de condiciones por plataforma. Las alternativas de almacenamiento y alertas se prueban en `__tests__/web.test.ts`. En web el almacenamiento es menos seguro (ver [Limitaciones](#limitaciones)).
+
+### Cómo funciona el framework por debajo
+
+**Componentes y Expo.** La interfaz se declara con primitivas como `View`, `Text` o `TextInput`: el código describe qué mostrar y React calcula los cambios. En Android e iOS, React Native convierte esas primitivas en vistas nativas del sistema; en el navegador, `react-native-web` las convierte en elementos del DOM. Expo agrega lo que rodea a ese núcleo: módulos con una API común en TypeScript (`expo-image-picker`, `expo-location`, `expo-secure-store`, `expo-auth-session`), el empaquetado con Metro, la ejecución en Expo Go o en web, y la configuración de permisos e íconos en `app.json`. Por eso el repositorio no necesita mantener carpetas `android/` ni `ios/`.
+
+**Estado.** Cada componente guarda sus datos en `state`; al llamar a un *setter*, React vuelve a ejecutar el componente, compara el resultado con el anterior y actualiza solo lo que cambió. En `App.tsx`, `currentUser` decide si se ve el login o la app, `tasks` alimenta la lista, y `networkBusy` y `networkError` reflejan la sincronización. `EventsScreen.tsx` hace lo mismo con `items`, `loading`, `refreshing` y `error`. El estado compartido vive en `App.tsx` y baja por *props*: con dos pantallas principales no hizo falta usar Context ni una librería de estado global.
+
+**Hooks.** Son las funciones que conectan un componente con el estado y el ciclo de vida de React. `useState` guarda los datos anteriores; `useEffect` ejecuta efectos secundarios, como restaurar la sesión al abrir la app o cargar los eventos al entrar en la pestaña. En `EventsScreen.tsx`, `useCallback` mantiene estables `withToken` y `load`, y `useRef` (`getTokenRef`) conserva la versión más reciente de `getToken` para que la carga inicial no se repita en cada render. También se usan `useId`, que asocia el mensaje de error al campo de fecha en web, y `useFonts` de `expo-font`, que carga la tipografía sin bloquear la interfaz. El proyecto no define hooks propios: la lógica reutilizable está en los módulos de `src/`, que se prueban sin renderizar componentes.
+
 ## Puesta en marcha
 
 ### Requisitos
